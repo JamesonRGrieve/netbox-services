@@ -254,11 +254,11 @@ class IntegrationForm(NetBoxModelForm):
 class HAMirrorForm(NetBoxModelForm):
     mirror = DynamicModelChoiceField(queryset=ServiceInstance.objects.all())
     primary = DynamicModelChoiceField(queryset=ServiceInstance.objects.all())
-    fieldsets = (FieldSet("mirror", "primary", "active_node", "cloudflare_lb", "seeded", name="HA pairing"),)
+    fieldsets = (FieldSet("mirror", "primary", "active_node", "cloudflare_lb", "seeded", "mirror_serves_web", name="HA pairing"),)
 
     class Meta:
         model = HAMirror
-        fields = ["mirror", "primary", "active_node", "cloudflare_lb", "seeded", "tags"]
+        fields = ["mirror", "primary", "active_node", "cloudflare_lb", "seeded", "mirror_serves_web", "tags"]
 
 
 class HAMirrorPolicyForm(NetBoxModelForm):
@@ -563,6 +563,9 @@ class HAMirrorFilterForm(NetBoxModelFilterSetForm):
     active_node = forms.MultipleChoiceField(choices=HAActiveNodeChoices, required=False)
     cloudflare_lb = forms.NullBooleanField(required=False, widget=forms.Select(choices=BOOLEAN_WITH_BLANK_CHOICES))
     seeded = forms.NullBooleanField(required=False, widget=forms.Select(choices=BOOLEAN_WITH_BLANK_CHOICES))
+    mirror_serves_web = forms.NullBooleanField(
+        required=False, widget=forms.Select(choices=BOOLEAN_WITH_BLANK_CHOICES)
+    )
     tag = TagFilterField(HAMirror)
 
 

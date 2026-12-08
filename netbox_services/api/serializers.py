@@ -266,7 +266,8 @@ class HAMirrorSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = HAMirror
-        fields = ["id", "url", "display", "mirror", "primary", "active_node", "cloudflare_lb", "seeded", *_META]
+        fields = ["id", "url", "display", "mirror", "primary", "active_node", "cloudflare_lb", "seeded",
+                  "mirror_serves_web", *_META]
         brief_fields = ["id", "url", "display", "mirror", "primary"]
 
 

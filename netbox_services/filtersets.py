@@ -279,7 +279,7 @@ class HAMirrorFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = HAMirror
-        fields = ["id", "active_node", "cloudflare_lb", "seeded"]
+        fields = ["id", "active_node", "cloudflare_lb", "seeded", "mirror_serves_web"]
 
     def search(self, queryset, name, value):
         return queryset.filter(Q(mirror__hostname__icontains=value) | Q(primary__hostname__icontains=value))

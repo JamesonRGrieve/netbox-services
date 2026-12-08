@@ -932,6 +932,12 @@ class HAMirror(NetBoxModel):
         default=False,
         help_text="The mirror holds the primary's data (seed restore done), so replication may run both ways.",
     )
+    mirror_serves_web = models.BooleanField(
+        default=False,
+        help_text="The mirror is set up to answer the service's web requests (its own web and app "
+                  "config, pointed at its local copy), so it can take the visitors when the primary "
+                  "is down or switched over. Off: the mirror only holds the data.",
+    )
 
     class Meta:
         ordering = ["primary", "mirror"]
