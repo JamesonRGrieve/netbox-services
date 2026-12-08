@@ -14,7 +14,7 @@ every attribute is a real typed column or a child row, mirroring the sibling
 """
 from netbox.plugins import PluginConfig
 
-__version__ = "0.0.1"
+__version__ = "0.0.2"
 
 
 class NetBoxServicesConfig(PluginConfig):

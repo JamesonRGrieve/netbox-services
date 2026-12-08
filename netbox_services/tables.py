@@ -228,13 +228,14 @@ class HAMirrorTable(NetBoxTable):
     active_node = columns.ChoiceFieldColumn()
     cloudflare_lb = columns.BooleanColumn()
     seeded = columns.BooleanColumn()
+    mirror_serves_web = columns.BooleanColumn()
     tags = columns.TagColumn(url_name="plugins:netbox_services:hamirror_list")
 
     class Meta(NetBoxTable.Meta):
         model = HAMirror
-        fields = ("pk", "id", "mirror", "primary", "active_node", "cloudflare_lb", "seeded", "tags", "created",
+        fields = ("pk", "id", "mirror", "primary", "active_node", "cloudflare_lb", "seeded", "mirror_serves_web", "tags", "created",
                   "last_updated")
-        default_columns = ("mirror", "primary", "active_node", "cloudflare_lb", "seeded")
+        default_columns = ("mirror", "primary", "active_node", "cloudflare_lb", "seeded", "mirror_serves_web")
 
 
 class HAMirrorPolicyTable(NetBoxTable):

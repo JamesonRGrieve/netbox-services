@@ -547,7 +547,7 @@ class HAMirrorAPITest(_CRUD):
             {"mirror": mirrors[4].pk, "primary": primaries[4].pk, "cloudflare_lb": True},
             {"mirror": mirrors[5].pk, "primary": primaries[5].pk, "active_node": "mirror", "cloudflare_lb": True},
         ]
-        cls.bulk_update_data = {"active_node": "mirror", "cloudflare_lb": True, "seeded": True}
+        cls.bulk_update_data = {"active_node": "mirror", "cloudflare_lb": True, "seeded": True, "mirror_serves_web": True}
 
 
 class HAMirrorPolicyAPITest(_CRUD):
