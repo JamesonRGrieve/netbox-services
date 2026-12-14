@@ -62,6 +62,7 @@ repeating records (credentials, tokens, ports, openbao paths, test results), nev
 | `api/serializers.py`, `api/views.py`, `api/urls.py` | REST (`NetBoxModelViewSet`) — the contract the provider + seeder read |
 | `filtersets.py` | `NetBoxModelFilterSet` per model |
 | `tables.py`, `forms.py`, `navigation.py`, `views.py`, `urls.py` | UI (generic NetBox views) |
+| `detail.py`, `templates/netbox_services/object_detail.html` | every detail view subclasses `GenericDetailView`: the model's own `<model>.html` if one exists, else the generic page listing every field. **Reference copy** for every netbox-* plugin (byte-identical, with `tests/test_detail_pages.py`, which fails any view whose template does not resolve); templates ship in the wheel through `[tool.setuptools.package-data]` |
 | `graphql/__init__.py` | placeholder (auto GraphQL via `NetBoxModel`) |
 
 ### Model — catalog + instance SoT
