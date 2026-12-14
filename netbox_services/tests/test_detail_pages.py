@@ -33,7 +33,10 @@ def _detail_views() -> list[type[generic.ObjectView]]:
     found: dict[str, type[generic.ObjectView]] = {}
     for module in _view_modules():
         for _, cls in inspect.getmembers(module, inspect.isclass):
-            if issubclass(cls, generic.ObjectView) and cls.__module__.startswith(PACKAGE + "."):
+            # A base class such as GenericDetailView has no queryset: only concrete views count.
+            if not issubclass(cls, generic.ObjectView) or getattr(cls, "queryset", None) is None:
+                continue
+            if cls.__module__.startswith(PACKAGE + "."):
                 found[f"{cls.__module__}.{cls.__qualname__}"] = cls
     return list(found.values())
 
