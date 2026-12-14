@@ -434,3 +434,29 @@ class McpServerParamSerializer(NetBoxModelSerializer):
         model = McpServerParam
         fields = ["id", "url", "display", "mcp_server", "key", "value", *_META]
         brief_fields = ["id", "url", "display", "key", "value"]
+
+
+from ..models import SecretReference  # noqa: E402  (N8)
+
+
+class SecretReferenceSerializer(NetBoxModelSerializer):
+    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:secretreference-detail")
+    assigned_object_type = ContentTypeField(queryset=ContentType.objects.all())
+    assigned_object = serializers.SerializerMethodField(read_only=True)
+
+    class Meta:
+        model = SecretReference
+        fields = [
+            "id", "url", "display", "assigned_object_type", "assigned_object_id", "assigned_object",
+            "key", "path", "field", "description", *_META,
+        ]
+        brief_fields = ["id", "url", "display", "key", "path"]
+
+    @extend_schema_field(serializers.JSONField(allow_null=True))
+    def get_assigned_object(self, obj):
+        target = obj.assigned_object
+        if target is None:
+            return None
+        request = self.context.get("request")
+        url = target.get_absolute_url()
+        return {"id": target.pk, "display": str(target), "url": request.build_absolute_uri(url) if request else url}

@@ -87,6 +87,14 @@ repeating records (credentials, tokens, ports, openbao paths, test results), nev
 - **ServiceInstance**: FK catalog; `parent` GFK → `virtualization.virtualmachine | dcim.device`
   (limited via `parent_object_type.limit_choices_to`); `hostname`; `status`; actual resources;
   `listeners` M2M → `ipam.Service` (ports live in IPAM — no port column here).
+- **SecretReference** (N8, card 593): where a credential for **any** NetBox object lives in OpenBao.
+  GFK `assigned_object` (`assigned_object_type` + `assigned_object_id`, any content type; `clean()` rejects a
+  missing object) + `key` + `path` (`validators.validate_openbao_ref`) + optional `field` (blank = `key`) +
+  `description`; unique (object, key). API `secret-references/`, filters `device_id`, `virtual_machine_id`,
+  `tenant_id`, `assigned_object_type`, `key`, `q`. The form takes exactly one of device / VM / tenant /
+  service instance. Typed home of the retired `bao_secret_path` device and tenant custom field.
+  `validators.validate_openbao_ref` is the one shared OpenBao-reference rule other plugins import
+  (it replaces the copies in database, meshcore, surveillance and telephony as they move to it).
 - **InstanceOpenBaoPath** (FK): `key`, `path` (credential/token references → OpenBao), optional `field`
   (the key inside that secret when it differs from `key`, so a pointer can follow the OpenBao grammar's
   purpose leaves, e.g. `admin_password` → `…/svc/<service>/admin` field `password`; blank = `key`).

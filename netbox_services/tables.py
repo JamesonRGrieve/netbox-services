@@ -382,3 +382,17 @@ class McpServerParamTable(NetBoxTable):
         model = McpServerParam
         fields = ("pk", "id", "mcp_server", "key", "value", "tags", "created", "last_updated")
         default_columns = ("mcp_server", "key", "value")
+
+
+from .models import SecretReference  # noqa: E402  (N8)
+
+
+class SecretReferenceTable(NetBoxTable):
+    assigned_object = tables.Column(linkify=True, orderable=False, verbose_name="Object")
+    key = tables.Column(linkify=True)
+    tags = columns.TagColumn(url_name="plugins:netbox_services:secretreference_list")
+
+    class Meta(NetBoxTable.Meta):
+        model = SecretReference
+        fields = ("pk", "id", "assigned_object", "key", "path", "field", "description", "tags", "created", "last_updated")
+        default_columns = ("assigned_object", "key", "path", "field")

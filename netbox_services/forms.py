@@ -657,3 +657,49 @@ class McpServerParamFilterForm(NetBoxModelFilterSetForm):
         queryset=McpServer.objects.all(), required=False, label="MCP Server"
     )
     tag = TagFilterField(McpServerParam)
+
+
+from tenancy.models import Tenant  # noqa: E402  (N8)
+from .models import SecretReference  # noqa: E402
+
+_SECRET_TARGETS = ("device", "virtual_machine", "tenant", "service_instance")
+
+
+class SecretReferenceForm(NetBoxModelForm):
+    device = DynamicModelChoiceField(queryset=Device.objects.all(), required=False, label="Device")
+    virtual_machine = DynamicModelChoiceField(queryset=VirtualMachine.objects.all(), required=False, label="Virtual machine")
+    tenant = DynamicModelChoiceField(queryset=Tenant.objects.all(), required=False, label="Tenant")
+    service_instance = DynamicModelChoiceField(queryset=ServiceInstance.objects.all(), required=False, label="Service instance")
+
+    fieldsets = (
+        FieldSet(*_SECRET_TARGETS, name="Object (set exactly one)"),
+        FieldSet("key", "path", "field", "description", name="Secret reference"),
+    )
+
+    class Meta:
+        model = SecretReference
+        fields = ["key", "path", "field", "description", "tags"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        target = getattr(self.instance, "assigned_object", None)
+        for name in _SECRET_TARGETS:
+            if target is not None and isinstance(target, self.fields[name].queryset.model):
+                self.fields[name].initial = target.pk
+
+    def clean(self):
+        super().clean()
+        chosen = [self.cleaned_data.get(n) for n in _SECRET_TARGETS if self.cleaned_data.get(n)]
+        if len(chosen) != 1:
+            raise forms.ValidationError("Set exactly one object: a device, virtual machine, tenant or service instance.")
+        self.instance.assigned_object = chosen[0]
+        return self.cleaned_data
+
+
+class SecretReferenceFilterForm(NetBoxModelFilterSetForm):
+    model = SecretReference
+    device_id = DynamicModelMultipleChoiceField(queryset=Device.objects.all(), required=False, label="Device")
+    virtual_machine_id = DynamicModelMultipleChoiceField(queryset=VirtualMachine.objects.all(), required=False, label="Virtual machine")
+    tenant_id = DynamicModelMultipleChoiceField(queryset=Tenant.objects.all(), required=False, label="Tenant")
+    key = forms.CharField(required=False)
+    tag = TagFilterField(SecretReference)

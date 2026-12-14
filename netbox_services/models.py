@@ -34,6 +34,7 @@ from django.urls import reverse
 from ipam.choices import ServiceProtocolChoices
 from netaddr import IPAddress
 from netbox.models import NetBoxModel
+from .validators import validate_openbao_ref
 from .choices import (
     ExtensionInstallTierChoices, InstanceOpenBaoPathGeneratorChoices,
     DatabaseTypeChoices, DistroChoices, ExtensionKindChoices, HAActiveNodeChoices, HAStrategyChoices,
@@ -1525,3 +1526,40 @@ class McpServerParam(NetBoxModel):
     def clean(self):
         super().clean()
         validate_mcp_server_param(self)
+
+
+class SecretReference(NetBoxModel):
+    """Where a credential for any NetBox object lives in OpenBao (N8, card 593): ``key`` is the logical name,
+    ``path`` the OpenBao KV path and ``field`` the key inside that secret (blank = ``key``). Never the secret.
+    Typed home of the retired ``bao_secret_path`` device and tenant custom field."""
+
+    assigned_object_type = models.ForeignKey("contenttypes.ContentType", on_delete=models.PROTECT, related_name="+")
+    assigned_object_id = models.PositiveBigIntegerField()
+    assigned_object = GenericForeignKey("assigned_object_type", "assigned_object_id")
+    key = models.CharField(max_length=100, help_text="Logical credential name.")
+    path = models.CharField(max_length=255, validators=[validate_openbao_ref],
+                            help_text="OpenBao KV path (a reference, never the secret).")
+    field = models.CharField(max_length=100, blank=True, help_text="Key inside the secret at path (blank = key).")
+    description = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        ordering = ["assigned_object_type", "assigned_object_id", "key"]
+        verbose_name = "Secret Reference"
+        indexes = [models.Index(fields=["assigned_object_type", "assigned_object_id"], name="netbox_serv_secref_obj_idx")]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["assigned_object_type", "assigned_object_id", "key"],
+                name="netbox_services_secretreference_unique_object_key",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.assigned_object}: {self.key}"
+
+    def get_absolute_url(self):
+        return reverse("plugins:netbox_services:secretreference", args=[self.pk])
+
+    def clean(self):
+        super().clean()
+        if self.assigned_object_type_id and self.assigned_object_id and self.assigned_object is None:
+            raise ValidationError({"assigned_object_id": "No such object."})

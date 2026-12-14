@@ -676,3 +676,28 @@ class McpServerParamDeleteView(generic.ObjectDeleteView):
 class McpServerParamBulkDeleteView(generic.BulkDeleteView):
     queryset = models.McpServerParam.objects.all()
     table = tables.McpServerParamTable
+
+
+class SecretReferenceView(generic.ObjectView):
+    queryset = models.SecretReference.objects.all()
+
+
+class SecretReferenceListView(generic.ObjectListView):
+    queryset = models.SecretReference.objects.all()
+    table = tables.SecretReferenceTable
+    filterset = filtersets.SecretReferenceFilterSet
+    filterset_form = forms.SecretReferenceFilterForm
+
+
+class SecretReferenceEditView(generic.ObjectEditView):
+    queryset = models.SecretReference.objects.all()
+    form = forms.SecretReferenceForm
+
+
+class SecretReferenceDeleteView(generic.ObjectDeleteView):
+    queryset = models.SecretReference.objects.all()
+
+
+class SecretReferenceBulkDeleteView(generic.BulkDeleteView):
+    queryset = models.SecretReference.objects.all()
+    table = tables.SecretReferenceTable

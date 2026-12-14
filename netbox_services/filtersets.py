@@ -433,3 +433,37 @@ class McpServerParamFilterSet(NetBoxModelFilterSet):
 
     def search(self, queryset, name, value):
         return queryset.filter(Q(key__icontains=value) | Q(value__icontains=value))
+
+
+from dcim.models import Device  # noqa: E402  (N8)
+from tenancy.models import Tenant  # noqa: E402
+from utilities.filters import ContentTypeFilter  # noqa: E402
+from virtualization.models import VirtualMachine  # noqa: E402
+from .models import SecretReference  # noqa: E402
+
+
+class SecretReferenceFilterSet(NetBoxModelFilterSet):
+    assigned_object_type = ContentTypeFilter()
+    device_id = django_filters.ModelMultipleChoiceFilter(
+        method="_filter_object", queryset=Device.objects.all(), label="Device (ID)"
+    )
+    virtual_machine_id = django_filters.ModelMultipleChoiceFilter(
+        method="_filter_object", queryset=VirtualMachine.objects.all(), label="Virtual machine (ID)"
+    )
+    tenant_id = django_filters.ModelMultipleChoiceFilter(
+        method="_filter_object", queryset=Tenant.objects.all(), label="Tenant (ID)"
+    )
+
+    class Meta:
+        model = SecretReference
+        fields = ["id", "assigned_object_id", "key", "path", "field"]
+
+    def _filter_object(self, queryset, name, value):
+        if not value:
+            return queryset
+        from django.contrib.contenttypes.models import ContentType
+        ct = ContentType.objects.get_for_model(value[0])
+        return queryset.filter(assigned_object_type=ct, assigned_object_id__in=[o.pk for o in value])
+
+    def search(self, queryset, name, value):
+        return queryset.filter(Q(key__icontains=value) | Q(path__icontains=value) | Q(description__icontains=value))

@@ -186,3 +186,13 @@ class McpServerParamViewSet(NetBoxModelViewSet):
     queryset = McpServerParam.objects.prefetch_related("mcp_server", "tags")
     serializer_class = McpServerParamSerializer
     filterset_class = filtersets.McpServerParamFilterSet
+
+
+from ..models import SecretReference  # noqa: E402  (N8)
+from .serializers import SecretReferenceSerializer  # noqa: E402
+
+
+class SecretReferenceViewSet(NetBoxModelViewSet):
+    queryset = SecretReference.objects.prefetch_related("assigned_object_type", "tags")
+    serializer_class = SecretReferenceSerializer
+    filterset_class = filtersets.SecretReferenceFilterSet
