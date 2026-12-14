@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from netbox.views import generic
 from . import filtersets, forms, models, tables
+from .detail import GenericDetailView
 
 
-class ServiceCatalogView(generic.ObjectView):
+class ServiceCatalogView(GenericDetailView):
     queryset = models.ServiceCatalog.objects.all()
 
 
@@ -28,7 +29,7 @@ class ServiceCatalogBulkDeleteView(generic.BulkDeleteView):
     table = tables.ServiceCatalogTable
 
 
-class CatalogCredentialView(generic.ObjectView):
+class CatalogCredentialView(GenericDetailView):
     queryset = models.CatalogCredential.objects.all()
 
 
@@ -53,7 +54,7 @@ class CatalogCredentialBulkDeleteView(generic.BulkDeleteView):
     table = tables.CatalogCredentialTable
 
 
-class CatalogTokenView(generic.ObjectView):
+class CatalogTokenView(GenericDetailView):
     queryset = models.CatalogToken.objects.all()
 
 
@@ -78,7 +79,7 @@ class CatalogTokenBulkDeleteView(generic.BulkDeleteView):
     table = tables.CatalogTokenTable
 
 
-class CatalogSecondaryPortView(generic.ObjectView):
+class CatalogSecondaryPortView(GenericDetailView):
     queryset = models.CatalogSecondaryPort.objects.all()
 
 
@@ -103,7 +104,7 @@ class CatalogSecondaryPortBulkDeleteView(generic.BulkDeleteView):
     table = tables.CatalogSecondaryPortTable
 
 
-class IntegrationCatalogView(generic.ObjectView):
+class IntegrationCatalogView(GenericDetailView):
     queryset = models.IntegrationCatalog.objects.all()
 
 
@@ -128,7 +129,7 @@ class IntegrationCatalogBulkDeleteView(generic.BulkDeleteView):
     table = tables.IntegrationCatalogTable
 
 
-class IntegrationCatalogParamView(generic.ObjectView):
+class IntegrationCatalogParamView(GenericDetailView):
     queryset = models.IntegrationCatalogParam.objects.all()
 
 
@@ -153,7 +154,7 @@ class IntegrationCatalogParamBulkDeleteView(generic.BulkDeleteView):
     table = tables.IntegrationCatalogParamTable
 
 
-class CatalogConfigParamView(generic.ObjectView):
+class CatalogConfigParamView(GenericDetailView):
     queryset = models.CatalogConfigParam.objects.all()
 
 
@@ -178,7 +179,7 @@ class CatalogConfigParamBulkDeleteView(generic.BulkDeleteView):
     table = tables.CatalogConfigParamTable
 
 
-class CatalogExtensionView(generic.ObjectView):
+class CatalogExtensionView(GenericDetailView):
     queryset = models.CatalogExtension.objects.all()
 
 
@@ -203,7 +204,7 @@ class CatalogExtensionBulkDeleteView(generic.BulkDeleteView):
     table = tables.CatalogExtensionTable
 
 
-class CatalogTestStateView(generic.ObjectView):
+class CatalogTestStateView(GenericDetailView):
     queryset = models.CatalogTestState.objects.all()
 
 
@@ -228,7 +229,7 @@ class CatalogTestStateBulkDeleteView(generic.BulkDeleteView):
     table = tables.CatalogTestStateTable
 
 
-class CatalogTestIntegrationView(generic.ObjectView):
+class CatalogTestIntegrationView(GenericDetailView):
     queryset = models.CatalogTestIntegration.objects.all()
 
 
@@ -253,7 +254,7 @@ class CatalogTestIntegrationBulkDeleteView(generic.BulkDeleteView):
     table = tables.CatalogTestIntegrationTable
 
 
-class ServiceInstanceView(generic.ObjectView):
+class ServiceInstanceView(GenericDetailView):
     queryset = models.ServiceInstance.objects.all()
 
 
@@ -278,7 +279,7 @@ class ServiceInstanceBulkDeleteView(generic.BulkDeleteView):
     table = tables.ServiceInstanceTable
 
 
-class InstanceOpenBaoPathView(generic.ObjectView):
+class InstanceOpenBaoPathView(GenericDetailView):
     queryset = models.InstanceOpenBaoPath.objects.all()
 
 
@@ -303,7 +304,7 @@ class InstanceOpenBaoPathBulkDeleteView(generic.BulkDeleteView):
     table = tables.InstanceOpenBaoPathTable
 
 
-class ServiceInstanceConfigValueView(generic.ObjectView):
+class ServiceInstanceConfigValueView(GenericDetailView):
     queryset = models.ServiceInstanceConfigValue.objects.all()
 
 
@@ -328,7 +329,7 @@ class ServiceInstanceConfigValueBulkDeleteView(generic.BulkDeleteView):
     table = tables.ServiceInstanceConfigValueTable
 
 
-class ServiceInstanceExtensionView(generic.ObjectView):
+class ServiceInstanceExtensionView(GenericDetailView):
     queryset = models.ServiceInstanceExtension.objects.all()
 
 
@@ -353,7 +354,7 @@ class ServiceInstanceExtensionBulkDeleteView(generic.BulkDeleteView):
     table = tables.ServiceInstanceExtensionTable
 
 
-class IntegrationView(generic.ObjectView):
+class IntegrationView(GenericDetailView):
     queryset = models.Integration.objects.all()
 
 
@@ -378,7 +379,7 @@ class IntegrationBulkDeleteView(generic.BulkDeleteView):
     table = tables.IntegrationTable
 
 
-class IntegrationParamView(generic.ObjectView):
+class IntegrationParamView(GenericDetailView):
     queryset = models.IntegrationParam.objects.all()
 
 
@@ -403,7 +404,7 @@ class IntegrationParamBulkDeleteView(generic.BulkDeleteView):
     table = tables.IntegrationParamTable
 
 
-class HAMirrorView(generic.ObjectView):
+class HAMirrorView(GenericDetailView):
     queryset = models.HAMirror.objects.all()
 
 
@@ -428,7 +429,7 @@ class HAMirrorBulkDeleteView(generic.BulkDeleteView):
     table = tables.HAMirrorTable
 
 
-class HAMirrorPolicyView(generic.ObjectView):
+class HAMirrorPolicyView(GenericDetailView):
     queryset = models.HAMirrorPolicy.objects.all()
 
 
@@ -453,7 +454,7 @@ class HAMirrorPolicyBulkDeleteView(generic.BulkDeleteView):
     table = tables.HAMirrorPolicyTable
 
 
-class HostRoleView(generic.ObjectView):
+class HostRoleView(GenericDetailView):
     queryset = models.HostRole.objects.all()
 
 
@@ -478,7 +479,7 @@ class HostRoleBulkDeleteView(generic.BulkDeleteView):
     table = tables.HostRoleTable
 
 
-class RotationPolicyView(generic.ObjectView):
+class RotationPolicyView(GenericDetailView):
     queryset = models.RotationPolicy.objects.all()
 
 
@@ -503,7 +504,7 @@ class RotationPolicyBulkDeleteView(generic.BulkDeleteView):
     table = tables.RotationPolicyTable
 
 
-class HostRoleParamView(generic.ObjectView):
+class HostRoleParamView(GenericDetailView):
     queryset = models.HostRoleParam.objects.all()
 
 
@@ -528,7 +529,7 @@ class HostRoleParamBulkDeleteView(generic.BulkDeleteView):
     table = tables.HostRoleParamTable
 
 
-class HostRoleAssignmentView(generic.ObjectView):
+class HostRoleAssignmentView(GenericDetailView):
     queryset = models.HostRoleAssignment.objects.all()
 
 
@@ -553,7 +554,7 @@ class HostRoleAssignmentBulkDeleteView(generic.BulkDeleteView):
     table = tables.HostRoleAssignmentTable
 
 
-class HostRoleAssignmentVarView(generic.ObjectView):
+class HostRoleAssignmentVarView(GenericDetailView):
     queryset = models.HostRoleAssignmentVar.objects.all()
 
 
@@ -578,7 +579,7 @@ class HostRoleAssignmentVarBulkDeleteView(generic.BulkDeleteView):
     table = tables.HostRoleAssignmentVarTable
 
 
-class CatalogMcpServerView(generic.ObjectView):
+class CatalogMcpServerView(GenericDetailView):
     queryset = models.CatalogMcpServer.objects.all()
 
 
@@ -603,7 +604,7 @@ class CatalogMcpServerBulkDeleteView(generic.BulkDeleteView):
     table = tables.CatalogMcpServerTable
 
 
-class CatalogMcpServerParamView(generic.ObjectView):
+class CatalogMcpServerParamView(GenericDetailView):
     queryset = models.CatalogMcpServerParam.objects.all()
 
 
@@ -628,7 +629,7 @@ class CatalogMcpServerParamBulkDeleteView(generic.BulkDeleteView):
     table = tables.CatalogMcpServerParamTable
 
 
-class McpServerView(generic.ObjectView):
+class McpServerView(GenericDetailView):
     queryset = models.McpServer.objects.all()
 
 
@@ -653,7 +654,7 @@ class McpServerBulkDeleteView(generic.BulkDeleteView):
     table = tables.McpServerTable
 
 
-class McpServerParamView(generic.ObjectView):
+class McpServerParamView(GenericDetailView):
     queryset = models.McpServerParam.objects.all()
 
 
@@ -678,7 +679,7 @@ class McpServerParamBulkDeleteView(generic.BulkDeleteView):
     table = tables.McpServerParamTable
 
 
-class SecretReferenceView(generic.ObjectView):
+class SecretReferenceView(GenericDetailView):
     queryset = models.SecretReference.objects.all()
 
 
