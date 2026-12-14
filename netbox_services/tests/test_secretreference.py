@@ -1,0 +1,109 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""SecretReference (N8) and the shared OpenBao-reference validator: model, REST API and filterset tests
+against a real DB (no mocks)."""
+from django.core.exceptions import ValidationError
+from django.db import transaction
+from django.db.utils import IntegrityError
+from django.test import TestCase
+from tenancy.models import Tenant
+from utilities.testing import create_test_device
+
+from ..filtersets import SecretReferenceFilterSet
+from ..models import SecretReference
+from ..validators import validate_openbao_ref
+from .test_api import _CRUD
+from .utils import make_vm
+
+
+class ValidateOpenBaoRefTest(TestCase):
+    def test_accepts_paths_and_blank(self):
+        for value in ("", "svc/app/admin", "prod/zephyrex/host/fw1"):
+            validate_openbao_ref(value)
+
+    def test_rejects_urls_literals_and_bare_words(self):
+        for value in ("https://bao/v1/x", "root@host/x", "hunter2"):
+            with self.assertRaises(ValidationError):
+                validate_openbao_ref(value)
+
+
+class SecretReferenceModelTest(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.device = create_test_device("sr-dev")
+        cls.tenant = Tenant.objects.create(name="SR Tenant", slug="sr-tenant")
+
+    def test_any_object_and_str(self):
+        ref = SecretReference.objects.create(assigned_object=self.tenant, key="admin", path="tenant/sr/admin")
+        ref.full_clean()
+        self.assertEqual(str(ref), "SR Tenant: admin")
+        self.assertEqual(ref.assigned_object, self.tenant)
+
+    def test_rejects_inline_secret(self):
+        with self.assertRaises(ValidationError):
+            SecretReference(assigned_object=self.device, key="admin", path="hunter2").full_clean()
+
+    def test_rejects_missing_object(self):
+        ref = SecretReference(assigned_object=self.device, key="admin", path="dev/sr/admin")
+        ref.assigned_object_id = 999999
+        with self.assertRaises(ValidationError):
+            ref.full_clean()
+
+    def test_one_key_per_object(self):
+        SecretReference.objects.create(assigned_object=self.device, key="ssh", path="dev/sr/ssh")
+        SecretReference.objects.create(assigned_object=self.tenant, key="ssh", path="tenant/sr/ssh")
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            SecretReference.objects.create(assigned_object=self.device, key="ssh", path="dev/sr/other")
+
+
+class SecretReferenceAPITest(_CRUD):
+    model = SecretReference
+    brief_fields = ["display", "id", "key", "path", "url"]
+    bulk_update_data = {"description": "bulk"}
+
+    @classmethod
+    def setUpTestData(cls):
+        device = create_test_device("sr-api")
+        for i in range(3):
+            SecretReference.objects.create(assigned_object=device, key=f"k{i}", path=f"dev/sr-api/k{i}")
+        vm = make_vm("sr-api-vm")
+        cls.create_data = [
+            {"assigned_object_type": "dcim.device", "assigned_object_id": device.pk, "key": "new", "path": "dev/x/new"},
+            {"assigned_object_type": "virtualization.virtualmachine", "assigned_object_id": vm.pk,
+             "key": "admin", "path": "vm/x/admin", "field": "password"},
+            {"assigned_object_type": "virtualization.virtualmachine", "assigned_object_id": vm.pk,
+             "key": "db", "path": "vm/x/db"},
+        ]
+
+    def test_rejects_inline_secret(self):
+        self.add_permissions("netbox_services.add_secretreference")
+        data = {**self.create_data[0], "key": "bad", "path": "hunter2"}
+        response = self.client.post(self._get_list_url(), data, format="json", **self.header)
+        self.assertEqual(response.status_code, 400)
+
+    def test_assigned_object_is_rendered(self):
+        self.add_permissions("netbox_services.view_secretreference")
+        ref = SecretReference.objects.first()
+        response = self.client.get(self._get_detail_url(ref), **self.header)
+        self.assertEqual(response.json()["assigned_object"]["display"], "sr-api")
+
+
+class SecretReferenceFilterSetTest(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.device = create_test_device("srf-dev")
+        cls.vm = make_vm("srf-vm")
+        cls.tenant = Tenant.objects.create(name="SRF", slug="srf")
+        SecretReference.objects.create(assigned_object=cls.device, key="ssh", path="dev/srf/ssh")
+        SecretReference.objects.create(assigned_object=cls.vm, key="admin", path="vm/srf/admin")
+        SecretReference.objects.create(assigned_object=cls.tenant, key="api", path="tenant/srf/api", description="billing")
+
+    def _keys(self, params):
+        return set(SecretReferenceFilterSet(params, SecretReference.objects.all()).qs.values_list("key", flat=True))
+
+    def test_filters(self):
+        self.assertEqual(self._keys({"device_id": [self.device.pk]}), {"ssh"})
+        self.assertEqual(self._keys({"virtual_machine_id": [self.vm.pk]}), {"admin"})
+        self.assertEqual(self._keys({"tenant_id": [self.tenant.pk]}), {"api"})
+        self.assertEqual(self._keys({"assigned_object_type": "tenancy.tenant"}), {"api"})
+        self.assertEqual(self._keys({"key": ["ssh"]}), {"ssh"})
+        self.assertEqual(self._keys({"q": "billing"}), {"api"})
