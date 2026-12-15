@@ -1,6 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """FilterSet tests against a real DB (no mocks): the explicit FK + choice filters and search."""
 
+from importlib import import_module
+from typing import Any
+
 from django.test import TestCase
 from ..choices import (
     ExtensionKindChoices,
@@ -559,3 +562,19 @@ class InstanceOpenBaoPathFilterTest(TestCase):
 
     def test_vault_id(self):
         self.assertEqual(self.filterset({"vault_id": [self.vault.pk]}, self.queryset).qs.get().key, "boden_oauth")
+
+
+class FilterSetSearchTest(TestCase):
+    """Every filterset's free-text ``q`` search runs against the database (each model's search fields exist)."""
+
+    def test_every_filterset_searches(self) -> None:
+        module: Any = import_module("netbox_services.filtersets")
+        orm: Any = import_module("netbox_services.orm")
+        found = 0
+        for name in dir(module):
+            filterset: Any = getattr(module, name)
+            if name.endswith("FilterSet") and getattr(filterset, "__module__", "") == module.__name__:
+                queryset = orm.all_of(filterset.Meta.model)
+                self.assertEqual(filterset({"q": "no-such-name"}, queryset).qs.count(), 0)
+                found += 1
+        self.assertEqual(found, 28)
