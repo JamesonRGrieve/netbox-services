@@ -12,6 +12,7 @@ an OpenBao path); secret values never live here. **No config_context, no CustomF
 every attribute is a real typed column or a child row, mirroring the sibling
 ``netbox-system-services`` / ``netbox-guests`` discipline.
 """
+
 from netbox.plugins import PluginConfig
 
 __version__ = "0.0.2"
@@ -30,6 +31,7 @@ class NetBoxServicesConfig(PluginConfig):
     def ready(self):
         super().ready()
         from . import signals  # connects the cardinality backstop and the HA mirror derivation hooks
+
         signals.connect_guest_profile()
 
 

@@ -2,6 +2,7 @@
 """Model tests against a real DB (no mocks): creation, str/url, constraints, the GFK parent + M2M
 listeners, and — the load-bearing logic — Integration cardinality (clean() + the pre_save backstop)
 and the HAMirror same-type / no-self-mirror rules."""
+
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import ProtectedError as models_ProtectedError
@@ -11,13 +12,35 @@ from ipam.models import Service
 from tenancy.models import Tenant
 from utilities.testing import create_test_device
 from ..choices import (
-    ExtensionInstallTierChoices, ExtensionKindChoices, HAActiveNodeChoices, HAStrategyChoices, IntegrationParamValueTypeChoices,
-    ProviderScopeChoices, SecretKindChoices, ServiceInstanceStatusChoices, InstanceOpenBaoPathGeneratorChoices,
+    ExtensionInstallTierChoices,
+    ExtensionKindChoices,
+    HAActiveNodeChoices,
+    HAStrategyChoices,
+    IntegrationParamValueTypeChoices,
+    ProviderScopeChoices,
+    SecretKindChoices,
+    ServiceInstanceStatusChoices,
+    InstanceOpenBaoPathGeneratorChoices,
 )
 from ..models import (
-    ServiceInstance, CatalogConfigParam, CatalogCredential, CatalogExtension, CatalogTestIntegration, CatalogTestState,
-    CatalogToken, HAMirror, HostRoleAssignment, HostRoleAssignmentVar, HostRoleParam, Integration,
-    IntegrationCatalog, IntegrationCatalogParam, IntegrationParam, InstanceOpenBaoPath, RotationPolicy, ServiceInstanceConfigValue,
+    ServiceInstance,
+    CatalogConfigParam,
+    CatalogCredential,
+    CatalogExtension,
+    CatalogTestIntegration,
+    CatalogTestState,
+    CatalogToken,
+    HAMirror,
+    HostRoleAssignment,
+    HostRoleAssignmentVar,
+    HostRoleParam,
+    Integration,
+    IntegrationCatalog,
+    IntegrationCatalogParam,
+    IntegrationParam,
+    InstanceOpenBaoPath,
+    RotationPolicy,
+    ServiceInstanceConfigValue,
     ServiceInstanceExtension,
 )
 from .utils import make_assignment, make_catalog, make_instance, make_role, make_vm
@@ -93,8 +116,12 @@ class RotationPolicyModelTest(TestCase):
 
     def test_create_consumer_fanout_and_url(self):
         policy = RotationPolicy.objects.create(
-            instance=self.instance, name="forgejo-db", secret_kind=SecretKindChoices.DB_SERVICE_ACCOUNT,
-            openbao_path="secret/data/postgres/forgejo", cadence_days=90, host_role=self.role,
+            instance=self.instance,
+            name="forgejo-db",
+            secret_kind=SecretKindChoices.DB_SERVICE_ACCOUNT,
+            openbao_path="secret/data/postgres/forgejo",
+            cadence_days=90,
+            host_role=self.role,
         )
         policy.consumers.add(self.consumer)
         self.assertEqual(list(policy.consumers.all()), [self.consumer])
@@ -104,25 +131,37 @@ class RotationPolicyModelTest(TestCase):
 
     def test_unique_per_instance(self):
         RotationPolicy.objects.create(
-            instance=self.instance, name="role-password", secret_kind=SecretKindChoices.DB_SERVICE_ACCOUNT,
-            openbao_path="secret/data/postgres/app", host_role=self.role,
+            instance=self.instance,
+            name="role-password",
+            secret_kind=SecretKindChoices.DB_SERVICE_ACCOUNT,
+            openbao_path="secret/data/postgres/app",
+            host_role=self.role,
         )
         with self.assertRaises(IntegrityError), transaction.atomic():
             RotationPolicy.objects.create(
-                instance=self.instance, name="role-password", secret_kind=SecretKindChoices.DB_SERVICE_ACCOUNT,
-                openbao_path="secret/data/postgres/other", host_role=self.role,
+                instance=self.instance,
+                name="role-password",
+                secret_kind=SecretKindChoices.DB_SERVICE_ACCOUNT,
+                openbao_path="secret/data/postgres/other",
+                host_role=self.role,
             )
 
     def test_reject_inline_secret_and_invalid_schedule(self):
         with self.assertRaises(ValidationError):
             RotationPolicy(
-                instance=self.instance, name="bad", secret_kind=SecretKindChoices.API_TOKEN,
-                openbao_path="literal-secret", host_role=self.role,
+                instance=self.instance,
+                name="bad",
+                secret_kind=SecretKindChoices.API_TOKEN,
+                openbao_path="literal-secret",
+                host_role=self.role,
             ).full_clean()
         with self.assertRaises(ValidationError):
             RotationPolicy(
-                instance=self.instance, name="bad-schedule", secret_kind=SecretKindChoices.API_TOKEN,
-                openbao_path="secret/data/app/token", next_due_at="2026-08-01T00:00:00Z",
+                instance=self.instance,
+                name="bad-schedule",
+                secret_kind=SecretKindChoices.API_TOKEN,
+                openbao_path="secret/data/app/token",
+                next_due_at="2026-08-01T00:00:00Z",
                 host_role=self.role,
             ).full_clean()
 
@@ -130,7 +169,9 @@ class RotationPolicyModelTest(TestCase):
         # No automation yet: a rotation policy may be declared with no host_role and no cadence
         # (on-demand/manual only) — SoT-first intent ahead of its automation.
         policy = RotationPolicy(
-            instance=self.instance, name="manual-only", secret_kind=SecretKindChoices.SEAL_KEY,
+            instance=self.instance,
+            name="manual-only",
+            secret_kind=SecretKindChoices.SEAL_KEY,
             openbao_path="secret/data/openbao/seal",
         )
         policy.full_clean()
@@ -145,8 +186,11 @@ class IntegrationCardinalityTest(TestCase):
         cls.authentik = make_catalog("authentik", default_port=9000)
         # authentik consumes openbao, shared, max 1.
         IntegrationCatalog.objects.create(
-            catalog=cls.authentik, type="openbao", requires_service="openbao",
-            provider_scope=ProviderScopeChoices.SHARED, consumer_max=1,
+            catalog=cls.authentik,
+            type="openbao",
+            requires_service="openbao",
+            provider_scope=ProviderScopeChoices.SHARED,
+            consumer_max=1,
         )
         cls.consumer = make_instance(cls.authentik, hostname="authentik")
         cls.provider = make_instance(cls.openbao, hostname="openbao")
@@ -178,8 +222,11 @@ class IntegrationCardinalityTest(TestCase):
     def test_dedicated_provider_single_consumer(self):
         forgejo = make_catalog("forgejo")
         IntegrationCatalog.objects.create(
-            catalog=forgejo, type="openbao", requires_service="openbao",
-            provider_scope=ProviderScopeChoices.DEDICATED, consumer_max=1,
+            catalog=forgejo,
+            type="openbao",
+            requires_service="openbao",
+            provider_scope=ProviderScopeChoices.DEDICATED,
+            consumer_max=1,
         )
         c1 = make_instance(forgejo, hostname="forgejo-1")
         c2 = make_instance(forgejo, hostname="forgejo-2")
@@ -198,12 +245,12 @@ class IntegrationParamModelTest(TestCase):
     def setUpTestData(cls):
         cls.openbao = make_catalog("openbao")
         cls.authentik = make_catalog("authentik")
-        cls.icat = IntegrationCatalog.objects.create(
-            catalog=cls.authentik, type="openbao", requires_service="openbao"
-        )
+        cls.icat = IntegrationCatalog.objects.create(catalog=cls.authentik, type="openbao", requires_service="openbao")
         IntegrationCatalogParam.objects.create(
-            integration_catalog=cls.icat, key="db_index",
-            value_type=IntegrationParamValueTypeChoices.INT, default="0",
+            integration_catalog=cls.icat,
+            key="db_index",
+            value_type=IntegrationParamValueTypeChoices.INT,
+            default="0",
         )
         IntegrationCatalogParam.objects.create(
             integration_catalog=cls.icat, key="scopes", value_type=IntegrationParamValueTypeChoices.LIST
@@ -215,8 +262,10 @@ class IntegrationParamModelTest(TestCase):
             integration_catalog=cls.icat, key="enabled", value_type=IntegrationParamValueTypeChoices.BOOL
         )
         IntegrationCatalogParam.objects.create(
-            integration_catalog=cls.icat, key="client_secret",
-            value_type=IntegrationParamValueTypeChoices.SECRET_REF, secret=True,
+            integration_catalog=cls.icat,
+            key="client_secret",
+            value_type=IntegrationParamValueTypeChoices.SECRET_REF,
+            secret=True,
         )
         cls.consumer = make_instance(cls.authentik, hostname="authentik")
         cls.provider = make_instance(cls.openbao, hostname="openbao")
@@ -236,7 +285,8 @@ class IntegrationParamModelTest(TestCase):
         )
         with self.assertRaises(IntegrityError), transaction.atomic():
             IntegrationCatalogParam.objects.create(
-                integration_catalog=icat2, key="bucket",
+                integration_catalog=icat2,
+                key="bucket",
                 value_type=IntegrationParamValueTypeChoices.STRING,
             )
         icat2.delete()
@@ -283,8 +333,10 @@ class IntegrationParamModelTest(TestCase):
     def test_missing_required_without_default(self):
         # A required param with no default must have an instance row; the edge's clean() reports it missing.
         IntegrationCatalogParam.objects.create(
-            integration_catalog=self.icat, key="issuer_url",
-            value_type=IntegrationParamValueTypeChoices.URL, required=True,
+            integration_catalog=self.icat,
+            key="issuer_url",
+            value_type=IntegrationParamValueTypeChoices.URL,
+            required=True,
         )
         with self.assertRaises(ValidationError):
             self.edge.full_clean()
@@ -307,27 +359,42 @@ class CatalogConfigParamModelTest(TestCase):
     def setUpTestData(cls):
         cls.forgejo = make_catalog("forgejo")
         cls.p_int = CatalogConfigParam.objects.create(
-            catalog=cls.forgejo, key="workers", value_type=IntegrationParamValueTypeChoices.INT,
-            default="4", provider_attr="forgejo_service.workers",
+            catalog=cls.forgejo,
+            key="workers",
+            value_type=IntegrationParamValueTypeChoices.INT,
+            default="4",
+            provider_attr="forgejo_service.workers",
         )
         cls.p_list = CatalogConfigParam.objects.create(
-            catalog=cls.forgejo, key="allowed_hosts", value_type=IntegrationParamValueTypeChoices.LIST,
+            catalog=cls.forgejo,
+            key="allowed_hosts",
+            value_type=IntegrationParamValueTypeChoices.LIST,
         )
         cls.p_url = CatalogConfigParam.objects.create(
-            catalog=cls.forgejo, key="root_url", value_type=IntegrationParamValueTypeChoices.URL,
+            catalog=cls.forgejo,
+            key="root_url",
+            value_type=IntegrationParamValueTypeChoices.URL,
         )
         cls.p_bool = CatalogConfigParam.objects.create(
-            catalog=cls.forgejo, key="registration_open", value_type=IntegrationParamValueTypeChoices.BOOL,
+            catalog=cls.forgejo,
+            key="registration_open",
+            value_type=IntegrationParamValueTypeChoices.BOOL,
         )
         cls.p_float = CatalogConfigParam.objects.create(
-            catalog=cls.forgejo, key="threshold", value_type=IntegrationParamValueTypeChoices.FLOAT,
+            catalog=cls.forgejo,
+            key="threshold",
+            value_type=IntegrationParamValueTypeChoices.FLOAT,
         )
         cls.p_map = CatalogConfigParam.objects.create(
-            catalog=cls.forgejo, key="settings", value_type=IntegrationParamValueTypeChoices.MAP,
+            catalog=cls.forgejo,
+            key="settings",
+            value_type=IntegrationParamValueTypeChoices.MAP,
         )
         cls.p_secret = CatalogConfigParam.objects.create(
-            catalog=cls.forgejo, key="smtp_password",
-            value_type=IntegrationParamValueTypeChoices.SECRET, secret=True,
+            catalog=cls.forgejo,
+            key="smtp_password",
+            value_type=IntegrationParamValueTypeChoices.SECRET,
+            secret=True,
         )
         cls.instance = make_instance(cls.forgejo, hostname="forgejo")
 
@@ -338,11 +405,15 @@ class CatalogConfigParamModelTest(TestCase):
     def test_catalog_param_unique_and_cascade(self):
         with self.assertRaises(IntegrityError), transaction.atomic():
             CatalogConfigParam.objects.create(
-                catalog=self.forgejo, key="workers", value_type=IntegrationParamValueTypeChoices.INT,
+                catalog=self.forgejo,
+                key="workers",
+                value_type=IntegrationParamValueTypeChoices.INT,
             )
         other = make_catalog("openbao")
         p = CatalogConfigParam.objects.create(
-            catalog=other, key="listen_addr", value_type=IntegrationParamValueTypeChoices.STRING,
+            catalog=other,
+            key="listen_addr",
+            value_type=IntegrationParamValueTypeChoices.STRING,
         )
         other.delete()
         self.assertFalse(CatalogConfigParam.objects.filter(pk=p.pk).exists())
@@ -373,7 +444,9 @@ class CatalogConfigParamModelTest(TestCase):
     def test_reject_bad_url(self):
         with self.assertRaises(ValidationError):
             ServiceInstanceConfigValue(instance=self.instance, param=self.p_url, value="not a url").full_clean()
-        ServiceInstanceConfigValue(instance=self.instance, param=self.p_url, value="https://forgejo.example/").full_clean()
+        ServiceInstanceConfigValue(
+            instance=self.instance, param=self.p_url, value="https://forgejo.example/"
+        ).full_clean()
 
     def test_float_is_finite(self):
         ServiceInstanceConfigValue(instance=self.instance, param=self.p_float, value="0.75").full_clean()
@@ -383,7 +456,9 @@ class CatalogConfigParamModelTest(TestCase):
 
     def test_flat_map_requires_unique_key_value_lines(self):
         ServiceInstanceConfigValue(
-            instance=self.instance, param=self.p_map, value="region=ca\nmode=strict",
+            instance=self.instance,
+            param=self.p_map,
+            value="region=ca\nmode=strict",
         ).full_clean()
         for value in ("missing-separator", "=missing-key", "region=ca\nregion=us"):
             with self.assertRaises(ValidationError):
@@ -401,7 +476,9 @@ class CatalogConfigParamModelTest(TestCase):
         # A value may only reference a config param declared on the instance's own service type.
         openbao = make_catalog("openbao")
         foreign = CatalogConfigParam.objects.create(
-            catalog=openbao, key="listen_addr", value_type=IntegrationParamValueTypeChoices.STRING,
+            catalog=openbao,
+            key="listen_addr",
+            value_type=IntegrationParamValueTypeChoices.STRING,
         )
         with self.assertRaises(ValidationError):
             ServiceInstanceConfigValue(instance=self.instance, param=foreign, value="0.0.0.0").full_clean()
@@ -416,9 +493,15 @@ class CatalogConfigParamModelTest(TestCase):
         # Whole config files (an adopted site's live Apache vhost) are stored as one value: no 255 cap,
         # and the exact bytes — indentation, blank lines, trailing newline — survive the round trip.
         p_text = CatalogConfigParam.objects.create(
-            catalog=self.forgejo, key="vhost_override", value_type=IntegrationParamValueTypeChoices.STRING,
+            catalog=self.forgejo,
+            key="vhost_override",
+            value_type=IntegrationParamValueTypeChoices.STRING,
         )
-        value = "<VirtualHost *:80>\n" + "".join(f"    Header set X-Line-{i} \"{i}\"\n" for i in range(60)) + "\n</VirtualHost>\n"
+        value = (
+            "<VirtualHost *:80>\n"
+            + "".join(f'    Header set X-Line-{i} "{i}"\n' for i in range(60))
+            + "\n</VirtualHost>\n"
+        )
         self.assertGreater(len(value), 1300)
         cv = ServiceInstanceConfigValue(instance=self.instance, param=p_text, value=value)
         cv.full_clean()
@@ -436,8 +519,11 @@ class ExtensionModelTest(TestCase):
     def setUpTestData(cls):
         cls.wp = make_catalog("wordpress")
         cls.cat_ext = CatalogExtension.objects.create(
-            catalog=cls.wp, kind=ExtensionKindChoices.PLUGIN, name="akismet",
-            default_version="5.3", required=True,
+            catalog=cls.wp,
+            kind=ExtensionKindChoices.PLUGIN,
+            name="akismet",
+            default_version="5.3",
+            required=True,
         )
         cls.instance = make_instance(cls.wp, hostname="wp")
 
@@ -449,7 +535,9 @@ class ExtensionModelTest(TestCase):
     def test_catalog_extension_unique_and_cascade(self):
         with self.assertRaises(IntegrityError), transaction.atomic():
             CatalogExtension.objects.create(
-                catalog=self.wp, kind=ExtensionKindChoices.PLUGIN, name="akismet",
+                catalog=self.wp,
+                kind=ExtensionKindChoices.PLUGIN,
+                name="akismet",
             )
         # Same name under a different kind is allowed (kind is part of the key).
         CatalogExtension.objects.create(catalog=self.wp, kind=ExtensionKindChoices.THEME, name="akismet")
@@ -460,7 +548,10 @@ class ExtensionModelTest(TestCase):
 
     def test_instance_extension_str_url_and_defaults(self):
         ext = ServiceInstanceExtension.objects.create(
-            instance=self.instance, kind=ExtensionKindChoices.PLUGIN, name="woocommerce", version="8.5",
+            instance=self.instance,
+            kind=ExtensionKindChoices.PLUGIN,
+            name="woocommerce",
+            version="8.5",
         )
         self.assertEqual(str(ext), f"{self.instance}: plugin/woocommerce")
         self.assertIn("/plugins/services/instance-extensions/", ext.get_absolute_url())
@@ -469,15 +560,20 @@ class ExtensionModelTest(TestCase):
 
     def test_instance_extension_source_defaults_blank(self):
         ext = ServiceInstanceExtension.objects.create(
-            instance=self.instance, kind=ExtensionKindChoices.PLUGIN, name="classic-editor",
+            instance=self.instance,
+            kind=ExtensionKindChoices.PLUGIN,
+            name="classic-editor",
         )
         self.assertEqual(ext.source_url, "")
         self.assertEqual(ext.branch, "")
 
     def test_instance_extension_source_and_branch_round_trip(self):
         ext = ServiceInstanceExtension.objects.create(
-            instance=self.instance, kind=ExtensionKindChoices.APP, name="wordpress_import",
-            source_url="https://github.com/JamesonRGrieve/frappe-wordpress-import", branch="main",
+            instance=self.instance,
+            kind=ExtensionKindChoices.APP,
+            name="wordpress_import",
+            source_url="https://github.com/JamesonRGrieve/frappe-wordpress-import",
+            branch="main",
             version="1ce4d33",
         )
         ext.refresh_from_db()
@@ -487,7 +583,10 @@ class ExtensionModelTest(TestCase):
 
     def test_instance_extension_source_must_be_a_url(self):
         ext = ServiceInstanceExtension(
-            instance=self.instance, kind=ExtensionKindChoices.APP, name="bad-source", source_url="not a url",
+            instance=self.instance,
+            kind=ExtensionKindChoices.APP,
+            name="bad-source",
+            source_url="not a url",
         )
         with self.assertRaises(ValidationError):
             ext.full_clean()
@@ -495,8 +594,11 @@ class ExtensionModelTest(TestCase):
     def test_instance_extension_arbitrary_no_catalog_required(self):
         # An extension with no matching CatalogExtension is still allowed (any plugin, any instance).
         ext = ServiceInstanceExtension.objects.create(
-            instance=self.instance, kind=ExtensionKindChoices.APP, name="some-random-unlisted-app",
-            enabled=False, managed=False,
+            instance=self.instance,
+            kind=ExtensionKindChoices.APP,
+            name="some-random-unlisted-app",
+            enabled=False,
+            managed=False,
         )
         self.assertEqual(ext.name, "some-random-unlisted-app")
         self.assertFalse(ext.enabled)
@@ -504,11 +606,15 @@ class ExtensionModelTest(TestCase):
 
     def test_instance_extension_unique_and_cascade(self):
         ServiceInstanceExtension.objects.create(
-            instance=self.instance, kind=ExtensionKindChoices.PLUGIN, name="jetpack",
+            instance=self.instance,
+            kind=ExtensionKindChoices.PLUGIN,
+            name="jetpack",
         )
         with self.assertRaises(IntegrityError), transaction.atomic():
             ServiceInstanceExtension(
-                instance=self.instance, kind=ExtensionKindChoices.PLUGIN, name="jetpack",
+                instance=self.instance,
+                kind=ExtensionKindChoices.PLUGIN,
+                name="jetpack",
             ).save()
         self.instance.delete()
         self.assertEqual(ServiceInstanceExtension.objects.count(), 0)
@@ -545,8 +651,10 @@ class HAMirrorModelTest(TestCase):
     def test_serving_roles_round_trip(self):
         wp = make_catalog("wordpress")
         edge = HAMirror.objects.create(
-            mirror=make_instance(wp, hostname="m"), primary=make_instance(wp, hostname="p"),
-            active_node=HAActiveNodeChoices.MIRROR, cloudflare_lb=True,
+            mirror=make_instance(wp, hostname="m"),
+            primary=make_instance(wp, hostname="p"),
+            active_node=HAActiveNodeChoices.MIRROR,
+            cloudflare_lb=True,
         )
         edge.full_clean()
         edge.refresh_from_db()
@@ -554,7 +662,9 @@ class HAMirrorModelTest(TestCase):
 
     def test_unknown_active_node_rejected(self):
         wp = make_catalog("wordpress")
-        edge = HAMirror(mirror=make_instance(wp, hostname="m"), primary=make_instance(wp, hostname="p"), active_node="both")
+        edge = HAMirror(
+            mirror=make_instance(wp, hostname="m"), primary=make_instance(wp, hostname="p"), active_node="both"
+        )
         with self.assertRaises(ValidationError):
             edge.full_clean()
 
@@ -618,11 +728,16 @@ class HostRoleAssignmentVarModelTest(TestCase):
     def setUpTestData(cls):
         cls.role = make_role("harden_php_ini")
         cls.p_str = HostRoleParam.objects.create(
-            role=cls.role, key="disable_functions", value_type=IntegrationParamValueTypeChoices.STRING,
+            role=cls.role,
+            key="disable_functions",
+            value_type=IntegrationParamValueTypeChoices.STRING,
             default="exec,system",
         )
         cls.p_secret = HostRoleParam.objects.create(
-            role=cls.role, key="db_tuning_ref", value_type=IntegrationParamValueTypeChoices.SECRET_REF, secret=True,
+            role=cls.role,
+            key="db_tuning_ref",
+            value_type=IntegrationParamValueTypeChoices.SECRET_REF,
+            secret=True,
         )
         cls.assignment = make_assignment(cls.role)
 
@@ -647,7 +762,9 @@ class HostRoleAssignmentVarModelTest(TestCase):
 
     def test_reject_cross_role_param(self):
         other = make_role("wire_rkhunter")
-        foreign = HostRoleParam.objects.create(role=other, key="scan_hour", value_type=IntegrationParamValueTypeChoices.INT)
+        foreign = HostRoleParam.objects.create(
+            role=other, key="scan_hour", value_type=IntegrationParamValueTypeChoices.INT
+        )
         with self.assertRaises(ValidationError):
             HostRoleAssignmentVar(assignment=self.assignment, param=foreign, value="3").full_clean()
 
@@ -661,8 +778,9 @@ class InstanceOpenBaoPathVaultTest(TestCase):
         cls.omg, cls.boden, cls.capstone = (Tenant.objects.create(name=n, slug=n) for n in ("omg", "boden", "capstone"))
         cls.ob = make_catalog("openbao")
         cls.app = make_catalog("wordpress")
-        cls.home = make_instance(cls.ob, make_vm("prod-openbao"), hostname="prod-openbao",
-                                 status=ServiceInstanceStatusChoices.ACTIVE)
+        cls.home = make_instance(
+            cls.ob, make_vm("prod-openbao"), hostname="prod-openbao", status=ServiceInstanceStatusChoices.ACTIVE
+        )
 
     def vm(self, name, tenant=None):
         v = make_vm(name)
@@ -690,8 +808,12 @@ class InstanceOpenBaoPathVaultTest(TestCase):
         self.assertEqual(self.pointer(self.vm("prod-wiki")).effective_vault, self.home)
 
     def test_explicit_vault_wins(self):
-        boden = make_instance(self.ob, self.vm("boden-openbao", self.boden), hostname="boden-openbao",
-                              status=ServiceInstanceStatusChoices.ACTIVE)
+        boden = make_instance(
+            self.ob,
+            self.vm("boden-openbao", self.boden),
+            hostname="boden-openbao",
+            status=ServiceInstanceStatusChoices.ACTIVE,
+        )
         p = self.pointer(self.vm("prod-authentik"), vault=boden)
         self.assertEqual(p.effective_vault, boden)
         self.assertEqual(list(boden.vault_paths.all()), [p])
@@ -705,13 +827,21 @@ class InstanceOpenBaoPathVaultTest(TestCase):
         dev = create_test_device("omg-router")
         dev.tenant = self.omg
         dev.save()
-        client = make_instance(self.ob, self.vm("omg-openbao", self.omg), hostname="omg-openbao",
-                               status=ServiceInstanceStatusChoices.ACTIVE)
+        client = make_instance(
+            self.ob,
+            self.vm("omg-openbao", self.omg),
+            hostname="omg-openbao",
+            status=ServiceInstanceStatusChoices.ACTIVE,
+        )
         self.assertEqual(self.pointer(dev).effective_vault, client)
 
     def test_vault_must_be_an_openbao_instance(self):
-        p = InstanceOpenBaoPath(instance=make_instance(self.app, self.vm("a"), hostname="a"), key="k", path="p",
-                                vault=make_instance(self.app, self.vm("b"), hostname="b"))
+        p = InstanceOpenBaoPath(
+            instance=make_instance(self.app, self.vm("a"), hostname="a"),
+            key="k",
+            path="p",
+            vault=make_instance(self.app, self.vm("b"), hostname="b"),
+        )
         with self.assertRaises(ValidationError):
             p.full_clean()
 
@@ -770,7 +900,10 @@ class ExternalInstanceModelTest(TestCase):
         vault = make_instance(make_catalog("openbao"), hostname="bao", status=ServiceInstanceStatusChoices.ACTIVE)
         acct = ServiceInstance.objects.create(catalog=self.square, hostname="acct")
         p = InstanceOpenBaoPath.objects.create(
-            instance=acct, key="token", path="prod/zephyrex/external/square/acct/sandbox/api", field="token",
+            instance=acct,
+            key="token",
+            path="prod/zephyrex/external/square/acct/sandbox/api",
+            field="token",
         )
         self.assertEqual(p.effective_vault, vault)
 
@@ -789,7 +922,10 @@ class ExtensionInstallTierModelTest(TestCase):
     def test_install_tier_round_trip_every_choice(self):
         for i, (tier, _label, _color) in enumerate(ExtensionInstallTierChoices.CHOICES):
             ext = ServiceInstanceExtension.objects.create(
-                instance=self.instance, kind=ExtensionKindChoices.APP, name=f"app{i}", install_tier=tier,
+                instance=self.instance,
+                kind=ExtensionKindChoices.APP,
+                name=f"app{i}",
+                install_tier=tier,
             )
             ext.refresh_from_db()
             self.assertEqual(ext.install_tier, tier)
@@ -797,12 +933,14 @@ class ExtensionInstallTierModelTest(TestCase):
 
     def test_install_tier_rejects_an_unknown_tier(self):
         ext = ServiceInstanceExtension(
-            instance=self.instance, kind=ExtensionKindChoices.APP, name="bad", install_tier="sometime",
+            instance=self.instance,
+            kind=ExtensionKindChoices.APP,
+            name="bad",
+            install_tier="sometime",
         )
         with self.assertRaises(ValidationError) as cm:
             ext.full_clean()
         self.assertIn("install_tier", cm.exception.message_dict)
-
 
 
 class InstanceOpenBaoPathGeneratorTest(TestCase):
@@ -871,8 +1009,11 @@ class InstanceOpenBaoPathGeneratorKindsTest(TestCase):
         cls.inst = make_instance(cls.app, hostname="prod-nextcloud")
         cls.other = make_instance(cls.app, hostname="prod-nextcloud-2")
         cls.p_user = CatalogConfigParam.objects.create(
-            catalog=cls.app, key="nextcloud_admin_user", value_type=IntegrationParamValueTypeChoices.STRING,
-            default="", provider_attr="",
+            catalog=cls.app,
+            key="nextcloud_admin_user",
+            value_type=IntegrationParamValueTypeChoices.STRING,
+            default="",
+            provider_attr="",
         )
 
     def pointer(self, generator, key, path, instance=None, field=""):

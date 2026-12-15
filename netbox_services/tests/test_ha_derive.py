@@ -5,6 +5,7 @@ Builds a primary the way the OMG WordPress fleet models one: a guest in the sour
 netbox-guests profile, one interface with its primary IPv4, wordpress / mariadb / valkey instances
 with config values, and a netbox-database server on the mariadb instance. Needs netbox-guests and
 netbox-database installed (the gate's configuration lists both)."""
+
 import unittest
 
 from dcim.models import Site
@@ -21,7 +22,11 @@ from virtualization.models import Cluster, ClusterType, VirtualMachine, VMInterf
 from ..choices import HAStrategyChoices, MirrorModeChoices, ServiceInstanceStatusChoices
 from ..ha_derive import derive_for_vm, derive_mirror, mirror_address
 from ..models import (
-    CatalogConfigParam, HAMirror, HAMirrorPolicy, ServiceInstance, ServiceInstanceConfigValue,
+    CatalogConfigParam,
+    HAMirror,
+    HAMirrorPolicy,
+    ServiceInstance,
+    ServiceInstanceConfigValue,
 )
 from .utils import make_catalog
 
@@ -54,29 +59,58 @@ class _Fleet(TestCase):
         cls.wp = make_catalog("wordpress", ha_strategy=HAStrategyChoices.CONTENT_RSYNC)
         cls.db = make_catalog("mariadb", ha_strategy=HAStrategyChoices.MARIADB_MASTER_MASTER)
         cls.kv = make_catalog("valkey")
-        cls.p_root = CatalogConfigParam.objects.create(catalog=cls.wp, key="wordpress_document_root", value_type="string")
+        cls.p_root = CatalogConfigParam.objects.create(
+            catalog=cls.wp, key="wordpress_document_root", value_type="string"
+        )
         cls.p_slug = CatalogConfigParam.objects.create(
-            catalog=cls.wp, key="wordpress_oidc_authentik_slug", value_type="string", mirror_mode=MirrorModeChoices.OMIT)
+            catalog=cls.wp, key="wordpress_oidc_authentik_slug", value_type="string", mirror_mode=MirrorModeChoices.OMIT
+        )
         cls.p_ssl = CatalogConfigParam.objects.create(
-            catalog=cls.wp, key="wordpress_force_ssl_admin", value_type="bool",
-            mirror_mode=MirrorModeChoices.FIXED, mirror_value="false")
-        cls.p_mem = CatalogConfigParam.objects.create(catalog=cls.wp, key="wordpress_wp_memory_limit", value_type="string")
+            catalog=cls.wp,
+            key="wordpress_force_ssl_admin",
+            value_type="bool",
+            mirror_mode=MirrorModeChoices.FIXED,
+            mirror_value="false",
+        )
+        cls.p_mem = CatalogConfigParam.objects.create(
+            catalog=cls.wp, key="wordpress_wp_memory_limit", value_type="string"
+        )
         cls.p_bind = CatalogConfigParam.objects.create(catalog=cls.db, key="mariadb_bind_address", value_type="string")
 
         cls.policy = HAMirrorPolicy.objects.create(
-            name="omg-wordpress", source_cluster=cls.source, source_name_prefix="prod-wp-",
-            mirror_name_prefix="mirror-wp-", vmid_offset=10700, target_cluster=cls.target, target_device=cls.host,
-            vlan=cls.vlan, prefix=cls.prefix, gateway="198.18.0.254",
+            name="omg-wordpress",
+            source_cluster=cls.source,
+            source_name_prefix="prod-wp-",
+            mirror_name_prefix="mirror-wp-",
+            vmid_offset=10700,
+            target_cluster=cls.target,
+            target_device=cls.host,
+            vlan=cls.vlan,
+            prefix=cls.prefix,
+            gateway="198.18.0.254",
         )
         cls.policy.catalogs.set([cls.wp, cls.db, cls.kv])
 
         cls.vm = VirtualMachine.objects.create(
-            name="prod-wp-chinook", cluster=cls.source, site=omg, status="staged", tenant=cls.tenant,
-            vcpus=2, memory=4096, disk=10, custom_field_data={"guest_type": "container"},
+            name="prod-wp-chinook",
+            cluster=cls.source,
+            site=omg,
+            status="staged",
+            tenant=cls.tenant,
+            vcpus=2,
+            memory=4096,
+            disk=10,
+            custom_field_data={"guest_type": "container"},
         )
         cls.vm.tags.add(cls.tag)
-        GuestProfile.objects.create(virtual_machine=cls.vm, guest_type="container", vmid=320, onboot=True,
-                                    features=["keyctl", "nesting"], manage_journald=True)
+        GuestProfile.objects.create(
+            virtual_machine=cls.vm,
+            guest_type="container",
+            vmid=320,
+            onboot=True,
+            features=["keyctl", "nesting"],
+            manage_journald=True,
+        )
         iface = VMInterface.objects.create(virtual_machine=cls.vm, name="eth0")
         ip = IPAddress.objects.create(address=IPNetwork("203.0.113.20/25"), assigned_object=iface)
         cls.vm.primary_ip4 = ip
@@ -85,13 +119,23 @@ class _Fleet(TestCase):
         cls.si_wp = ServiceInstance.objects.create(catalog=cls.wp, parent=cls.vm, hostname="chinook.example")
         cls.si_db = ServiceInstance.objects.create(catalog=cls.db, parent=cls.vm, hostname="chinook.example")
         ServiceInstance.objects.create(catalog=cls.kv, parent=cls.vm, hostname="chinook.example")
-        for param, value in ((cls.p_root, "/var/www/chinook.example"), (cls.p_slug, "wp-chinook"),
-                             (cls.p_ssl, "true"), (cls.p_mem, "512M")):
+        for param, value in (
+            (cls.p_root, "/var/www/chinook.example"),
+            (cls.p_slug, "wp-chinook"),
+            (cls.p_ssl, "true"),
+            (cls.p_mem, "512M"),
+        ):
             ServiceInstanceConfigValue.objects.create(instance=cls.si_wp, param=param, value=value)
         ServiceInstanceConfigValue.objects.create(instance=cls.si_db, param=cls.p_bind, value="0.0.0.0")
-        DatabaseServer.objects.create(name="prod-wp-chinook-mariadb", engine="mariadb", version="11.8.6",
-                                      port=3306, listen_address="127.0.0.1", virtual_machine=cls.vm,
-                                      service_instance=cls.si_db)
+        DatabaseServer.objects.create(
+            name="prod-wp-chinook-mariadb",
+            engine="mariadb",
+            version="11.8.6",
+            port=3306,
+            listen_address="127.0.0.1",
+            virtual_machine=cls.vm,
+            service_instance=cls.si_db,
+        )
 
     def mirror(self):
         return VirtualMachine.objects.get(name="mirror-wp-chinook")
@@ -109,13 +153,17 @@ class DeriveMirrorTest(_Fleet):
         self.assertEqual((m.cluster, m.site.slug, m.device, m.status), (self.target, "house", self.host, "staged"))
         self.assertEqual((m.vcpus, m.memory, m.disk, m.tenant), (2, 4096, 10, self.tenant))
         self.assertEqual(list(m.tags.all()), [self.tag])
-        required = CustomField.objects.get_for_model(VirtualMachine).filter(required=True).values_list("name", flat=True)
-        self.assertEqual({k: m.custom_field_data.get(k) for k in required},
-                         {k: self.vm.custom_field_data.get(k) for k in required})
+        required = (
+            CustomField.objects.get_for_model(VirtualMachine).filter(required=True).values_list("name", flat=True)
+        )
+        self.assertEqual(
+            {k: m.custom_field_data.get(k) for k in required}, {k: self.vm.custom_field_data.get(k) for k in required}
+        )
 
         profile = apps.get_model("netbox_guests", "GuestProfile").objects.get(virtual_machine=m)
-        self.assertEqual((profile.vmid, profile.features, profile.manage_journald, profile.onboot),
-                         (11020, ["nesting"], False, True))
+        self.assertEqual(
+            (profile.vmid, profile.features, profile.manage_journald, profile.onboot), (11020, ["nesting"], False, True)
+        )
 
         iface = VMInterface.objects.get(virtual_machine=m)
         self.assertEqual((iface.name, iface.mode, iface.untagged_vlan), ("eth0", "access", self.vlan))
@@ -127,8 +175,14 @@ class DeriveMirrorTest(_Fleet):
         wp = self.mirror_instance(self.wp)
         self.assertEqual((wp.hostname, wp.status), ("chinook.example", ServiceInstanceStatusChoices.STAGED))
         values = {cv.param.key: cv.value for cv in wp.config_values.all()}
-        self.assertEqual(values, {"wordpress_document_root": "/var/www/chinook.example",
-                                  "wordpress_force_ssl_admin": "false", "wordpress_wp_memory_limit": "512M"})
+        self.assertEqual(
+            values,
+            {
+                "wordpress_document_root": "/var/www/chinook.example",
+                "wordpress_force_ssl_admin": "false",
+                "wordpress_wp_memory_limit": "512M",
+            },
+        )
         self.assertTrue(HAMirror.objects.filter(mirror=wp, primary=self.si_wp).exists())
         self.assertTrue(HAMirror.objects.filter(mirror=self.mirror_instance(self.db), primary=self.si_db).exists())
         self.assertFalse(HAMirror.objects.filter(primary__catalog=self.kv).exists())
@@ -136,13 +190,20 @@ class DeriveMirrorTest(_Fleet):
 
         Server = apps.get_model("netbox_database", "DatabaseServer")
         mserver = Server.objects.get(service_instance=self.mirror_instance(self.db))
-        self.assertEqual((mserver.name, mserver.version, mserver.listen_address, mserver.virtual_machine),
-                         ("mirror-wp-chinook-mariadb", "11.8.6", "0.0.0.0", m))
+        self.assertEqual(
+            (mserver.name, mserver.version, mserver.listen_address, mserver.virtual_machine),
+            ("mirror-wp-chinook-mariadb", "11.8.6", "0.0.0.0", m),
+        )
         group = apps.get_model("netbox_database", "MariaDBReplication").objects.get(name="wp-chinook-replication")
         self.assertEqual((group.topology, group.sync_mode, group.gtid), ("master-master", "semi-sync", True))
         nodes = {n.server.name: (n.mariadb_server_id, n.role, n.read_only) for n in group.nodes.all()}
-        self.assertEqual(nodes, {"prod-wp-chinook-mariadb": (320, "co-primary", False),
-                                 "mirror-wp-chinook-mariadb": (11020, "co-primary", True)})
+        self.assertEqual(
+            nodes,
+            {
+                "prod-wp-chinook-mariadb": (320, "co-primary", False),
+                "mirror-wp-chinook-mariadb": (11020, "co-primary", True),
+            },
+        )
 
     def test_second_run_writes_nothing(self):
         derive_mirror(self.policy, self.vm)
@@ -168,8 +229,9 @@ class DeriveMirrorTest(_Fleet):
     def test_keeps_an_existing_mirror_address(self):
         derive_mirror(self.policy, self.vm)
         m = self.mirror()
-        ip = IPAddress.objects.create(address=IPNetwork("198.18.0.99/24"),
-                                      assigned_object=VMInterface.objects.get(virtual_machine=m))
+        ip = IPAddress.objects.create(
+            address=IPNetwork("198.18.0.99/24"), assigned_object=VMInterface.objects.get(virtual_machine=m)
+        )
         m.primary_ip4 = ip
         m.save()
         derive_mirror(self.policy, self.vm)
@@ -177,8 +239,10 @@ class DeriveMirrorTest(_Fleet):
 
     def test_address_taken_by_another_guest_rolls_back(self):
         other = VirtualMachine.objects.create(name="other", cluster=self.target)
-        IPAddress.objects.create(address=IPNetwork("198.18.0.20/24"),
-                                 assigned_object=VMInterface.objects.create(virtual_machine=other, name="eth0"))
+        IPAddress.objects.create(
+            address=IPNetwork("198.18.0.20/24"),
+            assigned_object=VMInterface.objects.create(virtual_machine=other, name="eth0"),
+        )
         with self.assertRaises(ValidationError):
             derive_mirror(self.policy, self.vm)
         self.assertFalse(VirtualMachine.objects.filter(name="mirror-wp-chinook").exists())
@@ -205,7 +269,7 @@ class DeriveMirrorTest(_Fleet):
     def test_derive_for_vm_runs_matching_policies_only(self):
         self.assertTrue(derive_for_vm(self.vm.pk))
         self.assertEqual(derive_for_vm(self.mirror().pk), [])
-        self.assertEqual(derive_for_vm(10 ** 9), [])
+        self.assertEqual(derive_for_vm(10**9), [])
 
 
 @NEEDS
@@ -228,7 +292,9 @@ class DeriveHookTest(_Fleet):
         with self.captureOnCommitCallbacks(execute=True):
             profile.onboot = False
             profile.save()
-        self.assertFalse(apps.get_model("netbox_guests", "GuestProfile").objects.get(virtual_machine=self.mirror()).onboot)
+        self.assertFalse(
+            apps.get_model("netbox_guests", "GuestProfile").objects.get(virtual_machine=self.mirror()).onboot
+        )
 
 
 class MirrorAddressTest(TestCase):
@@ -254,9 +320,17 @@ class HAMirrorPolicyModelTest(TestCase):
         cls.prefix = Prefix.objects.create(prefix=IPNetwork("198.18.0.0/24"), vlan=cls.vlan)
 
     def policy(self, **kw):
-        fields = dict(name="p", source_cluster=self.a, source_name_prefix="prod-", mirror_name_prefix="mirror-",
-                      vmid_offset=10700, target_cluster=self.b, vlan=self.vlan, prefix=self.prefix,
-                      gateway="198.18.0.254")
+        fields = dict(
+            name="p",
+            source_cluster=self.a,
+            source_name_prefix="prod-",
+            mirror_name_prefix="mirror-",
+            vmid_offset=10700,
+            target_cluster=self.b,
+            vlan=self.vlan,
+            prefix=self.prefix,
+            gateway="198.18.0.254",
+        )
         fields.update(kw)
         return HAMirrorPolicy(**fields)
 
@@ -291,9 +365,16 @@ class CatalogConfigParamMirrorModeTest(TestCase):
         p.full_clean()
         self.assertEqual(p.mirror_mode, MirrorModeChoices.COPY)
         with self.assertRaises(ValidationError):
-            CatalogConfigParam(catalog=cat, key="s", value_type="secret", secret=True,
-                               mirror_mode=MirrorModeChoices.FIXED, mirror_value="x").full_clean()
+            CatalogConfigParam(
+                catalog=cat,
+                key="s",
+                value_type="secret",
+                secret=True,
+                mirror_mode=MirrorModeChoices.FIXED,
+                mirror_value="x",
+            ).full_clean()
         with self.assertRaises(ValidationError):
             CatalogConfigParam(catalog=cat, key="v", value_type="string", mirror_value="x").full_clean()
-        CatalogConfigParam(catalog=cat, key="f", value_type="bool", mirror_mode=MirrorModeChoices.FIXED,
-                           mirror_value="false").full_clean()
+        CatalogConfigParam(
+            catalog=cat, key="f", value_type="bool", mirror_mode=MirrorModeChoices.FIXED, mirror_value="false"
+        ).full_clean()

@@ -24,6 +24,7 @@ touches the primary. A primary that is not ``staged``/``active``, or lacks a gue
 IPv4, is skipped. ``derive_for_vm`` runs every enabled policy that matches a guest; the signal hooks
 (``signals.py``) call it after each commit that changes a primary.
 """
+
 from django.apps import apps
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ValidationError
@@ -36,7 +37,11 @@ from virtualization.models import VirtualMachine, VMInterface
 
 from .choices import HAStrategyChoices, MirrorModeChoices, ServiceInstanceStatusChoices
 from .models import (
-    CatalogConfigParam, HAMirror, HAMirrorPolicy, ServiceInstance, ServiceInstanceConfigValue,
+    CatalogConfigParam,
+    HAMirror,
+    HAMirrorPolicy,
+    ServiceInstance,
+    ServiceInstanceConfigValue,
 )
 
 DERIVE_STATUSES = (VirtualMachineStatusChoices.STATUS_STAGED, VirtualMachineStatusChoices.STATUS_ACTIVE)
@@ -47,8 +52,23 @@ VM_CREATE = ("role", "tenant", "platform", "start_on_boot")
 # mirror's own: every existing mirror runs swap 512 and unmanaged journald, and the pipeline token can
 # set no feature but nesting at create (a mirror starts with ["nesting"]).
 PROFILE_FIELDS = (
-    "guest_type", "onboot", "start", "protection", "cpu_units", "unprivileged", "template", "image", "iso",
-    "bios", "cpu_type", "sockets", "numa", "agent", "cloud_init", "balloon", "memory_shares",
+    "guest_type",
+    "onboot",
+    "start",
+    "protection",
+    "cpu_units",
+    "unprivileged",
+    "template",
+    "image",
+    "iso",
+    "bios",
+    "cpu_type",
+    "sockets",
+    "numa",
+    "agent",
+    "cloud_init",
+    "balloon",
+    "memory_shares",
 )
 
 
@@ -93,11 +113,19 @@ def _mirror_vm(policy, vm, done):
     if mirror is None:
         # A legacy custom field NetBox still requires (netbox-guests' guest_type) is the one
         # custom-field value a mirror takes, from its primary (SOP NetBox Modelling exception).
-        required = CustomField.objects.get_for_model(VirtualMachine).filter(required=True).values_list("name", flat=True)
-        mirror = _create(VirtualMachine, done, name=policy.mirror_name(vm), cluster=policy.target_cluster,
-                         status=VirtualMachineStatusChoices.STATUS_STAGED,
-                         custom_field_data={k: vm.custom_field_data.get(k) for k in required},
-                         **{k: getattr(vm, k) for k in VM_CREATE}, **fields)
+        required = (
+            CustomField.objects.get_for_model(VirtualMachine).filter(required=True).values_list("name", flat=True)
+        )
+        mirror = _create(
+            VirtualMachine,
+            done,
+            name=policy.mirror_name(vm),
+            cluster=policy.target_cluster,
+            status=VirtualMachineStatusChoices.STATUS_STAGED,
+            custom_field_data={k: vm.custom_field_data.get(k) for k in required},
+            **{k: getattr(vm, k) for k in VM_CREATE},
+            **fields,
+        )
     else:
         _sync(mirror, done, **fields)
     missing = set(vm.tags.all()) - set(mirror.tags.all())
@@ -124,8 +152,14 @@ def _mirror_interface(policy, vm, mirror, done):
     GuestInterfaceConfig = apps.get_model("netbox_guests", "GuestInterfaceConfig")
     iface = VMInterface.objects.filter(virtual_machine=mirror, name=policy.interface_name).first()
     if iface is None:
-        iface = _create(VMInterface, done, virtual_machine=mirror, name=policy.interface_name, mode="access",
-                        untagged_vlan=policy.vlan)
+        iface = _create(
+            VMInterface,
+            done,
+            virtual_machine=mirror,
+            name=policy.interface_name,
+            mode="access",
+            untagged_vlan=policy.vlan,
+        )
     else:
         _sync(iface, done, mode="access", untagged_vlan=policy.vlan)
     config = GuestInterfaceConfig.objects.filter(interface=iface).first()
@@ -138,8 +172,7 @@ def _mirror_interface(policy, vm, mirror, done):
     address = mirror_address(policy, vm.primary_ip4.address)
     ip = IPAddress.objects.filter(address=address, vrf=policy.prefix.vrf).first()
     if ip is None:
-        ip = _create(IPAddress, done, address=address, vrf=policy.prefix.vrf, tenant=vm.tenant,
-                     assigned_object=iface)
+        ip = _create(IPAddress, done, address=address, vrf=policy.prefix.vrf, tenant=vm.tenant, assigned_object=iface)
     elif ip.assigned_object is None:
         _sync(ip, done, assigned_object=iface)
     elif ip.assigned_object != iface:
@@ -177,12 +210,20 @@ def _mirror_instances(policy, vm, mirror, done):
     for primary in primaries:
         instance = ServiceInstance.objects.filter(
             parent_object_type=ct, parent_object_id=mirror.pk, catalog=primary.catalog, hostname=primary.hostname
-        ).first() or _create(ServiceInstance, done, catalog=primary.catalog, parent_object_type=ct,
-                             parent_object_id=mirror.pk, hostname=primary.hostname,
-                             status=ServiceInstanceStatusChoices.STAGED)
+        ).first() or _create(
+            ServiceInstance,
+            done,
+            catalog=primary.catalog,
+            parent_object_type=ct,
+            parent_object_id=mirror.pk,
+            hostname=primary.hostname,
+            status=ServiceInstanceStatusChoices.STAGED,
+        )
         _mirror_config(primary, instance, done)
-        if primary.catalog.ha_strategy != HAStrategyChoices.NONE \
-                and not HAMirror.objects.filter(mirror=instance, primary=primary).exists():
+        if (
+            primary.catalog.ha_strategy != HAStrategyChoices.NONE
+            and not HAMirror.objects.filter(mirror=instance, primary=primary).exists()
+        ):
             _create(HAMirror, done, mirror=instance, primary=primary)
         pairs.append((primary, instance))
     return pairs
@@ -201,24 +242,46 @@ def _mirror_database(policy, vm, mirror, profile, mprofile, pairs, done):
         if server is None:
             done.append(f"skipped replication for {primary}: it has no database server")
             continue
-        name = mirror.name + server.name[len(vm.name):] if server.name.startswith(vm.name) else f"{mirror.name}-{server.engine}"
+        name = (
+            mirror.name + server.name[len(vm.name) :]
+            if server.name.startswith(vm.name)
+            else f"{mirror.name}-{server.engine}"
+        )
         fields = dict(engine=server.engine, version=server.version, port=server.port)
         mserver = DatabaseServer.objects.filter(service_instance=instance).first()
         if mserver is None:
-            mserver = _create(DatabaseServer, done, name=name, listen_address="0.0.0.0", virtual_machine=mirror,
-                              service_instance=instance, **fields)
+            mserver = _create(
+                DatabaseServer,
+                done,
+                name=name,
+                listen_address="0.0.0.0",
+                virtual_machine=mirror,
+                service_instance=instance,
+                **fields,
+            )
         else:
             _sync(mserver, done, **fields)
-        rname = f"{policy.replication_name_prefix}{vm.name[len(policy.source_name_prefix):]}-replication"
+        rname = f"{policy.replication_name_prefix}{vm.name[len(policy.source_name_prefix) :]}-replication"
         group = Replication.objects.filter(name=rname).first() or _create(
-            Replication, done, name=rname, topology="master-master", gtid=True,
+            Replication,
+            done,
+            name=rname,
+            topology="master-master",
+            gtid=True,
             sync_mode="semi-sync" if policy.replication_semi_sync else "async",
         )
         for node_server, server_id, read_only in ((server, profile.vmid, False), (mserver, mprofile.vmid, True)):
             node = Node.objects.filter(server=node_server).first()
             if node is None:
-                _create(Node, done, replication=group, server=node_server, mariadb_server_id=server_id,
-                        role="co-primary", read_only=read_only)
+                _create(
+                    Node,
+                    done,
+                    replication=group,
+                    server=node_server,
+                    mariadb_server_id=server_id,
+                    role="co-primary",
+                    read_only=read_only,
+                )
             elif node.replication_id != group.pk:
                 done.append(f"skipped node for {node_server}: it is already in {node.replication}")
 
@@ -245,5 +308,8 @@ def derive_for_vm(vm_id):
     vm = VirtualMachine.objects.filter(pk=vm_id).first()
     if vm is None:
         return []
-    return [line for policy in HAMirrorPolicy.objects.filter(enabled=True, source_cluster_id=vm.cluster_id)
-            for line in derive_mirror(policy, vm)]
+    return [
+        line
+        for policy in HAMirrorPolicy.objects.filter(enabled=True, source_cluster_id=vm.cluster_id)
+        for line in derive_mirror(policy, vm)
+    ]

@@ -3,9 +3,15 @@
 idempotent ClusterType/Cluster (the same pattern as netbox-guests); ``make_catalog`` /
 ``make_instance`` build the plugin's own rows. A ``dcim.Device`` parent uses the framework's
 ``create_test_device``. ``make_role`` / ``make_assignment`` build the host-role layer."""
+
 from virtualization.models import Cluster, ClusterType, VirtualMachine
 from ..models import (
-    CatalogMcpServer, HostRole, HostRoleAssignment, McpServer, ServiceCatalog, ServiceInstance,
+    CatalogMcpServer,
+    HostRole,
+    HostRoleAssignment,
+    McpServer,
+    ServiceCatalog,
+    ServiceInstance,
 )
 
 

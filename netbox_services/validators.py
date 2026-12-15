@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Shared validators other plugins import (N8, card 593): one owner for the OpenBao-reference rule."""
+
 from django.core.exceptions import ValidationError
 
 

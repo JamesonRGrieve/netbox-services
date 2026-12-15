@@ -23,6 +23,7 @@ provider's consuming module reads to emit ``ansible_role`` resources.
 Every attribute is a real typed column or a child row — **no config_context, no CustomField
 data-blob**. Secret *values* never live here; only OpenBao path references.
 """
+
 from math import isfinite
 from urllib.parse import urlparse
 
@@ -36,10 +37,21 @@ from netaddr import IPAddress
 from netbox.models import NetBoxModel
 from .validators import validate_openbao_ref
 from .choices import (
-    ExtensionInstallTierChoices, InstanceOpenBaoPathGeneratorChoices,
-    DatabaseTypeChoices, DistroChoices, ExtensionKindChoices, HAActiveNodeChoices, HAStrategyChoices,
-    IntegrationParamValueTypeChoices, McpCapabilityChoices, McpSourceTypeChoices, McpTransportChoices,
-    MirrorModeChoices, ProviderScopeChoices, SecretKindChoices, ServiceInstanceStatusChoices,
+    ExtensionInstallTierChoices,
+    InstanceOpenBaoPathGeneratorChoices,
+    DatabaseTypeChoices,
+    DistroChoices,
+    ExtensionKindChoices,
+    HAActiveNodeChoices,
+    HAStrategyChoices,
+    IntegrationParamValueTypeChoices,
+    McpCapabilityChoices,
+    McpSourceTypeChoices,
+    McpTransportChoices,
+    MirrorModeChoices,
+    ProviderScopeChoices,
+    SecretKindChoices,
+    ServiceInstanceStatusChoices,
 )
 
 # The catalog name of an OpenBao vault instance (InstanceOpenBaoPath.vault / effective_vault).
@@ -69,7 +81,7 @@ class ServiceCatalog(NetBoxModel):
     external = models.BooleanField(
         default=False,
         help_text="An outside service (SaaS) with no host of ours, e.g. a payment provider: its instances are "
-                  "accounts with no parent, named by hostname.",
+        "accounts with no parent, named by hostname.",
     )
 
     # Resources (flat columns, not a blob): install vs runtime, in MiB / cores / GiB.
@@ -89,7 +101,9 @@ class ServiceCatalog(NetBoxModel):
     # Verification (about.json verification{}).
     health_endpoint = models.CharField(max_length=255, blank=True)
     health_status_codes = ArrayField(
-        models.PositiveSmallIntegerField(), default=list, blank=True,
+        models.PositiveSmallIntegerField(),
+        default=list,
+        blank=True,
         help_text="HTTP status codes treated as healthy.",
     )
     requires_database = models.BooleanField(default=False)
@@ -98,9 +112,7 @@ class ServiceCatalog(NetBoxModel):
 
     # HA (about.json/§7): the data-sync strategy + whether the type is fronted by an HAProxy
     # backup. Mirrors materialize these per HAMirror edge.
-    ha_strategy = models.CharField(
-        max_length=32, choices=HAStrategyChoices, default=HAStrategyChoices.NONE
-    )
+    ha_strategy = models.CharField(max_length=32, choices=HAStrategyChoices, default=HAStrategyChoices.NONE)
     ingress_haproxy_backup = models.BooleanField(
         default=False, help_text="Register the mirror's edge as an HAProxy backup in the primary's pool."
     )
@@ -133,9 +145,7 @@ class CatalogCredential(NetBoxModel):
         ordering = ["catalog", "cred_id"]
         verbose_name = "Catalog Credential"
         constraints = [
-            models.UniqueConstraint(
-                fields=["catalog", "cred_id"], name="netbox_services_catalogcredential_unique"
-            )
+            models.UniqueConstraint(fields=["catalog", "cred_id"], name="netbox_services_catalogcredential_unique")
         ]
 
     def __str__(self):
@@ -156,11 +166,7 @@ class CatalogToken(NetBoxModel):
     class Meta:
         ordering = ["catalog", "name"]
         verbose_name = "Catalog Token"
-        constraints = [
-            models.UniqueConstraint(
-                fields=["catalog", "name"], name="netbox_services_catalogtoken_unique"
-            )
-        ]
+        constraints = [models.UniqueConstraint(fields=["catalog", "name"], name="netbox_services_catalogtoken_unique")]
 
     def __str__(self):
         return f"{self.catalog.name}: {self.name}"
@@ -176,7 +182,9 @@ class CatalogSecondaryPort(NetBoxModel):
 
     catalog = models.ForeignKey(ServiceCatalog, on_delete=models.CASCADE, related_name="secondary_ports")
     port = models.PositiveIntegerField()
-    protocol = models.CharField(max_length=8, choices=ServiceProtocolChoices, default=ServiceProtocolChoices.PROTOCOL_TCP)
+    protocol = models.CharField(
+        max_length=8, choices=ServiceProtocolChoices, default=ServiceProtocolChoices.PROTOCOL_TCP
+    )
     name = models.CharField(max_length=100, blank=True)
 
     class Meta:
@@ -207,9 +215,7 @@ class IntegrationCatalog(NetBoxModel):
     requires_tokens = ArrayField(models.CharField(max_length=100), default=list, blank=True)
     playbook = models.CharField(max_length=255, blank=True)
     description = models.CharField(max_length=255, blank=True)
-    provider_scope = models.CharField(
-        max_length=16, choices=ProviderScopeChoices, default=ProviderScopeChoices.SHARED
-    )
+    provider_scope = models.CharField(max_length=16, choices=ProviderScopeChoices, default=ProviderScopeChoices.SHARED)
     consumer_max = models.PositiveSmallIntegerField(
         null=True, blank=True, help_text="Max provider instances of this type a consumer may bind (null = unbounded)."
     )
@@ -219,9 +225,7 @@ class IntegrationCatalog(NetBoxModel):
         verbose_name = "Integration Catalog"
         verbose_name_plural = "Integration Catalog"
         constraints = [
-            models.UniqueConstraint(
-                fields=["catalog", "type"], name="netbox_services_integrationcatalog_unique"
-            )
+            models.UniqueConstraint(fields=["catalog", "type"], name="netbox_services_integrationcatalog_unique")
         ]
 
     def __str__(self):
@@ -241,9 +245,7 @@ class IntegrationCatalogParam(NetBoxModel):
     :class:`IntegrationParam` row **only when it overrides** this (or for a required param with no
     default). ``secret`` ⇒ the value is an OpenBao path, never an inline value."""
 
-    integration_catalog = models.ForeignKey(
-        IntegrationCatalog, on_delete=models.CASCADE, related_name="params"
-    )
+    integration_catalog = models.ForeignKey(IntegrationCatalog, on_delete=models.CASCADE, related_name="params")
     key = models.CharField(max_length=100, help_text="Param key (e.g. redirect_uris, db_index, bucket).")
     value_type = models.CharField(max_length=16, choices=IntegrationParamValueTypeChoices)
     required = models.BooleanField(default=False)
@@ -292,21 +294,25 @@ class CatalogConfigParam(NetBoxModel):
     value_type = models.CharField(max_length=16, choices=IntegrationParamValueTypeChoices)
     required = models.BooleanField(default=False)
     default = models.CharField(
-        max_length=255, blank=True,
+        max_length=255,
+        blank=True,
         help_text="Catalog default; an instance stores a row only when it overrides this.",
     )
     secret = models.BooleanField(
         default=False, help_text="When set, the value is an OpenBao path, never an inline value."
     )
     provider_attr = models.CharField(
-        max_length=200, blank=True,
+        max_length=200,
+        blank=True,
         help_text="The resource.attribute the tofu-services provider maps this param onto.",
     )
     description = models.CharField(max_length=255, blank=True)
     mirror_mode = models.CharField(
-        max_length=8, choices=MirrorModeChoices, default=MirrorModeChoices.COPY,
+        max_length=8,
+        choices=MirrorModeChoices,
+        default=MirrorModeChoices.COPY,
         help_text="What an HA mirror instance stores for this param: the primary's value (copy), nothing (omit), "
-                  "or mirror_value (fixed).",
+        "or mirror_value (fixed).",
     )
     mirror_value = models.TextField(blank=True, help_text="The mirror's value when mirror_mode is fixed.")
 
@@ -335,7 +341,9 @@ class CatalogConfigParam(NetBoxModel):
     def clean(self):
         super().clean()
         if self.mirror_mode == MirrorModeChoices.FIXED and self.secret:
-            raise ValidationError({"mirror_mode": "A secret param holds an OpenBao path; it cannot take a fixed mirror value."})
+            raise ValidationError(
+                {"mirror_mode": "A secret param holds an OpenBao path; it cannot take a fixed mirror value."}
+            )
         if self.mirror_mode != MirrorModeChoices.FIXED and self.mirror_value:
             raise ValidationError({"mirror_value": "mirror_value applies only when mirror_mode is fixed."})
 
@@ -394,9 +402,7 @@ class CatalogTestState(NetBoxModel):
         ordering = ["catalog", "distro"]
         verbose_name = "Catalog Test State"
         constraints = [
-            models.UniqueConstraint(
-                fields=["catalog", "distro"], name="netbox_services_catalogteststate_unique"
-            )
+            models.UniqueConstraint(fields=["catalog", "distro"], name="netbox_services_catalogteststate_unique")
         ]
 
     def __str__(self):
@@ -441,8 +447,12 @@ class ServiceInstance(NetBoxModel):
 
     catalog = models.ForeignKey(ServiceCatalog, on_delete=models.PROTECT, related_name="instances")
     parent_object_type = models.ForeignKey(
-        "contenttypes.ContentType", on_delete=models.PROTECT, related_name="+",
-        limit_choices_to=PARENT_CT_LIMIT, null=True, blank=True,
+        "contenttypes.ContentType",
+        on_delete=models.PROTECT,
+        related_name="+",
+        limit_choices_to=PARENT_CT_LIMIT,
+        null=True,
+        blank=True,
     )
     parent_object_id = models.PositiveBigIntegerField(null=True, blank=True)
     parent = GenericForeignKey("parent_object_type", "parent_object_id")
@@ -454,7 +464,9 @@ class ServiceInstance(NetBoxModel):
     actual_cores = models.PositiveSmallIntegerField(null=True, blank=True)
     actual_disk = models.PositiveIntegerField(null=True, blank=True, help_text="GiB.")
     listeners = models.ManyToManyField(
-        "ipam.Service", related_name="service_instances", blank=True,
+        "ipam.Service",
+        related_name="service_instances",
+        blank=True,
         help_text="The L4 listeners this instance exposes (ports live in IPAM).",
     )
 
@@ -475,11 +487,15 @@ class ServiceInstance(NetBoxModel):
             return
         if self.catalog.external:
             if has_parent:
-                raise ValidationError({"parent_object_type": f"{self.catalog.name} is external: its instances have no parent."})
+                raise ValidationError(
+                    {"parent_object_type": f"{self.catalog.name} is external: its instances have no parent."}
+                )
             if not self.hostname:
                 raise ValidationError({"hostname": "An external instance is named by hostname (the account it is)."})
         elif self.parent_object_type_id is None or self.parent_object_id is None:
-            raise ValidationError({"parent_object_type": f"{self.catalog.name} instances need a parent (the VM or device they run on)."})
+            raise ValidationError(
+                {"parent_object_type": f"{self.catalog.name} instances need a parent (the VM or device they run on)."}
+            )
 
     def get_absolute_url(self):
         return reverse("plugins:netbox_services:serviceinstance", args=[self.pk])
@@ -504,27 +520,32 @@ class InstanceOpenBaoPath(NetBoxModel):
         help_text="Key inside the secret at path, when it differs from key (blank = key).",
     )
     vault = models.ForeignKey(
-        ServiceInstance, on_delete=models.PROTECT, null=True, blank=True, related_name="vault_paths",
+        ServiceInstance,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="vault_paths",
         limit_choices_to={"catalog__name": OPENBAO_CATALOG},
         help_text="The OpenBao instance holding path, when it is not the owner's own vault "
-                  "(a cross-OU read). Blank = effective_vault's tenant rule.",
+        "(a cross-OU read). Blank = effective_vault's tenant rule.",
     )
     generator = models.CharField(
-        max_length=30, choices=InstanceOpenBaoPathGeneratorChoices, blank=True, default="",
+        max_length=30,
+        choices=InstanceOpenBaoPathGeneratorChoices,
+        blank=True,
+        default="",
         help_text="How the pipeline generates the value at path + effective field (alnum32, policy32, fernet32, "
-                  "ed25519, ed25519_public), or config (a copy of the instance's <catalog>_<key> config value). "
-                  "Blank = supplied, never generated or overwritten. Pointers at one path + effective field "
-                  "may not name two different generators; blank beside a generator is allowed (the consumer "
-                  "checks whole-leaf marking). ed25519_public needs an ed25519 pointer at the same path.",
+        "ed25519, ed25519_public), or config (a copy of the instance's <catalog>_<key> config value). "
+        "Blank = supplied, never generated or overwritten. Pointers at one path + effective field "
+        "may not name two different generators; blank beside a generator is allowed (the consumer "
+        "checks whole-leaf marking). ed25519_public needs an ed25519 pointer at the same path.",
     )
 
     class Meta:
         ordering = ["instance", "key"]
         verbose_name = "Instance OpenBao Path"
         constraints = [
-            models.UniqueConstraint(
-                fields=["instance", "key"], name="netbox_services_instanceopenbaopath_unique"
-            )
+            models.UniqueConstraint(fields=["instance", "key"], name="netbox_services_instanceopenbaopath_unique")
         ]
 
     def __str__(self):
@@ -539,20 +560,41 @@ class InstanceOpenBaoPath(NetBoxModel):
             raise ValidationError({"vault": f"{self.vault} is not an {OPENBAO_CATALOG} instance."})
         if self.generator:
             field = self.effective_field
-            clash = next((o for o in InstanceOpenBaoPath.objects.filter(path=self.path).exclude(pk=self.pk)
-                          .exclude(generator__in=("", self.generator)) if o.effective_field == field), None)
+            clash = next(
+                (
+                    o
+                    for o in InstanceOpenBaoPath.objects.filter(path=self.path)
+                    .exclude(pk=self.pk)
+                    .exclude(generator__in=("", self.generator))
+                    if o.effective_field == field
+                ),
+                None,
+            )
             if clash:
-                raise ValidationError({"generator": f"{clash} marks {self.path} [{field}] as {clash.generator}; "
-                                                    f"pointers at one leaf field cannot name two generators."})
-        if self.generator == InstanceOpenBaoPathGeneratorChoices.ED25519_PUBLIC and not InstanceOpenBaoPath.objects.filter(
-            path=self.path, generator=InstanceOpenBaoPathGeneratorChoices.ED25519
-        ).exclude(pk=self.pk).exists():
+                raise ValidationError(
+                    {
+                        "generator": f"{clash} marks {self.path} [{field}] as {clash.generator}; "
+                        f"pointers at one leaf field cannot name two generators."
+                    }
+                )
+        if (
+            self.generator == InstanceOpenBaoPathGeneratorChoices.ED25519_PUBLIC
+            and not InstanceOpenBaoPath.objects.filter(
+                path=self.path, generator=InstanceOpenBaoPathGeneratorChoices.ED25519
+            )
+            .exclude(pk=self.pk)
+            .exists()
+        ):
             raise ValidationError({"generator": f"{self.path} has a public half but no ed25519 private key."})
         if self.generator == InstanceOpenBaoPathGeneratorChoices.CONFIG and self.instance_id:
             name = f"{self.instance.catalog.name}_{self.key}"
             if not ServiceInstanceConfigValue.objects.filter(instance_id=self.instance_id, param__key=name).exists():
-                raise ValidationError({"generator": f"{self.instance} has no {name} config value to copy into "
-                                                    f"{self.path} [{self.effective_field}]."})
+                raise ValidationError(
+                    {
+                        "generator": f"{self.instance} has no {name} config value to copy into "
+                        f"{self.path} [{self.effective_field}]."
+                    }
+                )
 
     @property
     def effective_field(self):
@@ -574,9 +616,12 @@ def host_tenant_id(host):
 
 def tenant_vault(tenant_id):
     """The single active openbao instance for ``tenant_id`` (falling back to the untenanted one)."""
-    vaults = [v for v in ServiceInstance.objects.filter(
-        catalog__name=OPENBAO_CATALOG, status=ServiceInstanceStatusChoices.ACTIVE
-    ).prefetch_related("parent")]
+    vaults = [
+        v
+        for v in ServiceInstance.objects.filter(
+            catalog__name=OPENBAO_CATALOG, status=ServiceInstanceStatusChoices.ACTIVE
+        ).prefetch_related("parent")
+    ]
     for tid in dict.fromkeys((tenant_id, None)):
         matches = [v for v in vaults if host_tenant_id(v.parent) == tid]
         if matches:
@@ -598,9 +643,7 @@ def validate_integration_cardinality(integration):
         catalog=integration.consumer.catalog, type=integration.type
     ).first()
     if catalog_entry is None:
-        raise ValidationError(
-            f"{integration.consumer.catalog.name} has no catalog integration '{integration.type}'."
-        )
+        raise ValidationError(f"{integration.consumer.catalog.name} has no catalog integration '{integration.type}'.")
     if integration.provider.catalog.name != catalog_entry.requires_service:
         raise ValidationError(
             f"Integration '{integration.type}' requires a {catalog_entry.requires_service} provider, "
@@ -638,9 +681,7 @@ def _integration_catalog_entry(integration):
     schema — the params an integration *type* accepts."""
     if not (integration.consumer_id and integration.type):
         return None
-    return IntegrationCatalog.objects.filter(
-        catalog=integration.consumer.catalog, type=integration.type
-    ).first()
+    return IntegrationCatalog.objects.filter(catalog=integration.consumer.catalog, type=integration.type).first()
 
 
 def validate_integration_params(integration):
@@ -654,13 +695,9 @@ def validate_integration_params(integration):
     if entry is None:
         return
     present = set(integration.params.values_list("key", flat=True))
-    missing = sorted(
-        p.key for p in entry.params.filter(required=True) if not p.default and p.key not in present
-    )
+    missing = sorted(p.key for p in entry.params.filter(required=True) if not p.default and p.key not in present)
     if missing:
-        raise ValidationError(
-            f"Integration '{integration.type}' is missing required param(s): {', '.join(missing)}."
-        )
+        raise ValidationError(f"Integration '{integration.type}' is missing required param(s): {', '.join(missing)}.")
 
 
 class Integration(NetBoxModel):
@@ -677,9 +714,7 @@ class Integration(NetBoxModel):
         ordering = ["consumer", "type", "provider"]
         verbose_name = "Integration"
         constraints = [
-            models.UniqueConstraint(
-                fields=["consumer", "type", "provider"], name="netbox_services_integration_unique"
-            )
+            models.UniqueConstraint(fields=["consumer", "type", "provider"], name="netbox_services_integration_unique")
         ]
 
     def __str__(self):
@@ -704,7 +739,8 @@ def validate_integration_param_value(catalog_param, value):
     ``string`` / ``list`` carry no structural constraint (``list`` order is preserved by its
     newline-delimited storage)."""
     is_secret = catalog_param.secret or catalog_param.value_type in {
-        IntegrationParamValueTypeChoices.SECRET, IntegrationParamValueTypeChoices.SECRET_REF,
+        IntegrationParamValueTypeChoices.SECRET,
+        IntegrationParamValueTypeChoices.SECRET_REF,
     }
     if is_secret:
         if "://" in value or "@" in value or "/" not in value:
@@ -757,9 +793,7 @@ def validate_integration_param(param):
         )
     catalog_param = IntegrationCatalogParam.objects.filter(integration_catalog=entry, key=param.key).first()
     if catalog_param is None:
-        raise ValidationError(
-            f"'{param.key}' is not a declared param of integration '{param.integration.type}'."
-        )
+        raise ValidationError(f"'{param.key}' is not a declared param of integration '{param.integration.type}'.")
     validate_integration_param_value(catalog_param, param.value)
 
 
@@ -869,30 +903,32 @@ class ServiceInstanceExtension(NetBoxModel):
     source_url = models.URLField(
         blank=True,
         help_text="Repository the extension is fetched from, when it is not in the service's default source "
-                  "(e.g. a Frappe app outside github.com/frappe). Blank = the service's default source.",
+        "(e.g. a Frappe app outside github.com/frappe). Blank = the service's default source.",
     )
     branch = models.CharField(
-        max_length=100, blank=True,
+        max_length=100,
+        blank=True,
         help_text="Branch fetched from the source (blank = the service's default branch).",
     )
     module = models.CharField(
-        max_length=100, blank=True,
-        help_text="Import/app name when it differs from name (e.g. a NetBox plugin's Django app label). "
-                  "Blank = name.",
+        max_length=100,
+        blank=True,
+        help_text="Import/app name when it differs from name (e.g. a NetBox plugin's Django app label). Blank = name.",
     )
     position = models.PositiveSmallIntegerField(
-        blank=True, null=True,
+        blank=True,
+        null=True,
         help_text="Load order among this instance's extensions of the same kind (e.g. NetBox PLUGINS order). "
-                  "Blank = unordered.",
+        "Blank = unordered.",
     )
     enabled = models.BooleanField(default=True, help_text="Extension is activated on the instance.")
-    managed = models.BooleanField(
-        default=True, help_text="The tofu-services provider owns this extension's lifecycle."
-    )
+    managed = models.BooleanField(default=True, help_text="The tofu-services provider owns this extension's lifecycle.")
     install_tier = models.CharField(
-        max_length=16, choices=ExtensionInstallTierChoices, blank=True,
+        max_length=16,
+        choices=ExtensionInstallTierChoices,
+        blank=True,
         help_text="Where the extension installs in its service's dependency order (framework, site, dependent, "
-                  "last, after_last). Blank = no install order, or not installed yet.",
+        "last, after_last). Blank = no install order, or not installed yet.",
     )
 
     class Meta:
@@ -923,11 +959,14 @@ class HAMirror(NetBoxModel):
     mirror = models.ForeignKey(ServiceInstance, on_delete=models.CASCADE, related_name="ha_mirror_of")
     primary = models.ForeignKey(ServiceInstance, on_delete=models.CASCADE, related_name="ha_mirrors")
     active_node = models.CharField(
-        max_length=16, choices=HAActiveNodeChoices, default=HAActiveNodeChoices.PRIMARY,
+        max_length=16,
+        choices=HAActiveNodeChoices,
+        default=HAActiveNodeChoices.PRIMARY,
         help_text="Which node serves; the other pulls content from it.",
     )
     cloudflare_lb = models.BooleanField(
-        default=False, help_text="The pair sits behind the Cloudflare load balancer.",
+        default=False,
+        help_text="The pair sits behind the Cloudflare load balancer.",
     )
     seeded = models.BooleanField(
         default=False,
@@ -936,18 +975,14 @@ class HAMirror(NetBoxModel):
     mirror_serves_web = models.BooleanField(
         default=False,
         help_text="The mirror is set up to answer the service's web requests (its own web and app "
-                  "config, pointed at its local copy), so it can take the visitors when the primary "
-                  "is down or switched over. Off: the mirror only holds the data.",
+        "config, pointed at its local copy), so it can take the visitors when the primary "
+        "is down or switched over. Off: the mirror only holds the data.",
     )
 
     class Meta:
         ordering = ["primary", "mirror"]
         verbose_name = "HA Mirror"
-        constraints = [
-            models.UniqueConstraint(
-                fields=["mirror", "primary"], name="netbox_services_hamirror_unique"
-            )
-        ]
+        constraints = [models.UniqueConstraint(fields=["mirror", "primary"], name="netbox_services_hamirror_unique")]
 
     def __str__(self):
         return f"{self.mirror} ⇒ mirror of {self.primary}"
@@ -988,7 +1023,11 @@ class HAMirrorPolicy(NetBoxModel):
         "virtualization.Cluster", on_delete=models.PROTECT, related_name="+", help_text="Where mirrors run."
     )
     target_device = models.ForeignKey(
-        "dcim.Device", on_delete=models.PROTECT, null=True, blank=True, related_name="+",
+        "dcim.Device",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
         help_text="The mirror guest's host device in the target cluster.",
     )
     interface_name = models.CharField(max_length=64, default="eth0")
@@ -1013,8 +1052,11 @@ class HAMirrorPolicy(NetBoxModel):
 
     def clean(self):
         super().clean()
-        if self.source_cluster_id and self.source_cluster_id == self.target_cluster_id \
-                and self.source_name_prefix == self.mirror_name_prefix:
+        if (
+            self.source_cluster_id
+            and self.source_cluster_id == self.target_cluster_id
+            and self.source_name_prefix == self.mirror_name_prefix
+        ):
             raise ValidationError("A mirror must differ from its primary in cluster or name prefix.")
         if self.prefix_id and self.gateway and IPAddress(self.gateway) not in self.prefix.prefix:
             raise ValidationError({"gateway": f"{self.gateway} is outside {self.prefix.prefix}."})
@@ -1026,7 +1068,7 @@ class HAMirrorPolicy(NetBoxModel):
         return self.enabled and vm.cluster_id == self.source_cluster_id and vm.name.startswith(self.source_name_prefix)
 
     def mirror_name(self, vm):
-        return self.mirror_name_prefix + vm.name[len(self.source_name_prefix):]
+        return self.mirror_name_prefix + vm.name[len(self.source_name_prefix) :]
 
 
 # --------------------------------------------------------------------------- host-role layer
@@ -1045,10 +1087,14 @@ class HostRole(NetBoxModel):
     display_name = models.CharField(max_length=200)
     description = models.CharField(max_length=500, blank=True)
     playbook = models.CharField(
-        max_length=255, blank=True, help_text="Task-file/playbook path relative to the ansible repo.",
+        max_length=255,
+        blank=True,
+        help_text="Task-file/playbook path relative to the ansible repo.",
     )
     ansible_tags = ArrayField(
-        models.CharField(max_length=100), default=list, blank=True,
+        models.CharField(max_length=100),
+        default=list,
+        blank=True,
         help_text="ansible-playbook --tags scope, when the role is a tagged block of a shared playbook.",
     )
     idempotent = models.BooleanField(default=True, help_text="Safe to re-apply without side effects.")
@@ -1086,18 +1132,27 @@ class RotationPolicy(NetBoxModel):
     last_rotated_at = models.DateTimeField(null=True, blank=True)
     next_due_at = models.DateTimeField(null=True, blank=True)
     trigger_version = models.PositiveBigIntegerField(
-        default=0, help_text="Incremented to force an out-of-cadence run; automation writes it back.",
+        default=0,
+        help_text="Incremented to force an out-of-cadence run; automation writes it back.",
     )
     host_role = models.ForeignKey(
-        HostRole, on_delete=models.PROTECT, null=True, blank=True, related_name="rotation_policies",
+        HostRole,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="rotation_policies",
         help_text="The atomic rotate_*.yml role that performs this. Null = no automation yet (on-demand only).",
     )
     consumers = models.ManyToManyField(
-        ServiceInstance, related_name="consumed_rotation_policies", blank=True,
+        ServiceInstance,
+        related_name="consumed_rotation_policies",
+        blank=True,
         help_text="Every instance that must be updated in lockstep when this secret rotates.",
     )
     semaphore_schedule_ref = models.CharField(
-        max_length=255, blank=True, help_text="Semaphore schedule id/name driving cadence_days (blank = unscheduled).",
+        max_length=255,
+        blank=True,
+        help_text="Semaphore schedule id/name driving cadence_days (blank = unscheduled).",
     )
     enabled = models.BooleanField(default=True)
 
@@ -1140,7 +1195,8 @@ class HostRoleParam(NetBoxModel):
     value_type = models.CharField(max_length=16, choices=IntegrationParamValueTypeChoices)
     required = models.BooleanField(default=False)
     default = models.CharField(
-        max_length=255, blank=True,
+        max_length=255,
+        blank=True,
         help_text="Catalog default; an assignment stores a row only when it overrides this.",
     )
     secret = models.BooleanField(
@@ -1174,7 +1230,9 @@ class HostRoleAssignment(NetBoxModel):
 
     role = models.ForeignKey(HostRole, on_delete=models.PROTECT, related_name="assignments")
     target_object_type = models.ForeignKey(
-        "contenttypes.ContentType", on_delete=models.PROTECT, related_name="+",
+        "contenttypes.ContentType",
+        on_delete=models.PROTECT,
+        related_name="+",
         limit_choices_to=PARENT_CT_LIMIT,
     )
     target_object_id = models.PositiveBigIntegerField()
@@ -1255,6 +1313,7 @@ class HostRoleAssignmentVar(NetBoxModel):
 
 # --------------------------------------------------------------------- MCP companion layer
 
+
 class CatalogMcpServer(NetBoxModel):
     """An **MCP companion server** a service *type* can have bolted on — the catalog half of the
     companion pattern (e.g. ``netbox-mcp-server`` for the NetBox catalog entry, ``semaphore-mcp``
@@ -1272,22 +1331,21 @@ class CatalogMcpServer(NetBoxModel):
     catalog = models.ForeignKey(ServiceCatalog, on_delete=models.CASCADE, related_name="mcp_servers")
     name = models.CharField(max_length=200, help_text="Companion name (e.g. netbox-mcp-server).")
     source_type = models.CharField(max_length=16, choices=McpSourceTypeChoices)
-    source = models.CharField(
-        max_length=255, help_text="Reference only: repo URL, PyPI package, or OCI image."
-    )
+    source = models.CharField(max_length=255, help_text="Reference only: repo URL, PyPI package, or OCI image.")
     default_version = models.CharField(
         max_length=100, blank=True, help_text="Version the type pins by default (blank = latest)."
     )
-    transport = models.CharField(
-        max_length=16, choices=McpTransportChoices, default=McpTransportChoices.HTTP
-    )
+    transport = models.CharField(max_length=16, choices=McpTransportChoices, default=McpTransportChoices.HTTP)
     default_port = models.PositiveIntegerField(
-        null=True, blank=True,
+        null=True,
+        blank=True,
         help_text="Conventional port for http transport. Advisory only — the realized listener is an "
-                  "ipam.Service on the McpServer row, never a port column here.",
+        "ipam.Service on the McpServer row, never a port column here.",
     )
     capability = models.CharField(
-        max_length=16, choices=McpCapabilityChoices, default=McpCapabilityChoices.READ_ONLY,
+        max_length=16,
+        choices=McpCapabilityChoices,
+        default=McpCapabilityChoices.READ_ONLY,
         help_text="Trust level over the fronted service. Upstream read-only servers MUST stay read_only.",
     )
     upstream_url = models.URLField(blank=True, help_text="Project homepage, for provenance.")
@@ -1336,7 +1394,8 @@ class CatalogMcpServerParam(NetBoxModel):
     value_type = models.CharField(max_length=16, choices=IntegrationParamValueTypeChoices)
     required = models.BooleanField(default=False)
     default = models.CharField(
-        max_length=255, blank=True,
+        max_length=255,
+        blank=True,
         help_text="Catalog default; an instance stores a row only when it overrides this.",
     )
     secret = models.BooleanField(
@@ -1404,13 +1463,17 @@ class McpServer(NetBoxModel):
     companion reuses the service's existing credential records instead of duplicating them."""
 
     service_instance = models.ForeignKey(
-        ServiceInstance, on_delete=models.CASCADE, related_name="mcp_servers",
+        ServiceInstance,
+        on_delete=models.CASCADE,
+        related_name="mcp_servers",
         help_text="The instance this companion fronts; the companion is meaningless without it.",
     )
     catalog_mcp = models.ForeignKey(CatalogMcpServer, on_delete=models.PROTECT, related_name="instances")
     version = models.CharField(max_length=100, blank=True, help_text="Pinned version (blank = catalog default).")
     transport = models.CharField(
-        max_length=16, choices=McpTransportChoices, blank=True,
+        max_length=16,
+        choices=McpTransportChoices,
+        blank=True,
         help_text="Blank = inherit the catalog transport.",
     )
     status = models.CharField(
@@ -1420,23 +1483,25 @@ class McpServer(NetBoxModel):
         max_length=255, blank=True, help_text="Listen address for http transport (e.g. 127.0.0.1)."
     )
     listeners = models.ManyToManyField(
-        "ipam.Service", related_name="mcp_servers", blank=True,
+        "ipam.Service",
+        related_name="mcp_servers",
+        blank=True,
         help_text="The L4 listeners this companion exposes (ports live in IPAM).",
     )
     token_key = models.CharField(
-        max_length=100, blank=True,
+        max_length=100,
+        blank=True,
         help_text="InstanceOpenBaoPath key on the fronted instance holding the credential the "
-                  "companion uses to reach that service. A reference, never a value.",
+        "companion uses to reach that service. A reference, never a value.",
     )
     auth_token_key = models.CharField(
-        max_length=100, blank=True,
+        max_length=100,
+        blank=True,
         help_text="InstanceOpenBaoPath key holding the companion's OWN bearer token for its http "
-                  "endpoint. Blank on an http companion means the endpoint is unauthenticated.",
+        "endpoint. Blank on an http companion means the endpoint is unauthenticated.",
     )
     autostart = models.BooleanField(default=True, help_text="Unit is enabled to start on boot.")
-    managed = models.BooleanField(
-        default=True, help_text="The tofu-services provider owns this companion's lifecycle."
-    )
+    managed = models.BooleanField(default=True, help_text="The tofu-services provider owns this companion's lifecycle.")
 
     class Meta:
         ordering = ["service_instance", "catalog_mcp"]
@@ -1490,8 +1555,7 @@ def validate_mcp_server_param(param):
     ).first()
     if catalog_param is None:
         raise ValidationError(
-            f"'{param.key}' is not a declared param of MCP companion "
-            f"'{param.mcp_server.catalog_mcp.name}'."
+            f"'{param.key}' is not a declared param of MCP companion '{param.mcp_server.catalog_mcp.name}'."
         )
     validate_integration_param_value(catalog_param, param.value)
 
@@ -1537,15 +1601,18 @@ class SecretReference(NetBoxModel):
     assigned_object_id = models.PositiveBigIntegerField()
     assigned_object = GenericForeignKey("assigned_object_type", "assigned_object_id")
     key = models.CharField(max_length=100, help_text="Logical credential name.")
-    path = models.CharField(max_length=255, validators=[validate_openbao_ref],
-                            help_text="OpenBao KV path (a reference, never the secret).")
+    path = models.CharField(
+        max_length=255, validators=[validate_openbao_ref], help_text="OpenBao KV path (a reference, never the secret)."
+    )
     field = models.CharField(max_length=100, blank=True, help_text="Key inside the secret at path (blank = key).")
     description = models.CharField(max_length=200, blank=True)
 
     class Meta:
         ordering = ["assigned_object_type", "assigned_object_id", "key"]
         verbose_name = "Secret Reference"
-        indexes = [models.Index(fields=["assigned_object_type", "assigned_object_id"], name="netbox_serv_secref_obj_idx")]
+        indexes = [
+            models.Index(fields=["assigned_object_type", "assigned_object_id"], name="netbox_serv_secref_obj_idx")
+        ]
         constraints = [
             models.UniqueConstraint(
                 fields=["assigned_object_type", "assigned_object_id", "key"],

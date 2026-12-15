@@ -7,6 +7,7 @@
   or one of their config values re-derives that guest's mirror (``ha_derive.derive_for_vm``) once the
   transaction commits. A change to a mirror re-runs nothing, because no policy matches it.
 """
+
 from django.apps import apps
 from django.db import transaction
 from django.db.models.signals import post_delete, post_save, pre_save
@@ -28,8 +29,11 @@ def _derive_after_commit(vm_id):
 
 
 def _instance_vm_id(instance):
-    return instance.parent_object_id if instance.parent_object_type_id is not None \
-        and instance.parent_object_type.model_class() is VirtualMachine else None
+    return (
+        instance.parent_object_id
+        if instance.parent_object_type_id is not None and instance.parent_object_type.model_class() is VirtualMachine
+        else None
+    )
 
 
 @receiver(post_save, sender=VirtualMachine)
@@ -52,8 +56,11 @@ def _config_value_changed(sender, instance, **kwargs):
 def connect_guest_profile():
     """GuestProfile belongs to netbox-guests, so its hook connects only when that plugin is installed."""
     if apps.is_installed("netbox_guests"):
-        post_save.connect(_profile_saved, sender=apps.get_model("netbox_guests", "GuestProfile"),
-                          dispatch_uid="netbox_services_ha_profile")
+        post_save.connect(
+            _profile_saved,
+            sender=apps.get_model("netbox_guests", "GuestProfile"),
+            dispatch_uid="netbox_services_ha_profile",
+        )
 
 
 def _profile_saved(sender, instance, **kwargs):

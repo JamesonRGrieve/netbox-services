@@ -1,21 +1,51 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """FilterSet tests against a real DB (no mocks): the explicit FK + choice filters and search."""
+
 from django.test import TestCase
 from ..choices import (
-    ExtensionKindChoices, HAActiveNodeChoices, HAStrategyChoices, IntegrationParamValueTypeChoices,
-    ProviderScopeChoices, SecretKindChoices, ServiceInstanceStatusChoices,
+    ExtensionKindChoices,
+    HAActiveNodeChoices,
+    HAStrategyChoices,
+    IntegrationParamValueTypeChoices,
+    ProviderScopeChoices,
+    SecretKindChoices,
+    ServiceInstanceStatusChoices,
 )
 from ..filtersets import (
-    CatalogConfigParamFilterSet, CatalogExtensionFilterSet, HAMirrorFilterSet, HostRoleAssignmentFilterSet,
-    HostRoleAssignmentVarFilterSet, HostRoleFilterSet, InstanceOpenBaoPathFilterSet, HostRoleParamFilterSet, IntegrationCatalogFilterSet,
-    IntegrationCatalogParamFilterSet, IntegrationFilterSet, ServiceCatalogFilterSet,
-    RotationPolicyFilterSet, ServiceInstanceConfigValueFilterSet, ServiceInstanceExtensionFilterSet,
+    CatalogConfigParamFilterSet,
+    CatalogExtensionFilterSet,
+    HAMirrorFilterSet,
+    HostRoleAssignmentFilterSet,
+    HostRoleAssignmentVarFilterSet,
+    HostRoleFilterSet,
+    InstanceOpenBaoPathFilterSet,
+    HostRoleParamFilterSet,
+    IntegrationCatalogFilterSet,
+    IntegrationCatalogParamFilterSet,
+    IntegrationFilterSet,
+    ServiceCatalogFilterSet,
+    RotationPolicyFilterSet,
+    ServiceInstanceConfigValueFilterSet,
+    ServiceInstanceExtensionFilterSet,
     ServiceInstanceFilterSet,
 )
 from ..models import (
-    CatalogConfigParam, CatalogExtension, HAMirror, HostRole, HostRoleAssignment, HostRoleAssignmentVar,
-    HostRoleParam, InstanceOpenBaoPath, Integration, IntegrationCatalog, IntegrationCatalogParam, RotationPolicy, ServiceCatalog,
-    ServiceInstance, ServiceInstanceConfigValue, ServiceInstanceExtension,
+    CatalogConfigParam,
+    CatalogExtension,
+    HAMirror,
+    HostRole,
+    HostRoleAssignment,
+    HostRoleAssignmentVar,
+    HostRoleParam,
+    InstanceOpenBaoPath,
+    Integration,
+    IntegrationCatalog,
+    IntegrationCatalogParam,
+    RotationPolicy,
+    ServiceCatalog,
+    ServiceInstance,
+    ServiceInstanceConfigValue,
+    ServiceInstanceExtension,
 )
 from .utils import make_assignment, make_catalog, make_instance, make_role, make_vm
 
@@ -57,8 +87,9 @@ class IntegrationCatalogFilterTest(TestCase):
     @classmethod
     def setUpTestData(cls):
         cat = make_catalog("authentik")
-        IntegrationCatalog.objects.create(catalog=cat, type="openbao", requires_service="openbao",
-                                          provider_scope=ProviderScopeChoices.DEDICATED)
+        IntegrationCatalog.objects.create(
+            catalog=cat, type="openbao", requires_service="openbao", provider_scope=ProviderScopeChoices.DEDICATED
+        )
         IntegrationCatalog.objects.create(catalog=cat, type="alloy", requires_service="alloy")
 
     def test_catalog_by_name(self):
@@ -87,18 +118,20 @@ class IntegrationCatalogParamFilterTest(TestCase):
             integration_catalog=icat, key="db_index", value_type=IntegrationParamValueTypeChoices.INT
         )
         IntegrationCatalogParam.objects.create(
-            integration_catalog=icat, key="scopes", value_type=IntegrationParamValueTypeChoices.LIST,
+            integration_catalog=icat,
+            key="scopes",
+            value_type=IntegrationParamValueTypeChoices.LIST,
             required=True,
         )
         IntegrationCatalogParam.objects.create(
-            integration_catalog=icat, key="client_secret",
-            value_type=IntegrationParamValueTypeChoices.SECRET_REF, secret=True,
+            integration_catalog=icat,
+            key="client_secret",
+            value_type=IntegrationParamValueTypeChoices.SECRET_REF,
+            secret=True,
         )
 
     def test_integration_catalog_id(self):
-        self.assertEqual(
-            self.filterset({"integration_catalog_id": [self.icat.pk]}, self.queryset).qs.count(), 3
-        )
+        self.assertEqual(self.filterset({"integration_catalog_id": [self.icat.pk]}, self.queryset).qs.count(), 3)
 
     def test_value_type(self):
         self.assertEqual(
@@ -123,16 +156,22 @@ class CatalogConfigParamFilterTest(TestCase):
     def setUpTestData(cls):
         cls.cat = make_catalog("forgejo")
         CatalogConfigParam.objects.create(
-            catalog=cls.cat, key="workers", value_type=IntegrationParamValueTypeChoices.INT,
+            catalog=cls.cat,
+            key="workers",
+            value_type=IntegrationParamValueTypeChoices.INT,
             provider_attr="forgejo_service.workers",
         )
         CatalogConfigParam.objects.create(
-            catalog=cls.cat, key="allowed_hosts", value_type=IntegrationParamValueTypeChoices.LIST,
+            catalog=cls.cat,
+            key="allowed_hosts",
+            value_type=IntegrationParamValueTypeChoices.LIST,
             required=True,
         )
         CatalogConfigParam.objects.create(
-            catalog=cls.cat, key="smtp_password",
-            value_type=IntegrationParamValueTypeChoices.SECRET_REF, secret=True,
+            catalog=cls.cat,
+            key="smtp_password",
+            value_type=IntegrationParamValueTypeChoices.SECRET_REF,
+            secret=True,
         )
 
     def test_catalog_by_name(self):
@@ -161,7 +200,9 @@ class ServiceInstanceConfigValueFilterTest(TestCase):
     def setUpTestData(cls):
         cat = make_catalog("forgejo")
         cls.param = CatalogConfigParam.objects.create(
-            catalog=cat, key="workers", value_type=IntegrationParamValueTypeChoices.INT,
+            catalog=cat,
+            key="workers",
+            value_type=IntegrationParamValueTypeChoices.INT,
         )
         cls.instance = make_instance(cat, hostname="forgejo")
         ServiceInstanceConfigValue.objects.create(instance=cls.instance, param=cls.param, value="8")
@@ -184,22 +225,27 @@ class CatalogExtensionFilterTest(TestCase):
     def setUpTestData(cls):
         cls.wp = make_catalog("wordpress")
         CatalogExtension.objects.create(
-            catalog=cls.wp, kind=ExtensionKindChoices.PLUGIN, name="akismet", required=True,
+            catalog=cls.wp,
+            kind=ExtensionKindChoices.PLUGIN,
+            name="akismet",
+            required=True,
         )
         CatalogExtension.objects.create(
-            catalog=cls.wp, kind=ExtensionKindChoices.THEME, name="twentytwentyfour",
+            catalog=cls.wp,
+            kind=ExtensionKindChoices.THEME,
+            name="twentytwentyfour",
         )
         CatalogExtension.objects.create(
-            catalog=cls.wp, kind=ExtensionKindChoices.PLUGIN, name="woocommerce",
+            catalog=cls.wp,
+            kind=ExtensionKindChoices.PLUGIN,
+            name="woocommerce",
         )
 
     def test_catalog_by_name(self):
         self.assertEqual(self.filterset({"catalog": ["wordpress"]}, self.queryset).qs.count(), 3)
 
     def test_kind(self):
-        self.assertEqual(
-            self.filterset({"kind": [ExtensionKindChoices.PLUGIN]}, self.queryset).qs.count(), 2
-        )
+        self.assertEqual(self.filterset({"kind": [ExtensionKindChoices.PLUGIN]}, self.queryset).qs.count(), 2)
 
     def test_required(self):
         self.assertEqual(self.filterset({"required": True}, self.queryset).qs.count(), 1)
@@ -216,20 +262,34 @@ class ServiceInstanceExtensionFilterTest(TestCase):
     def setUpTestData(cls):
         cls.instance = make_instance(make_catalog("wordpress"), hostname="wp")
         ServiceInstanceExtension.objects.create(
-            instance=cls.instance, kind=ExtensionKindChoices.PLUGIN, name="akismet",
-            version="5.3", enabled=True, managed=True,
+            instance=cls.instance,
+            kind=ExtensionKindChoices.PLUGIN,
+            name="akismet",
+            version="5.3",
+            enabled=True,
+            managed=True,
         )
         ServiceInstanceExtension.objects.create(
-            instance=cls.instance, kind=ExtensionKindChoices.PLUGIN, name="jetpack",
-            enabled=False, managed=False,
+            instance=cls.instance,
+            kind=ExtensionKindChoices.PLUGIN,
+            name="jetpack",
+            enabled=False,
+            managed=False,
         )
         ServiceInstanceExtension.objects.create(
-            instance=cls.instance, kind=ExtensionKindChoices.APP, name="wordpress_import",
-            source_url="https://github.com/JamesonRGrieve/frappe-wordpress-import", branch="main",
+            instance=cls.instance,
+            kind=ExtensionKindChoices.APP,
+            name="wordpress_import",
+            source_url="https://github.com/JamesonRGrieve/frappe-wordpress-import",
+            branch="main",
         )
         ServiceInstanceExtension.objects.create(
-            instance=cls.instance, kind=ExtensionKindChoices.MODULE, name="netbox-plugin-dns",
-            version="1.5.8", module="netbox_dns", position=10,
+            instance=cls.instance,
+            kind=ExtensionKindChoices.MODULE,
+            name="netbox-plugin-dns",
+            version="1.5.8",
+            module="netbox_dns",
+            position=10,
         )
 
     def test_instance_id(self):
@@ -240,10 +300,16 @@ class ServiceInstanceExtensionFilterTest(TestCase):
 
     def test_install_tier(self):
         ServiceInstanceExtension.objects.create(
-            instance=self.instance, kind=ExtensionKindChoices.APP, name="payment_square", install_tier="dependent",
+            instance=self.instance,
+            kind=ExtensionKindChoices.APP,
+            name="payment_square",
+            install_tier="dependent",
         )
         ServiceInstanceExtension.objects.create(
-            instance=self.instance, kind=ExtensionKindChoices.APP, name="frappe", install_tier="framework",
+            instance=self.instance,
+            kind=ExtensionKindChoices.APP,
+            name="frappe",
+            install_tier="framework",
         )
         self.assertEqual(self.filterset({"install_tier": ["dependent"]}, self.queryset).qs.count(), 1)
         self.assertEqual(self.filterset({"install_tier": ["dependent", "framework"]}, self.queryset).qs.count(), 2)
@@ -252,9 +318,7 @@ class ServiceInstanceExtensionFilterTest(TestCase):
         self.assertEqual(self.filterset({"position": [10]}, self.queryset).qs.count(), 1)
 
     def test_kind(self):
-        self.assertEqual(
-            self.filterset({"kind": [ExtensionKindChoices.PLUGIN]}, self.queryset).qs.count(), 2
-        )
+        self.assertEqual(self.filterset({"kind": [ExtensionKindChoices.PLUGIN]}, self.queryset).qs.count(), 2)
 
     def test_enabled(self):
         self.assertEqual(self.filterset({"enabled": True}, self.queryset).qs.count(), 3)
@@ -290,9 +354,7 @@ class ServiceInstanceFilterTest(TestCase):
         self.assertEqual(self.filterset({"catalog_id": [self.cat.pk]}, self.queryset).qs.count(), 2)
 
     def test_status(self):
-        self.assertEqual(
-            self.filterset({"status": [ServiceInstanceStatusChoices.ACTIVE]}, self.queryset).qs.count(), 1
-        )
+        self.assertEqual(self.filterset({"status": [ServiceInstanceStatusChoices.ACTIVE]}, self.queryset).qs.count(), 1)
 
     def test_search_hostname(self):
         self.assertEqual(self.filterset({"q": "fj-1"}, self.queryset).qs.count(), 1)
@@ -348,9 +410,12 @@ class RotationPolicyFilterTest(TestCase):
         cls.consumer = make_instance(make_catalog("forgejo"), hostname="forgejo")
         for i, enabled in enumerate((True, False)):
             policy = RotationPolicy.objects.create(
-                instance=make_instance(catalog, hostname=f"postgres-{i}"), name=f"role-{i}",
-                secret_kind=SecretKindChoices.DB_SERVICE_ACCOUNT, openbao_path=f"secret/data/postgres/role-{i}",
-                host_role=cls.role, enabled=enabled,
+                instance=make_instance(catalog, hostname=f"postgres-{i}"),
+                name=f"role-{i}",
+                secret_kind=SecretKindChoices.DB_SERVICE_ACCOUNT,
+                openbao_path=f"secret/data/postgres/role-{i}",
+                host_role=cls.role,
+                enabled=enabled,
             )
             if i == 0:
                 policy.consumers.add(cls.consumer)
@@ -373,10 +438,16 @@ class HostRoleParamFilterTest(TestCase):
             role=cls.role, key="disable_functions", value_type=IntegrationParamValueTypeChoices.STRING
         )
         HostRoleParam.objects.create(
-            role=cls.role, key="max_execution_time", value_type=IntegrationParamValueTypeChoices.INT, required=True,
+            role=cls.role,
+            key="max_execution_time",
+            value_type=IntegrationParamValueTypeChoices.INT,
+            required=True,
         )
         HostRoleParam.objects.create(
-            role=cls.role, key="db_password", value_type=IntegrationParamValueTypeChoices.SECRET_REF, secret=True,
+            role=cls.role,
+            key="db_password",
+            value_type=IntegrationParamValueTypeChoices.SECRET_REF,
+            secret=True,
         )
 
     def test_role_by_name(self):
@@ -448,7 +519,10 @@ class HAMirrorFilterTest(TestCase):
         HAMirror.objects.create(mirror=pairs[0][0], primary=pairs[0][1])
         HAMirror.objects.create(mirror=pairs[1][0], primary=pairs[1][1], cloudflare_lb=True)
         HAMirror.objects.create(
-            mirror=pairs[2][0], primary=pairs[2][1], cloudflare_lb=True, active_node=HAActiveNodeChoices.MIRROR,
+            mirror=pairs[2][0],
+            primary=pairs[2][1],
+            cloudflare_lb=True,
+            active_node=HAActiveNodeChoices.MIRROR,
         )
 
     def test_active_node(self):
@@ -470,8 +544,12 @@ class InstanceOpenBaoPathFilterTest(TestCase):
         inst = make_instance(make_catalog("authentik"), hostname="prod-authentik")
         InstanceOpenBaoPath.objects.create(instance=inst, key="boden_oauth", path="prod/boden/x", vault=cls.vault)
         InstanceOpenBaoPath.objects.create(instance=inst, key="db", path="prod/zephyrex/x")
-        InstanceOpenBaoPath.objects.create(instance=inst, key="app", path="prod/omg/guest/a/svc/app", generator="alnum32")
-        InstanceOpenBaoPath.objects.create(instance=inst, key="root", path="prod/omg/guest/o/svc/root", generator="policy32")
+        InstanceOpenBaoPath.objects.create(
+            instance=inst, key="app", path="prod/omg/guest/a/svc/app", generator="alnum32"
+        )
+        InstanceOpenBaoPath.objects.create(
+            instance=inst, key="root", path="prod/omg/guest/o/svc/root", generator="policy32"
+        )
 
     def test_generator(self):
         keys = lambda params: sorted(self.filterset(params, self.queryset).qs.values_list("key", flat=True))

@@ -2,23 +2,62 @@
 from netbox.api.viewsets import NetBoxModelViewSet
 from .. import filtersets
 from ..models import (
-    CatalogConfigParam, CatalogCredential, CatalogExtension, CatalogMcpServer, CatalogMcpServerParam,
-    CatalogSecondaryPort, CatalogTestIntegration, CatalogTestState, CatalogToken, HAMirror, HAMirrorPolicy, HostRole,
-    HostRoleAssignment, HostRoleAssignmentVar, HostRoleParam, Integration, IntegrationCatalog,
-    IntegrationCatalogParam, IntegrationParam, InstanceOpenBaoPath, McpServer, McpServerParam,
-    RotationPolicy, ServiceCatalog, ServiceInstance, ServiceInstanceConfigValue,
+    CatalogConfigParam,
+    CatalogCredential,
+    CatalogExtension,
+    CatalogMcpServer,
+    CatalogMcpServerParam,
+    CatalogSecondaryPort,
+    CatalogTestIntegration,
+    CatalogTestState,
+    CatalogToken,
+    HAMirror,
+    HAMirrorPolicy,
+    HostRole,
+    HostRoleAssignment,
+    HostRoleAssignmentVar,
+    HostRoleParam,
+    Integration,
+    IntegrationCatalog,
+    IntegrationCatalogParam,
+    IntegrationParam,
+    InstanceOpenBaoPath,
+    McpServer,
+    McpServerParam,
+    RotationPolicy,
+    ServiceCatalog,
+    ServiceInstance,
+    ServiceInstanceConfigValue,
     ServiceInstanceExtension,
 )
 from .serializers import (
-    CatalogConfigParamSerializer, CatalogCredentialSerializer, CatalogExtensionSerializer,
-    CatalogMcpServerParamSerializer, CatalogMcpServerSerializer,
-    CatalogSecondaryPortSerializer, CatalogTestIntegrationSerializer, CatalogTestStateSerializer,
-    CatalogTokenSerializer, HAMirrorPolicySerializer, HAMirrorSerializer, HostRoleAssignmentSerializer,
-    HostRoleAssignmentVarSerializer, HostRoleParamSerializer, HostRoleSerializer,
-    IntegrationCatalogParamSerializer, IntegrationCatalogSerializer, IntegrationParamSerializer,
-    IntegrationSerializer, InstanceOpenBaoPathSerializer, McpServerParamSerializer, McpServerSerializer,
-    RotationPolicySerializer, ServiceCatalogSerializer,
-    ServiceInstanceConfigValueSerializer, ServiceInstanceExtensionSerializer, ServiceInstanceSerializer,
+    CatalogConfigParamSerializer,
+    CatalogCredentialSerializer,
+    CatalogExtensionSerializer,
+    CatalogMcpServerParamSerializer,
+    CatalogMcpServerSerializer,
+    CatalogSecondaryPortSerializer,
+    CatalogTestIntegrationSerializer,
+    CatalogTestStateSerializer,
+    CatalogTokenSerializer,
+    HAMirrorPolicySerializer,
+    HAMirrorSerializer,
+    HostRoleAssignmentSerializer,
+    HostRoleAssignmentVarSerializer,
+    HostRoleParamSerializer,
+    HostRoleSerializer,
+    IntegrationCatalogParamSerializer,
+    IntegrationCatalogSerializer,
+    IntegrationParamSerializer,
+    IntegrationSerializer,
+    InstanceOpenBaoPathSerializer,
+    McpServerParamSerializer,
+    McpServerSerializer,
+    RotationPolicySerializer,
+    ServiceCatalogSerializer,
+    ServiceInstanceConfigValueSerializer,
+    ServiceInstanceExtensionSerializer,
+    ServiceInstanceSerializer,
 )
 
 
@@ -175,9 +214,7 @@ class CatalogMcpServerParamViewSet(NetBoxModelViewSet):
 
 
 class McpServerViewSet(NetBoxModelViewSet):
-    queryset = McpServer.objects.prefetch_related(
-        "service_instance", "catalog_mcp", "listeners", "tags"
-    )
+    queryset = McpServer.objects.prefetch_related("service_instance", "catalog_mcp", "listeners", "tags")
     serializer_class = McpServerSerializer
     filterset_class = filtersets.McpServerFilterSet
 

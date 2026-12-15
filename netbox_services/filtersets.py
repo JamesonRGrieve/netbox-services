@@ -2,21 +2,54 @@
 """FilterSets — drive both the REST API query params and the UI list filtering. FK filters are
 declared explicitly (django-filter does not derive ``<fk>_id`` from a bare FK): ``<fk>_id`` by PK,
 ``<fk>`` by natural key."""
+
 import django_filters
 from django.db.models import Q
 from netbox.filtersets import NetBoxModelFilterSet
 from virtualization.models import Cluster
 from .choices import (
-    DatabaseTypeChoices, DistroChoices, ExtensionInstallTierChoices, ExtensionKindChoices, HAActiveNodeChoices, HAStrategyChoices,
-    IntegrationParamValueTypeChoices, McpCapabilityChoices, McpSourceTypeChoices, McpTransportChoices,
-    MirrorModeChoices, ProviderScopeChoices, ServiceInstanceStatusChoices, InstanceOpenBaoPathGeneratorChoices,
+    DatabaseTypeChoices,
+    DistroChoices,
+    ExtensionInstallTierChoices,
+    ExtensionKindChoices,
+    HAActiveNodeChoices,
+    HAStrategyChoices,
+    IntegrationParamValueTypeChoices,
+    McpCapabilityChoices,
+    McpSourceTypeChoices,
+    McpTransportChoices,
+    MirrorModeChoices,
+    ProviderScopeChoices,
+    ServiceInstanceStatusChoices,
+    InstanceOpenBaoPathGeneratorChoices,
 )
 from .models import (
-    CatalogConfigParam, CatalogCredential, CatalogExtension, CatalogMcpServer, CatalogMcpServerParam,
-    CatalogSecondaryPort, CatalogTestIntegration, CatalogTestState, CatalogToken, HAMirror, HAMirrorPolicy, HostRole,
-    HostRoleAssignment, HostRoleAssignmentVar, HostRoleParam, Integration, IntegrationCatalog,
-    IntegrationCatalogParam, IntegrationParam, InstanceOpenBaoPath, McpServer, McpServerParam,
-    RotationPolicy, ServiceCatalog, ServiceInstance, ServiceInstanceConfigValue,
+    CatalogConfigParam,
+    CatalogCredential,
+    CatalogExtension,
+    CatalogMcpServer,
+    CatalogMcpServerParam,
+    CatalogSecondaryPort,
+    CatalogTestIntegration,
+    CatalogTestState,
+    CatalogToken,
+    HAMirror,
+    HAMirrorPolicy,
+    HostRole,
+    HostRoleAssignment,
+    HostRoleAssignmentVar,
+    HostRoleParam,
+    Integration,
+    IntegrationCatalog,
+    IntegrationCatalogParam,
+    IntegrationParam,
+    InstanceOpenBaoPath,
+    McpServer,
+    McpServerParam,
+    RotationPolicy,
+    ServiceCatalog,
+    ServiceInstance,
+    ServiceInstanceConfigValue,
     ServiceInstanceExtension,
 )
 
@@ -26,7 +59,9 @@ class _CatalogChildFilterMixin(NetBoxModelFilterSet):
         field_name="catalog", queryset=ServiceCatalog.objects.all(), label="Catalog (ID)"
     )
     catalog = django_filters.ModelMultipleChoiceFilter(
-        field_name="catalog__name", to_field_name="name", queryset=ServiceCatalog.objects.all(),
+        field_name="catalog__name",
+        to_field_name="name",
+        queryset=ServiceCatalog.objects.all(),
         label="Catalog (name)",
     )
 
@@ -48,7 +83,10 @@ class _RoleChildFilterMixin(NetBoxModelFilterSet):
         field_name="role", queryset=HostRole.objects.all(), label="Host Role (ID)"
     )
     role = django_filters.ModelMultipleChoiceFilter(
-        field_name="role__name", to_field_name="name", queryset=HostRole.objects.all(), label="Host Role (name)",
+        field_name="role__name",
+        to_field_name="name",
+        queryset=HostRole.objects.all(),
+        label="Host Role (name)",
     )
 
     class Meta:
@@ -70,7 +108,16 @@ class ServiceCatalogFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = ServiceCatalog
-        fields = ["id", "name", "display_name", "tier", "requires_gpu", "external", "requires_database", "requires_cache"]
+        fields = [
+            "id",
+            "name",
+            "display_name",
+            "tier",
+            "requires_gpu",
+            "external",
+            "requires_database",
+            "requires_cache",
+        ]
 
     def search(self, queryset, name, value):
         return queryset.filter(
@@ -118,7 +165,8 @@ class IntegrationCatalogFilterSet(_CatalogChildFilterMixin):
 
 class IntegrationCatalogParamFilterSet(NetBoxModelFilterSet):
     integration_catalog_id = django_filters.ModelMultipleChoiceFilter(
-        field_name="integration_catalog", queryset=IntegrationCatalog.objects.all(),
+        field_name="integration_catalog",
+        queryset=IntegrationCatalog.objects.all(),
         label="Integration Catalog (ID)",
     )
     value_type = django_filters.MultipleChoiceFilter(choices=IntegrationParamValueTypeChoices)
@@ -185,7 +233,9 @@ class ServiceInstanceFilterSet(NetBoxModelFilterSet):
         field_name="catalog", queryset=ServiceCatalog.objects.all(), label="Catalog (ID)"
     )
     catalog = django_filters.ModelMultipleChoiceFilter(
-        field_name="catalog__name", to_field_name="name", queryset=ServiceCatalog.objects.all(),
+        field_name="catalog__name",
+        to_field_name="name",
+        queryset=ServiceCatalog.objects.all(),
         label="Catalog (name)",
     )
     status = django_filters.MultipleChoiceFilter(choices=ServiceInstanceStatusChoices)
@@ -260,12 +310,22 @@ class ServiceInstanceExtensionFilterSet(_InstanceChildFilterMixin):
 
     class Meta:
         model = ServiceInstanceExtension
-        fields = ["id", "kind", "name", "version", "source_url", "branch", "module", "position", "install_tier", "enabled", "managed"]
+        fields = [
+            "id",
+            "kind",
+            "name",
+            "version",
+            "source_url",
+            "branch",
+            "module",
+            "position",
+            "install_tier",
+            "enabled",
+            "managed",
+        ]
 
     def search(self, queryset, name, value):
-        return queryset.filter(
-            Q(name__icontains=value) | Q(version__icontains=value) | Q(source_url__icontains=value)
-        )
+        return queryset.filter(Q(name__icontains=value) | Q(version__icontains=value) | Q(source_url__icontains=value))
 
 
 class HAMirrorFilterSet(NetBoxModelFilterSet):
@@ -373,9 +433,7 @@ class CatalogMcpServerFilterSet(_CatalogChildFilterMixin):
         fields = ["id", "name", "transport", "capability", "source_type", "default_version"]
 
     def search(self, queryset, name, value):
-        return queryset.filter(
-            Q(name__icontains=value) | Q(source__icontains=value) | Q(description__icontains=value)
-        )
+        return queryset.filter(Q(name__icontains=value) | Q(source__icontains=value) | Q(description__icontains=value))
 
 
 class _CatalogMcpChildFilterMixin(NetBoxModelFilterSet):
@@ -416,9 +474,7 @@ class McpServerFilterSet(_CatalogMcpChildFilterMixin):
 
     def search(self, queryset, name, value):
         return queryset.filter(
-            Q(catalog_mcp__name__icontains=value)
-            | Q(bind_address__icontains=value)
-            | Q(version__icontains=value)
+            Q(catalog_mcp__name__icontains=value) | Q(bind_address__icontains=value) | Q(version__icontains=value)
         ).distinct()
 
 
@@ -462,6 +518,7 @@ class SecretReferenceFilterSet(NetBoxModelFilterSet):
         if not value:
             return queryset
         from django.contrib.contenttypes.models import ContentType
+
         ct = ContentType.objects.get_for_model(value[0])
         return queryset.filter(assigned_object_type=ct, assigned_object_id__in=[o.pk for o in value])
 
