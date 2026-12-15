@@ -28,6 +28,7 @@ from ..models import (
     McpServer,
     McpServerParam,
 )
+from ..orm import manager
 from .utils import make_catalog, make_catalog_mcp, make_instance, make_mcp_server
 
 
@@ -58,7 +59,7 @@ class CatalogMcpServerTest(TestCase):
         other = make_catalog("semaphore")
         make_catalog_mcp(self.catalog)
         make_catalog_mcp(other)  # must not collide — uniqueness is per catalog
-        self.assertEqual(CatalogMcpServer.objects.filter(name="netbox-mcp-server").count(), 2)
+        self.assertEqual(manager(CatalogMcpServer).filter(name="netbox-mcp-server").count(), 2)
 
     def test_stdio_rejects_default_port(self):
         entry = CatalogMcpServer(
@@ -88,7 +89,7 @@ class McpServerTest(TestCase):
         cls.catalog = make_catalog("netbox")
         cls.instance = make_instance(cls.catalog, hostname="prod-netbox")
         cls.catalog_mcp = make_catalog_mcp(cls.catalog)
-        InstanceOpenBaoPath.objects.create(
+        manager(InstanceOpenBaoPath).create(
             instance=cls.instance, key="api_token", path="secret/data/agent/claude/netbox"
         )
 
@@ -143,11 +144,11 @@ class McpServerTest(TestCase):
         entry = make_catalog_mcp(
             self.catalog, name="pinned", default_version="1.4.0", transport=McpTransportChoices.HTTP
         )
-        inherit = McpServer.objects.create(service_instance=self.instance, catalog_mcp=entry)
+        inherit = manager(McpServer).create(service_instance=self.instance, catalog_mcp=entry)
         self.assertEqual(inherit.effective_version, "1.4.0")
         self.assertEqual(inherit.effective_transport, McpTransportChoices.HTTP)
 
-        override = McpServer.objects.create(
+        override = manager(McpServer).create(
             service_instance=make_instance(self.catalog, hostname="other"),
             catalog_mcp=entry,
             version="1.5.0",
@@ -171,7 +172,7 @@ class McpServerTest(TestCase):
     def test_listeners_are_ipam_services(self):
         """Ports live in IPAM, exactly as on ServiceInstance — no port column on this model."""
         companion = make_mcp_server(self.instance, self.catalog_mcp)
-        listener = Service.objects.create(name="netbox-mcp", protocol="tcp", ports=[8899], parent=self.instance.parent)
+        listener = manager(Service).create(name="netbox-mcp", protocol="tcp", ports=[8899], parent=self.instance.parent)
         companion.listeners.add(listener)
         self.assertEqual(companion.listeners.count(), 1)
         self.assertFalse(any(f.name == "port" for f in McpServer._meta.get_fields()))
@@ -180,7 +181,7 @@ class McpServerTest(TestCase):
         instance = make_instance(self.catalog, hostname="ephemeral")
         make_mcp_server(instance, self.catalog_mcp)
         instance.delete()
-        self.assertEqual(McpServer.objects.filter(service_instance_id=instance.pk).count(), 0)
+        self.assertEqual(manager(McpServer).filter(service_instance_id=instance.pk).count(), 0)
 
     def test_catalog_entry_is_protected_while_in_use(self):
         make_mcp_server(self.instance, self.catalog_mcp)
@@ -195,18 +196,18 @@ class McpServerParamTest(TestCase):
         cls.instance = make_instance(cls.catalog, hostname="prod-netbox")
         cls.catalog_mcp = make_catalog_mcp(cls.catalog)
         cls.companion = make_mcp_server(cls.instance, cls.catalog_mcp)
-        cls.p_bool = CatalogMcpServerParam.objects.create(
+        cls.p_bool = manager(CatalogMcpServerParam).create(
             catalog_mcp=cls.catalog_mcp,
             key="ENABLE_PLUGIN_DISCOVERY",
             value_type=IntegrationParamValueTypeChoices.BOOL,
             default="false",
         )
-        cls.p_int = CatalogMcpServerParam.objects.create(
+        cls.p_int = manager(CatalogMcpServerParam).create(
             catalog_mcp=cls.catalog_mcp,
             key="PORT",
             value_type=IntegrationParamValueTypeChoices.INT,
         )
-        cls.p_secret = CatalogMcpServerParam.objects.create(
+        cls.p_secret = manager(CatalogMcpServerParam).create(
             catalog_mcp=cls.catalog_mcp,
             key="MCP_AUTH_TOKEN",
             value_type=IntegrationParamValueTypeChoices.SECRET,
@@ -223,7 +224,7 @@ class McpServerParamTest(TestCase):
     def test_rejects_param_declared_on_another_companion(self):
         other_catalog = make_catalog("semaphore")
         other_mcp = make_catalog_mcp(other_catalog, name="semaphore-mcp")
-        CatalogMcpServerParam.objects.create(
+        manager(CatalogMcpServerParam).create(
             catalog_mcp=other_mcp,
             key="SEMAPHORE_PROJECT_ID",
             value_type=IntegrationParamValueTypeChoices.INT,
@@ -247,12 +248,12 @@ class McpServerParamTest(TestCase):
         ).full_clean()
 
     def test_unique_mcp_server_key(self):
-        McpServerParam.objects.create(mcp_server=self.companion, key="PORT", value="8899")
+        manager(McpServerParam).create(mcp_server=self.companion, key="PORT", value="8899")
         with self.assertRaises(IntegrityError), transaction.atomic():
             McpServerParam(mcp_server=self.companion, key="PORT", value="9000").save()
 
     def test_deleting_companion_removes_its_params(self):
-        McpServerParam.objects.create(mcp_server=self.companion, key="PORT", value="8899")
+        manager(McpServerParam).create(mcp_server=self.companion, key="PORT", value="8899")
         pk = self.companion.pk
         self.companion.delete()
-        self.assertEqual(McpServerParam.objects.filter(mcp_server_id=pk).count(), 0)
+        self.assertEqual(manager(McpServerParam).filter(mcp_server_id=pk).count(), 0)
