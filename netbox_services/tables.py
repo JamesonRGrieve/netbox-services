@@ -2,11 +2,32 @@
 import django_tables2 as tables
 from netbox.tables import NetBoxTable, columns
 from .models import (
-    CatalogConfigParam, CatalogCredential, CatalogExtension, CatalogMcpServer, CatalogMcpServerParam,
-    CatalogSecondaryPort, CatalogTestIntegration, CatalogTestState, CatalogToken, HAMirror, HAMirrorPolicy, HostRole,
-    HostRoleAssignment, HostRoleAssignmentVar, HostRoleParam, Integration, IntegrationCatalog,
-    IntegrationCatalogParam, IntegrationParam, InstanceOpenBaoPath, McpServer, McpServerParam,
-    RotationPolicy, ServiceCatalog, ServiceInstance, ServiceInstanceConfigValue,
+    CatalogConfigParam,
+    CatalogCredential,
+    CatalogExtension,
+    CatalogMcpServer,
+    CatalogMcpServerParam,
+    CatalogSecondaryPort,
+    CatalogTestIntegration,
+    CatalogTestState,
+    CatalogToken,
+    HAMirror,
+    HAMirrorPolicy,
+    HostRole,
+    HostRoleAssignment,
+    HostRoleAssignmentVar,
+    HostRoleParam,
+    Integration,
+    IntegrationCatalog,
+    IntegrationCatalogParam,
+    IntegrationParam,
+    InstanceOpenBaoPath,
+    McpServer,
+    McpServerParam,
+    RotationPolicy,
+    ServiceCatalog,
+    ServiceInstance,
+    ServiceInstanceConfigValue,
     ServiceInstanceExtension,
 )
 
@@ -20,8 +41,22 @@ class ServiceCatalogTable(NetBoxTable):
 
     class Meta(NetBoxTable.Meta):
         model = ServiceCatalog
-        fields = ("pk", "id", "name", "display_name", "tier", "default_port", "requires_gpu", "external",
-                  "database_type", "ha_strategy", "ingress_haproxy_backup", "tags", "created", "last_updated")
+        fields = (
+            "pk",
+            "id",
+            "name",
+            "display_name",
+            "tier",
+            "default_port",
+            "requires_gpu",
+            "external",
+            "database_type",
+            "ha_strategy",
+            "ingress_haproxy_backup",
+            "tags",
+            "created",
+            "last_updated",
+        )
         default_columns = ("name", "display_name", "tier", "default_port", "ha_strategy")
 
 
@@ -66,8 +101,18 @@ class IntegrationCatalogTable(NetBoxTable):
 
     class Meta(NetBoxTable.Meta):
         model = IntegrationCatalog
-        fields = ("pk", "id", "catalog", "type", "requires_service", "provider_scope", "consumer_max",
-                  "tags", "created", "last_updated")
+        fields = (
+            "pk",
+            "id",
+            "catalog",
+            "type",
+            "requires_service",
+            "provider_scope",
+            "consumer_max",
+            "tags",
+            "created",
+            "last_updated",
+        )
         default_columns = ("catalog", "type", "requires_service", "provider_scope", "consumer_max")
 
 
@@ -81,8 +126,20 @@ class IntegrationCatalogParamTable(NetBoxTable):
 
     class Meta(NetBoxTable.Meta):
         model = IntegrationCatalogParam
-        fields = ("pk", "id", "integration_catalog", "key", "value_type", "required", "default",
-                  "secret", "description", "tags", "created", "last_updated")
+        fields = (
+            "pk",
+            "id",
+            "integration_catalog",
+            "key",
+            "value_type",
+            "required",
+            "default",
+            "secret",
+            "description",
+            "tags",
+            "created",
+            "last_updated",
+        )
         default_columns = ("integration_catalog", "key", "value_type", "required", "secret")
 
 
@@ -108,8 +165,23 @@ class CatalogConfigParamTable(NetBoxTable):
 
     class Meta(NetBoxTable.Meta):
         model = CatalogConfigParam
-        fields = ("pk", "id", "catalog", "key", "value_type", "required", "default", "secret",
-                  "provider_attr", "description", "mirror_mode", "mirror_value", "tags", "created", "last_updated")
+        fields = (
+            "pk",
+            "id",
+            "catalog",
+            "key",
+            "value_type",
+            "required",
+            "default",
+            "secret",
+            "provider_attr",
+            "description",
+            "mirror_mode",
+            "mirror_value",
+            "tags",
+            "created",
+            "last_updated",
+        )
         default_columns = ("catalog", "key", "value_type", "required", "secret", "provider_attr")
 
 
@@ -122,8 +194,19 @@ class CatalogExtensionTable(NetBoxTable):
 
     class Meta(NetBoxTable.Meta):
         model = CatalogExtension
-        fields = ("pk", "id", "catalog", "kind", "name", "default_version", "required", "description",
-                  "tags", "created", "last_updated")
+        fields = (
+            "pk",
+            "id",
+            "catalog",
+            "kind",
+            "name",
+            "default_version",
+            "required",
+            "description",
+            "tags",
+            "created",
+            "last_updated",
+        )
         default_columns = ("catalog", "kind", "name", "default_version", "required")
 
 
@@ -138,8 +221,21 @@ class CatalogTestStateTable(NetBoxTable):
 
     class Meta(NetBoxTable.Meta):
         model = CatalogTestState
-        fields = ("pk", "id", "catalog", "distro", "install", "init", "customize", "unlock",
-                  "peak_memory_mb", "install_duration_s", "tags", "created", "last_updated")
+        fields = (
+            "pk",
+            "id",
+            "catalog",
+            "distro",
+            "install",
+            "init",
+            "customize",
+            "unlock",
+            "peak_memory_mb",
+            "install_duration_s",
+            "tags",
+            "created",
+            "last_updated",
+        )
         default_columns = ("catalog", "distro", "install", "init", "customize", "unlock")
 
 
@@ -163,8 +259,20 @@ class ServiceInstanceTable(NetBoxTable):
 
     class Meta(NetBoxTable.Meta):
         model = ServiceInstance
-        fields = ("pk", "id", "catalog", "hostname", "parent", "status", "actual_memory", "actual_cores",
-                  "actual_disk", "tags", "created", "last_updated")
+        fields = (
+            "pk",
+            "id",
+            "catalog",
+            "hostname",
+            "parent",
+            "status",
+            "actual_memory",
+            "actual_cores",
+            "actual_disk",
+            "tags",
+            "created",
+            "last_updated",
+        )
         default_columns = ("catalog", "hostname", "parent", "status")
 
 
@@ -178,8 +286,20 @@ class InstanceOpenBaoPathTable(NetBoxTable):
 
     class Meta(NetBoxTable.Meta):
         model = InstanceOpenBaoPath
-        fields = ("pk", "id", "instance", "key", "path", "field", "generator", "vault", "effective_vault", "tags",
-                  "created", "last_updated")
+        fields = (
+            "pk",
+            "id",
+            "instance",
+            "key",
+            "path",
+            "field",
+            "generator",
+            "vault",
+            "effective_vault",
+            "tags",
+            "created",
+            "last_updated",
+        )
         default_columns = ("instance", "key", "path", "field", "generator", "effective_vault")
 
 
@@ -205,8 +325,24 @@ class ServiceInstanceExtensionTable(NetBoxTable):
 
     class Meta(NetBoxTable.Meta):
         model = ServiceInstanceExtension
-        fields = ("pk", "id", "instance", "kind", "name", "version", "source_url", "branch", "module", "position",
-                  "install_tier", "enabled", "managed", "tags", "created", "last_updated")
+        fields = (
+            "pk",
+            "id",
+            "instance",
+            "kind",
+            "name",
+            "version",
+            "source_url",
+            "branch",
+            "module",
+            "position",
+            "install_tier",
+            "enabled",
+            "managed",
+            "tags",
+            "created",
+            "last_updated",
+        )
         default_columns = ("instance", "kind", "name", "version", "enabled", "managed")
 
 
@@ -233,8 +369,19 @@ class HAMirrorTable(NetBoxTable):
 
     class Meta(NetBoxTable.Meta):
         model = HAMirror
-        fields = ("pk", "id", "mirror", "primary", "active_node", "cloudflare_lb", "seeded", "mirror_serves_web", "tags", "created",
-                  "last_updated")
+        fields = (
+            "pk",
+            "id",
+            "mirror",
+            "primary",
+            "active_node",
+            "cloudflare_lb",
+            "seeded",
+            "mirror_serves_web",
+            "tags",
+            "created",
+            "last_updated",
+        )
         default_columns = ("mirror", "primary", "active_node", "cloudflare_lb", "seeded", "mirror_serves_web")
 
 
@@ -250,10 +397,29 @@ class HAMirrorPolicyTable(NetBoxTable):
 
     class Meta(NetBoxTable.Meta):
         model = HAMirrorPolicy
-        fields = ("pk", "id", "name", "enabled", "source_cluster", "source_name_prefix", "mirror_name_prefix",
-                  "vmid_offset", "target_cluster", "target_device", "interface_name", "vlan", "prefix", "gateway",
-                  "catalogs", "replication_name_prefix", "replication_semi_sync", "description", "tags", "created",
-                  "last_updated")
+        fields = (
+            "pk",
+            "id",
+            "name",
+            "enabled",
+            "source_cluster",
+            "source_name_prefix",
+            "mirror_name_prefix",
+            "vmid_offset",
+            "target_cluster",
+            "target_device",
+            "interface_name",
+            "vlan",
+            "prefix",
+            "gateway",
+            "catalogs",
+            "replication_name_prefix",
+            "replication_semi_sync",
+            "description",
+            "tags",
+            "created",
+            "last_updated",
+        )
         default_columns = ("name", "enabled", "source_cluster", "source_name_prefix", "target_cluster", "prefix")
 
 
@@ -279,8 +445,19 @@ class RotationPolicyTable(NetBoxTable):
     class Meta(NetBoxTable.Meta):
         model = RotationPolicy
         fields = (
-            "pk", "id", "instance", "name", "secret_kind", "cadence_days", "next_due_at",
-            "trigger_version", "host_role", "enabled", "tags", "created", "last_updated",
+            "pk",
+            "id",
+            "instance",
+            "name",
+            "secret_kind",
+            "cadence_days",
+            "next_due_at",
+            "trigger_version",
+            "host_role",
+            "enabled",
+            "tags",
+            "created",
+            "last_updated",
         )
         default_columns = ("instance", "name", "secret_kind", "next_due_at", "host_role", "enabled")
 
@@ -295,8 +472,20 @@ class HostRoleParamTable(NetBoxTable):
 
     class Meta(NetBoxTable.Meta):
         model = HostRoleParam
-        fields = ("pk", "id", "role", "key", "value_type", "required", "default", "secret", "description",
-                  "tags", "created", "last_updated")
+        fields = (
+            "pk",
+            "id",
+            "role",
+            "key",
+            "value_type",
+            "required",
+            "default",
+            "secret",
+            "description",
+            "tags",
+            "created",
+            "last_updated",
+        )
         default_columns = ("role", "key", "value_type", "required", "secret")
 
 
@@ -334,8 +523,20 @@ class CatalogMcpServerTable(NetBoxTable):
     class Meta(NetBoxTable.Meta):
         model = CatalogMcpServer
         fields = (
-            "pk", "id", "catalog", "name", "source_type", "source", "default_version", "transport",
-            "default_port", "capability", "upstream_url", "description", "tags", "created",
+            "pk",
+            "id",
+            "catalog",
+            "name",
+            "source_type",
+            "source",
+            "default_version",
+            "transport",
+            "default_port",
+            "capability",
+            "upstream_url",
+            "description",
+            "tags",
+            "created",
             "last_updated",
         )
         default_columns = ("catalog", "name", "transport", "capability", "default_version")
@@ -350,8 +551,18 @@ class CatalogMcpServerParamTable(NetBoxTable):
     class Meta(NetBoxTable.Meta):
         model = CatalogMcpServerParam
         fields = (
-            "pk", "id", "catalog_mcp", "key", "value_type", "required", "default", "secret",
-            "description", "tags", "created", "last_updated",
+            "pk",
+            "id",
+            "catalog_mcp",
+            "key",
+            "value_type",
+            "required",
+            "default",
+            "secret",
+            "description",
+            "tags",
+            "created",
+            "last_updated",
         )
         default_columns = ("catalog_mcp", "key", "value_type", "required", "default")
 
@@ -366,9 +577,22 @@ class McpServerTable(NetBoxTable):
     class Meta(NetBoxTable.Meta):
         model = McpServer
         fields = (
-            "pk", "id", "service_instance", "catalog_mcp", "version", "transport", "capability",
-            "status", "bind_address", "token_key", "auth_token_key", "autostart", "managed", "tags",
-            "created", "last_updated",
+            "pk",
+            "id",
+            "service_instance",
+            "catalog_mcp",
+            "version",
+            "transport",
+            "capability",
+            "status",
+            "bind_address",
+            "token_key",
+            "auth_token_key",
+            "autostart",
+            "managed",
+            "tags",
+            "created",
+            "last_updated",
         )
         default_columns = ("service_instance", "catalog_mcp", "capability", "status", "autostart")
 
@@ -394,5 +618,16 @@ class SecretReferenceTable(NetBoxTable):
 
     class Meta(NetBoxTable.Meta):
         model = SecretReference
-        fields = ("pk", "id", "assigned_object", "key", "path", "field", "description", "tags", "created", "last_updated")
+        fields = (
+            "pk",
+            "id",
+            "assigned_object",
+            "key",
+            "path",
+            "field",
+            "description",
+            "tags",
+            "created",
+            "last_updated",
+        )
         default_columns = ("assigned_object", "key", "path", "field")

@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """SecretReference (N8) and the shared OpenBao-reference validator: model, REST API and filterset tests
 against a real DB (no mocks)."""
+
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.utils import IntegrityError
@@ -68,10 +69,19 @@ class SecretReferenceAPITest(_CRUD):
         vm = make_vm("sr-api-vm")
         cls.create_data = [
             {"assigned_object_type": "dcim.device", "assigned_object_id": device.pk, "key": "new", "path": "dev/x/new"},
-            {"assigned_object_type": "virtualization.virtualmachine", "assigned_object_id": vm.pk,
-             "key": "admin", "path": "vm/x/admin", "field": "password"},
-            {"assigned_object_type": "virtualization.virtualmachine", "assigned_object_id": vm.pk,
-             "key": "db", "path": "vm/x/db"},
+            {
+                "assigned_object_type": "virtualization.virtualmachine",
+                "assigned_object_id": vm.pk,
+                "key": "admin",
+                "path": "vm/x/admin",
+                "field": "password",
+            },
+            {
+                "assigned_object_type": "virtualization.virtualmachine",
+                "assigned_object_id": vm.pk,
+                "key": "db",
+                "path": "vm/x/db",
+            },
         ]
 
     def test_rejects_inline_secret(self):
@@ -95,7 +105,9 @@ class SecretReferenceFilterSetTest(TestCase):
         cls.tenant = Tenant.objects.create(name="SRF", slug="srf")
         SecretReference.objects.create(assigned_object=cls.device, key="ssh", path="dev/srf/ssh")
         SecretReference.objects.create(assigned_object=cls.vm, key="admin", path="vm/srf/admin")
-        SecretReference.objects.create(assigned_object=cls.tenant, key="api", path="tenant/srf/api", description="billing")
+        SecretReference.objects.create(
+            assigned_object=cls.tenant, key="api", path="tenant/srf/api", description="billing"
+        )
 
     def _keys(self, params):
         return set(SecretReferenceFilterSet(params, SecretReference.objects.all()).qs.values_list("key", flat=True))

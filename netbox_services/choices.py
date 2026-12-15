@@ -1,11 +1,13 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Choice sets for the service catalog + instance models. Protocol for catalog ports reuses
 core ``ipam.choices.ServiceProtocolChoices`` (not duplicated here)."""
+
 from utilities.choices import ChoiceSet
 
 
 class ServiceInstanceStatusChoices(ChoiceSet):
     """Lifecycle status of a deployed service instance."""
+
     STAGED = "staged"
     ACTIVE = "active"
     OFFLINE = "offline"
@@ -23,6 +25,7 @@ class ServiceInstanceStatusChoices(ChoiceSet):
 class ProviderScopeChoices(ChoiceSet):
     """Allowed provider sharing for an integration type. ``shared`` = one provider instance serves
     many consumers (N:1); ``dedicated`` = one provider instance per consumer (1:1)."""
+
     SHARED = "shared"
     DEDICATED = "dedicated"
     CHOICES = [(SHARED, "Shared", "green"), (DEDICATED, "Dedicated", "orange")]
@@ -32,6 +35,7 @@ class HAStrategyChoices(ChoiceSet):
     """Data-sync strategy the reconciler applies to a service *type* when one of its instances is
     an HA mirror. Ingress (HAProxy backup) registration is the separate ``ingress_haproxy_backup``
     boolean, not a strategy value."""
+
     CONTENT_RSYNC = "content_rsync"
     MARIADB_MASTER_MASTER = "mariadb_master_master"
     NONE = "none"
@@ -45,6 +49,7 @@ class HAStrategyChoices(ChoiceSet):
 class HAActiveNodeChoices(ChoiceSet):
     """Which node of an HA pair serves traffic. The other node is the warm standby that pulls
     content from it; a serving cutover flips this value."""
+
     PRIMARY = "primary"
     MIRROR = "mirror"
     CHOICES = [(PRIMARY, "Primary", "green"), (MIRROR, "Mirror", "orange")]
@@ -54,6 +59,7 @@ class MirrorModeChoices(ChoiceSet):
     """How an HA mirror instance takes one config param from its primary (``CatalogConfigParam``):
     ``copy`` the primary's stored value, ``omit`` it (a primary-only setting, e.g. SSO or analytics),
     or store the param's ``mirror_value`` instead (``fixed``)."""
+
     COPY = "copy"
     OMIT = "omit"
     FIXED = "fixed"
@@ -62,6 +68,7 @@ class MirrorModeChoices(ChoiceSet):
 
 class DistroChoices(ChoiceSet):
     """Harness test distro the per-(catalog, distro) test state is keyed by."""
+
     DEBIAN = "debian"
     ALPINE = "alpine"
     REDHAT = "redhat"
@@ -70,18 +77,23 @@ class DistroChoices(ChoiceSet):
 
 class DatabaseTypeChoices(ChoiceSet):
     """Backing database a service type requires (from about.json ``verification.database_type``)."""
+
     POSTGRESQL = "postgresql"
     MARIADB = "mariadb"
     MYSQL = "mysql"
     SQLITE = "sqlite"
     CHOICES = [
-        (POSTGRESQL, "PostgreSQL"), (MARIADB, "MariaDB"), (MYSQL, "MySQL"), (SQLITE, "SQLite"),
+        (POSTGRESQL, "PostgreSQL"),
+        (MARIADB, "MariaDB"),
+        (MYSQL, "MySQL"),
+        (SQLITE, "SQLite"),
     ]
 
 
 class ExtensionKindChoices(ChoiceSet):
     """Kind of installable extension in a service's plugin/app inventory: a ``plugin`` (e.g. a
     WordPress/Nextcloud plugin), a ``theme``, an ``app`` (a sub-application), or a ``module``."""
+
     PLUGIN = "plugin"
     THEME = "theme"
     APP = "app"
@@ -104,6 +116,7 @@ class IntegrationParamValueTypeChoices(ChoiceSet):
     real tofu-services manifest usage — 187/187 ``secret``-kind params, 0 ``secret_ref``); ``SECRET_REF``
     is kept as a compatibility alias so any already-seeded row on the old spelling stays valid — it
     costs nothing and both resolve identically in the validator, so there is no drift to reconcile."""
+
     STRING = "string"
     INT = "int"
     BOOL = "bool"
@@ -130,6 +143,7 @@ class McpTransportChoices(ChoiceSet):
     """How an MCP companion server is reached. ``stdio`` = the client spawns the process and speaks
     over its stdin/stdout (no listener, nothing to firewall); ``http`` = Streamable HTTP on a real
     port, which therefore needs an ``ipam.Service`` listener and a bearer token."""
+
     STDIO = "stdio"
     HTTP = "http"
     CHOICES = [(STDIO, "stdio", "gray"), (HTTP, "Streamable HTTP", "blue")]
@@ -141,6 +155,7 @@ class McpCapabilityChoices(ChoiceSet):
     Bash-tool deny rules (``tofu apply*``, ``pvesh set:*``, …) do not bind MCP tool calls, so
     "can this companion mutate?" must be an auditable, queryable attribute of the declared
     intent — not an accident of which flags a unit file happened to be started with."""
+
     READ_ONLY = "read_only"
     READ_WRITE = "read_write"
     CHOICES = [(READ_ONLY, "Read-only", "green"), (READ_WRITE, "Read-write", "red")]
@@ -149,6 +164,7 @@ class McpCapabilityChoices(ChoiceSet):
 class McpSourceTypeChoices(ChoiceSet):
     """Where a companion's code is fetched from — a *reference*, never vendored content (mirrors
     ``netbox_ai.ModelCatalog.source_type``)."""
+
     GIT = "git"
     PYPI = "pypi"
     OCI = "oci"
@@ -166,6 +182,7 @@ class SecretKindChoices(ChoiceSet):
     ``rotate_*.yml`` host role dispatches on. Deliberately enumerated (not free text) so a
     rotation policy's kind is queryable/filterable like every other categorical attribute in
     this plugin; extend the set the same way ``IntegrationParamValueTypeChoices`` grows."""
+
     ADMIN_PASSWORD = "admin_password"
     API_TOKEN = "api_token"
     SIGNING_KEY = "signing_key"
@@ -196,6 +213,7 @@ class ExtensionInstallTierChoices(ChoiceSet):
     ``last`` (the one app that must install after every other, e.g. one whose hook must win), then
     ``after_last`` (apps that require the ``last`` app and add no hook that would displace it). Blank =
     the service has no install order (e.g. WordPress plugins), or the app is declared but not installed."""
+
     FRAMEWORK = "framework"
     SITE = "site"
     DEPENDENT = "dependent"
@@ -210,7 +228,6 @@ class ExtensionInstallTierChoices(ChoiceSet):
     ]
 
 
-
 class InstanceOpenBaoPathGeneratorChoices(ChoiceSet):
     """Whether the value at an :class:`InstanceOpenBaoPath`'s (``path``, effective field) is generated by
     the pipeline, and to which shape. Blank = supplied (a person or another system puts it in OpenBao;
@@ -219,6 +236,7 @@ class InstanceOpenBaoPathGeneratorChoices(ChoiceSet):
     same way ``SecretKindChoices`` grows. ``config`` is not generated: the pipeline writes the owning
     instance's config value of the same name (``<catalog>_<key>``, the name netbox_config gives the
     pointer) into the leaf."""
+
     SUPPLIED = ""
     ALNUM32 = "alnum32"
     POLICY32 = "policy32"
