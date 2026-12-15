@@ -52,16 +52,17 @@ from .models import (
     ServiceInstanceConfigValue,
     ServiceInstanceExtension,
 )
+from .orm import all_of
 
 
 class _CatalogChildFilterMixin(NetBoxModelFilterSet):
     catalog_id = django_filters.ModelMultipleChoiceFilter(
-        field_name="catalog", queryset=ServiceCatalog.objects.all(), label="Catalog (ID)"
+        field_name="catalog", queryset=all_of(ServiceCatalog), label="Catalog (ID)"
     )
     catalog = django_filters.ModelMultipleChoiceFilter(
         field_name="catalog__name",
         to_field_name="name",
-        queryset=ServiceCatalog.objects.all(),
+        queryset=all_of(ServiceCatalog),
         label="Catalog (name)",
     )
 
@@ -71,7 +72,7 @@ class _CatalogChildFilterMixin(NetBoxModelFilterSet):
 
 class _InstanceChildFilterMixin(NetBoxModelFilterSet):
     instance_id = django_filters.ModelMultipleChoiceFilter(
-        field_name="instance", queryset=ServiceInstance.objects.all(), label="Instance (ID)"
+        field_name="instance", queryset=all_of(ServiceInstance), label="Instance (ID)"
     )
 
     class Meta:
@@ -80,12 +81,12 @@ class _InstanceChildFilterMixin(NetBoxModelFilterSet):
 
 class _RoleChildFilterMixin(NetBoxModelFilterSet):
     role_id = django_filters.ModelMultipleChoiceFilter(
-        field_name="role", queryset=HostRole.objects.all(), label="Host Role (ID)"
+        field_name="role", queryset=all_of(HostRole), label="Host Role (ID)"
     )
     role = django_filters.ModelMultipleChoiceFilter(
         field_name="role__name",
         to_field_name="name",
-        queryset=HostRole.objects.all(),
+        queryset=all_of(HostRole),
         label="Host Role (name)",
     )
 
@@ -95,7 +96,7 @@ class _RoleChildFilterMixin(NetBoxModelFilterSet):
 
 class _AssignmentChildFilterMixin(NetBoxModelFilterSet):
     assignment_id = django_filters.ModelMultipleChoiceFilter(
-        field_name="assignment", queryset=HostRoleAssignment.objects.all(), label="Assignment (ID)"
+        field_name="assignment", queryset=all_of(HostRoleAssignment), label="Assignment (ID)"
     )
 
     class Meta:
@@ -166,7 +167,7 @@ class IntegrationCatalogFilterSet(_CatalogChildFilterMixin):
 class IntegrationCatalogParamFilterSet(NetBoxModelFilterSet):
     integration_catalog_id = django_filters.ModelMultipleChoiceFilter(
         field_name="integration_catalog",
-        queryset=IntegrationCatalog.objects.all(),
+        queryset=all_of(IntegrationCatalog),
         label="Integration Catalog (ID)",
     )
     value_type = django_filters.MultipleChoiceFilter(choices=IntegrationParamValueTypeChoices)
@@ -217,7 +218,7 @@ class CatalogTestStateFilterSet(_CatalogChildFilterMixin):
 
 class CatalogTestIntegrationFilterSet(NetBoxModelFilterSet):
     test_state_id = django_filters.ModelMultipleChoiceFilter(
-        field_name="test_state", queryset=CatalogTestState.objects.all(), label="Test State (ID)"
+        field_name="test_state", queryset=all_of(CatalogTestState), label="Test State (ID)"
     )
 
     class Meta:
@@ -230,12 +231,12 @@ class CatalogTestIntegrationFilterSet(NetBoxModelFilterSet):
 
 class ServiceInstanceFilterSet(NetBoxModelFilterSet):
     catalog_id = django_filters.ModelMultipleChoiceFilter(
-        field_name="catalog", queryset=ServiceCatalog.objects.all(), label="Catalog (ID)"
+        field_name="catalog", queryset=all_of(ServiceCatalog), label="Catalog (ID)"
     )
     catalog = django_filters.ModelMultipleChoiceFilter(
         field_name="catalog__name",
         to_field_name="name",
-        queryset=ServiceCatalog.objects.all(),
+        queryset=all_of(ServiceCatalog),
         label="Catalog (name)",
     )
     status = django_filters.MultipleChoiceFilter(choices=ServiceInstanceStatusChoices)
@@ -250,7 +251,7 @@ class ServiceInstanceFilterSet(NetBoxModelFilterSet):
 
 class InstanceOpenBaoPathFilterSet(_InstanceChildFilterMixin):
     vault_id = django_filters.ModelMultipleChoiceFilter(
-        field_name="vault", queryset=ServiceInstance.objects.all(), label="Vault (ID)"
+        field_name="vault", queryset=all_of(ServiceInstance), label="Vault (ID)"
     )
     generator = django_filters.MultipleChoiceFilter(choices=InstanceOpenBaoPathGeneratorChoices)
 
@@ -264,10 +265,10 @@ class InstanceOpenBaoPathFilterSet(_InstanceChildFilterMixin):
 
 class IntegrationFilterSet(NetBoxModelFilterSet):
     consumer_id = django_filters.ModelMultipleChoiceFilter(
-        field_name="consumer", queryset=ServiceInstance.objects.all(), label="Consumer (ID)"
+        field_name="consumer", queryset=all_of(ServiceInstance), label="Consumer (ID)"
     )
     provider_id = django_filters.ModelMultipleChoiceFilter(
-        field_name="provider", queryset=ServiceInstance.objects.all(), label="Provider (ID)"
+        field_name="provider", queryset=all_of(ServiceInstance), label="Provider (ID)"
     )
 
     class Meta:
@@ -280,7 +281,7 @@ class IntegrationFilterSet(NetBoxModelFilterSet):
 
 class IntegrationParamFilterSet(NetBoxModelFilterSet):
     integration_id = django_filters.ModelMultipleChoiceFilter(
-        field_name="integration", queryset=Integration.objects.all(), label="Integration (ID)"
+        field_name="integration", queryset=all_of(Integration), label="Integration (ID)"
     )
 
     class Meta:
@@ -293,7 +294,7 @@ class IntegrationParamFilterSet(NetBoxModelFilterSet):
 
 class ServiceInstanceConfigValueFilterSet(_InstanceChildFilterMixin):
     param_id = django_filters.ModelMultipleChoiceFilter(
-        field_name="param", queryset=CatalogConfigParam.objects.all(), label="Config Param (ID)"
+        field_name="param", queryset=all_of(CatalogConfigParam), label="Config Param (ID)"
     )
 
     class Meta:
@@ -330,10 +331,10 @@ class ServiceInstanceExtensionFilterSet(_InstanceChildFilterMixin):
 
 class HAMirrorFilterSet(NetBoxModelFilterSet):
     mirror_id = django_filters.ModelMultipleChoiceFilter(
-        field_name="mirror", queryset=ServiceInstance.objects.all(), label="Mirror (ID)"
+        field_name="mirror", queryset=all_of(ServiceInstance), label="Mirror (ID)"
     )
     primary_id = django_filters.ModelMultipleChoiceFilter(
-        field_name="primary", queryset=ServiceInstance.objects.all(), label="Primary (ID)"
+        field_name="primary", queryset=all_of(ServiceInstance), label="Primary (ID)"
     )
     active_node = django_filters.MultipleChoiceFilter(choices=HAActiveNodeChoices)
 
@@ -347,10 +348,10 @@ class HAMirrorFilterSet(NetBoxModelFilterSet):
 
 class HAMirrorPolicyFilterSet(NetBoxModelFilterSet):
     source_cluster_id = django_filters.ModelMultipleChoiceFilter(
-        field_name="source_cluster", queryset=Cluster.objects.all(), label="Source cluster (ID)"
+        field_name="source_cluster", queryset=all_of(Cluster), label="Source cluster (ID)"
     )
     target_cluster_id = django_filters.ModelMultipleChoiceFilter(
-        field_name="target_cluster", queryset=Cluster.objects.all(), label="Target cluster (ID)"
+        field_name="target_cluster", queryset=all_of(Cluster), label="Target cluster (ID)"
     )
 
     class Meta:
@@ -374,10 +375,10 @@ class HostRoleFilterSet(NetBoxModelFilterSet):
 
 class RotationPolicyFilterSet(_InstanceChildFilterMixin):
     host_role_id = django_filters.ModelMultipleChoiceFilter(
-        field_name="host_role", queryset=HostRole.objects.all(), label="Host Role (ID)"
+        field_name="host_role", queryset=all_of(HostRole), label="Host Role (ID)"
     )
     consumer_id = django_filters.ModelMultipleChoiceFilter(
-        field_name="consumers", queryset=ServiceInstance.objects.all(), label="Consumer (ID)"
+        field_name="consumers", queryset=all_of(ServiceInstance), label="Consumer (ID)"
     )
 
     class Meta:
@@ -412,7 +413,7 @@ class HostRoleAssignmentFilterSet(_RoleChildFilterMixin):
 
 class HostRoleAssignmentVarFilterSet(_AssignmentChildFilterMixin):
     param_id = django_filters.ModelMultipleChoiceFilter(
-        field_name="param", queryset=HostRoleParam.objects.all(), label="Param (ID)"
+        field_name="param", queryset=all_of(HostRoleParam), label="Param (ID)"
     )
 
     class Meta:
@@ -438,7 +439,7 @@ class CatalogMcpServerFilterSet(_CatalogChildFilterMixin):
 
 class _CatalogMcpChildFilterMixin(NetBoxModelFilterSet):
     catalog_mcp_id = django_filters.ModelMultipleChoiceFilter(
-        field_name="catalog_mcp", queryset=CatalogMcpServer.objects.all(), label="Catalog MCP Server (ID)"
+        field_name="catalog_mcp", queryset=all_of(CatalogMcpServer), label="Catalog MCP Server (ID)"
     )
 
     class Meta:
@@ -458,7 +459,7 @@ class CatalogMcpServerParamFilterSet(_CatalogMcpChildFilterMixin):
 
 class McpServerFilterSet(_CatalogMcpChildFilterMixin):
     service_instance_id = django_filters.ModelMultipleChoiceFilter(
-        field_name="service_instance", queryset=ServiceInstance.objects.all(), label="Service Instance (ID)"
+        field_name="service_instance", queryset=all_of(ServiceInstance), label="Service Instance (ID)"
     )
     status = django_filters.MultipleChoiceFilter(choices=ServiceInstanceStatusChoices)
     transport = django_filters.MultipleChoiceFilter(choices=McpTransportChoices)
@@ -480,7 +481,7 @@ class McpServerFilterSet(_CatalogMcpChildFilterMixin):
 
 class McpServerParamFilterSet(NetBoxModelFilterSet):
     mcp_server_id = django_filters.ModelMultipleChoiceFilter(
-        field_name="mcp_server", queryset=McpServer.objects.all(), label="MCP Server (ID)"
+        field_name="mcp_server", queryset=all_of(McpServer), label="MCP Server (ID)"
     )
 
     class Meta:
@@ -501,13 +502,13 @@ from .models import SecretReference  # noqa: E402
 class SecretReferenceFilterSet(NetBoxModelFilterSet):
     assigned_object_type = ContentTypeFilter()
     device_id = django_filters.ModelMultipleChoiceFilter(
-        method="_filter_object", queryset=Device.objects.all(), label="Device (ID)"
+        method="_filter_object", queryset=all_of(Device), label="Device (ID)"
     )
     virtual_machine_id = django_filters.ModelMultipleChoiceFilter(
-        method="_filter_object", queryset=VirtualMachine.objects.all(), label="Virtual machine (ID)"
+        method="_filter_object", queryset=all_of(VirtualMachine), label="Virtual machine (ID)"
     )
     tenant_id = django_filters.ModelMultipleChoiceFilter(
-        method="_filter_object", queryset=Tenant.objects.all(), label="Tenant (ID)"
+        method="_filter_object", queryset=all_of(Tenant), label="Tenant (ID)"
     )
 
     class Meta:
