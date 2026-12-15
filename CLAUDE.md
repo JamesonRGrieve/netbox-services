@@ -62,6 +62,7 @@ repeating records (credentials, tokens, ports, openbao paths, test results), nev
 | `api/serializers.py`, `api/views.py`, `api/urls.py` | REST (`NetBoxModelViewSet`) — the contract the provider + seeder read |
 | `filtersets.py` | `NetBoxModelFilterSet` per model |
 | `tables.py`, `forms.py`, `navigation.py`, `views.py`, `urls.py` | UI (generic NetBox views) |
+| `hostscope.py` | **The one host-scope base** (N3, card 593): abstract `HostScopedModel` (exactly one of `device` / `virtual_machine`, `host`, `clean()`, `get_absolute_url()` by the subclass's app) and `host_constraints(prefix, label, *fields)` (the one-host check plus per-host unique constraints). Host-scoped models in other plugins (netbox-host, meshcore, reticulum) subclass it; a service-backed model takes its host from `ServiceInstance.parent` instead. Imports no concrete model. |
 | `detail.py`, `templates/netbox_services/object_detail.html` | every detail view subclasses `GenericDetailView`: the model's own `<model>.html` if one exists, else the generic page listing every field. **Reference copy** for every netbox-* plugin (byte-identical, with `tests/test_detail_pages.py`, which fails any view whose template does not resolve); templates ship in the wheel through `[tool.setuptools.package-data]` |
 | `graphql/__init__.py` | placeholder (auto GraphQL via `NetBoxModel`) |
 
