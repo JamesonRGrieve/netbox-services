@@ -13,13 +13,13 @@ class ServiceInstanceStatusChoices(ChoiceSet):
     OFFLINE = "offline"
     FAILED = "failed"
     DECOMMISSIONING = "decommissioning"
-    CHOICES = [
+    CHOICES = (
         (STAGED, "Staged", "blue"),
         (ACTIVE, "Active", "green"),
         (OFFLINE, "Offline", "gray"),
         (FAILED, "Failed", "red"),
         (DECOMMISSIONING, "Decommissioning", "orange"),
-    ]
+    )
 
 
 class ProviderScopeChoices(ChoiceSet):
@@ -28,7 +28,7 @@ class ProviderScopeChoices(ChoiceSet):
 
     SHARED = "shared"
     DEDICATED = "dedicated"
-    CHOICES = [(SHARED, "Shared", "green"), (DEDICATED, "Dedicated", "orange")]
+    CHOICES = ((SHARED, "Shared", "green"), (DEDICATED, "Dedicated", "orange"))
 
 
 class HAStrategyChoices(ChoiceSet):
@@ -39,11 +39,11 @@ class HAStrategyChoices(ChoiceSet):
     CONTENT_RSYNC = "content_rsync"
     MARIADB_MASTER_MASTER = "mariadb_master_master"
     NONE = "none"
-    CHOICES = [
+    CHOICES = (
         (CONTENT_RSYNC, "Content rsync", "blue"),
         (MARIADB_MASTER_MASTER, "MariaDB master-master", "purple"),
         (NONE, "None", "gray"),
-    ]
+    )
 
 
 class HAActiveNodeChoices(ChoiceSet):
@@ -52,7 +52,7 @@ class HAActiveNodeChoices(ChoiceSet):
 
     PRIMARY = "primary"
     MIRROR = "mirror"
-    CHOICES = [(PRIMARY, "Primary", "green"), (MIRROR, "Mirror", "orange")]
+    CHOICES = ((PRIMARY, "Primary", "green"), (MIRROR, "Mirror", "orange"))
 
 
 class MirrorModeChoices(ChoiceSet):
@@ -63,7 +63,7 @@ class MirrorModeChoices(ChoiceSet):
     COPY = "copy"
     OMIT = "omit"
     FIXED = "fixed"
-    CHOICES = [(COPY, "Copy", "green"), (OMIT, "Omit", "gray"), (FIXED, "Fixed", "orange")]
+    CHOICES = ((COPY, "Copy", "green"), (OMIT, "Omit", "gray"), (FIXED, "Fixed", "orange"))
 
 
 class DistroChoices(ChoiceSet):
@@ -72,7 +72,7 @@ class DistroChoices(ChoiceSet):
     DEBIAN = "debian"
     ALPINE = "alpine"
     REDHAT = "redhat"
-    CHOICES = [(DEBIAN, "Debian", "red"), (ALPINE, "Alpine", "blue"), (REDHAT, "RedHat", "orange")]
+    CHOICES = ((DEBIAN, "Debian", "red"), (ALPINE, "Alpine", "blue"), (REDHAT, "RedHat", "orange"))
 
 
 class DatabaseTypeChoices(ChoiceSet):
@@ -82,12 +82,12 @@ class DatabaseTypeChoices(ChoiceSet):
     MARIADB = "mariadb"
     MYSQL = "mysql"
     SQLITE = "sqlite"
-    CHOICES = [
+    CHOICES = (
         (POSTGRESQL, "PostgreSQL"),
         (MARIADB, "MariaDB"),
         (MYSQL, "MySQL"),
         (SQLITE, "SQLite"),
-    ]
+    )
 
 
 class ExtensionKindChoices(ChoiceSet):
@@ -98,12 +98,12 @@ class ExtensionKindChoices(ChoiceSet):
     THEME = "theme"
     APP = "app"
     MODULE = "module"
-    CHOICES = [
+    CHOICES = (
         (PLUGIN, "Plugin", "blue"),
         (THEME, "Theme", "purple"),
         (APP, "App", "green"),
         (MODULE, "Module", "cyan"),
-    ]
+    )
 
 
 class IntegrationParamValueTypeChoices(ChoiceSet):
@@ -126,7 +126,7 @@ class IntegrationParamValueTypeChoices(ChoiceSet):
     FLOAT = "float"
     SECRET = "secret"
     SECRET_REF = "secret_ref"
-    CHOICES = [
+    CHOICES = (
         (STRING, "String", "gray"),
         (INT, "Integer", "blue"),
         (BOOL, "Boolean", "purple"),
@@ -136,7 +136,7 @@ class IntegrationParamValueTypeChoices(ChoiceSet):
         (FLOAT, "Float", "orange"),
         (SECRET, "Secret", "red"),
         (SECRET_REF, "Secret ref", "red"),
-    ]
+    )
 
 
 class McpTransportChoices(ChoiceSet):
@@ -146,7 +146,7 @@ class McpTransportChoices(ChoiceSet):
 
     STDIO = "stdio"
     HTTP = "http"
-    CHOICES = [(STDIO, "stdio", "gray"), (HTTP, "Streamable HTTP", "blue")]
+    CHOICES = ((STDIO, "stdio", "gray"), (HTTP, "Streamable HTTP", "blue"))
 
 
 class McpCapabilityChoices(ChoiceSet):
@@ -158,7 +158,7 @@ class McpCapabilityChoices(ChoiceSet):
 
     READ_ONLY = "read_only"
     READ_WRITE = "read_write"
-    CHOICES = [(READ_ONLY, "Read-only", "green"), (READ_WRITE, "Read-write", "red")]
+    CHOICES = ((READ_ONLY, "Read-only", "green"), (READ_WRITE, "Read-write", "red"))
 
 
 class McpSourceTypeChoices(ChoiceSet):
@@ -169,12 +169,12 @@ class McpSourceTypeChoices(ChoiceSet):
     PYPI = "pypi"
     OCI = "oci"
     DISTRO = "distro"
-    CHOICES = [
+    CHOICES = (
         (GIT, "Git", "blue"),
         (PYPI, "PyPI", "purple"),
         (OCI, "OCI image", "cyan"),
         (DISTRO, "Distro package", "green"),
-    ]
+    )
 
 
 class SecretKindChoices(ChoiceSet):
@@ -193,7 +193,7 @@ class SecretKindChoices(ChoiceSet):
     DB_SERVICE_ACCOUNT = "db_service_account"
     SEAL_KEY = "seal_key"
     APPROLE_SECRET_ID = "approle_secret_id"
-    CHOICES = [
+    CHOICES = (
         (ADMIN_PASSWORD, "Admin password", "red"),
         (API_TOKEN, "API token", "blue"),
         (SIGNING_KEY, "Signing key", "purple"),
@@ -204,7 +204,7 @@ class SecretKindChoices(ChoiceSet):
         (DB_SERVICE_ACCOUNT, "DB service account", "teal"),
         (SEAL_KEY, "Seal key", "yellow"),
         (APPROLE_SECRET_ID, "AppRole secret id", "gray"),
-    ]
+    )
 
 
 class ExtensionInstallTierChoices(ChoiceSet):
@@ -219,13 +219,13 @@ class ExtensionInstallTierChoices(ChoiceSet):
     DEPENDENT = "dependent"
     LAST = "last"
     AFTER_LAST = "after_last"
-    CHOICES = [
+    CHOICES = (
         (FRAMEWORK, "Framework", "red"),
         (SITE, "Site", "blue"),
         (DEPENDENT, "Dependent", "purple"),
         (LAST, "Last", "gray"),
         (AFTER_LAST, "After last", "orange"),
-    ]
+    )
 
 
 class InstanceOpenBaoPathGeneratorChoices(ChoiceSet):
@@ -244,7 +244,7 @@ class InstanceOpenBaoPathGeneratorChoices(ChoiceSet):
     ED25519 = "ed25519"
     ED25519_PUBLIC = "ed25519_public"
     CONFIG = "config"
-    CHOICES = [
+    CHOICES = (
         (SUPPLIED, "Supplied", "gray"),
         (ALNUM32, "32 letters and digits", "blue"),
         (POLICY32, "32 chars, lower/upper/digit/special (-_.)", "purple"),
@@ -252,4 +252,4 @@ class InstanceOpenBaoPathGeneratorChoices(ChoiceSet):
         (ED25519, "ed25519 private key (OpenSSH)", "orange"),
         (ED25519_PUBLIC, "the same key's public half", "orange"),
         (CONFIG, "a copy of the instance's config value", "gray"),
-    ]
+    )

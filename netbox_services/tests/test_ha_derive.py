@@ -13,7 +13,7 @@ from django.apps import apps
 from django.core.exceptions import ValidationError
 from django.test import TestCase
 from extras.models import CustomField, Tag
-from ipam.models import IPAddress, Prefix, VLAN
+from ipam.models import VLAN, IPAddress, Prefix
 from netaddr import IPNetwork
 from tenancy.models import Tenant
 from utilities.testing import create_test_device
@@ -320,17 +320,17 @@ class HAMirrorPolicyModelTest(TestCase):
         cls.prefix = Prefix.objects.create(prefix=IPNetwork("198.18.0.0/24"), vlan=cls.vlan)
 
     def policy(self, **kw):
-        fields = dict(
-            name="p",
-            source_cluster=self.a,
-            source_name_prefix="prod-",
-            mirror_name_prefix="mirror-",
-            vmid_offset=10700,
-            target_cluster=self.b,
-            vlan=self.vlan,
-            prefix=self.prefix,
-            gateway="198.18.0.254",
-        )
+        fields = {
+            "name": "p",
+            "source_cluster": self.a,
+            "source_name_prefix": "prod-",
+            "mirror_name_prefix": "mirror-",
+            "vmid_offset": 10700,
+            "target_cluster": self.b,
+            "vlan": self.vlan,
+            "prefix": self.prefix,
+            "gateway": "198.18.0.254",
+        }
         fields.update(kw)
         return HAMirrorPolicy(**fields)
 

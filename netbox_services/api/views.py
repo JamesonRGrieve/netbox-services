@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from netbox.api.viewsets import NetBoxModelViewSet
+
 from .. import filtersets
 from ..models import (
     CatalogConfigParam,
@@ -17,11 +18,11 @@ from ..models import (
     HostRoleAssignment,
     HostRoleAssignmentVar,
     HostRoleParam,
+    InstanceOpenBaoPath,
     Integration,
     IntegrationCatalog,
     IntegrationCatalogParam,
     IntegrationParam,
-    InstanceOpenBaoPath,
     McpServer,
     McpServerParam,
     RotationPolicy,
@@ -46,11 +47,11 @@ from .serializers import (
     HostRoleAssignmentVarSerializer,
     HostRoleParamSerializer,
     HostRoleSerializer,
+    InstanceOpenBaoPathSerializer,
     IntegrationCatalogParamSerializer,
     IntegrationCatalogSerializer,
     IntegrationParamSerializer,
     IntegrationSerializer,
-    InstanceOpenBaoPathSerializer,
     McpServerParamSerializer,
     McpServerSerializer,
     RotationPolicySerializer,
@@ -225,8 +226,8 @@ class McpServerParamViewSet(NetBoxModelViewSet):
     filterset_class = filtersets.McpServerParamFilterSet
 
 
-from ..models import SecretReference  # noqa: E402  (N8)
-from .serializers import SecretReferenceSerializer  # noqa: E402
+from ..models import SecretReference
+from .serializers import SecretReferenceSerializer
 
 
 class SecretReferenceViewSet(NetBoxModelViewSet):

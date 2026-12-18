@@ -2,6 +2,8 @@
 """SecretReference (N8) and the shared OpenBao-reference validator: model, REST API and filterset tests
 against a real DB (no mocks)."""
 
+from typing import Any, ClassVar
+
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.utils import IntegrityError
@@ -58,8 +60,8 @@ class SecretReferenceModelTest(TestCase):
 
 class SecretReferenceAPITest(_CRUD):
     model = SecretReference
-    brief_fields = ["display", "id", "key", "path", "url"]
-    bulk_update_data = {"description": "bulk"}
+    brief_fields: ClassVar[Any] = ["display", "id", "key", "path", "url"]
+    bulk_update_data: ClassVar[Any] = {"description": "bulk"}
 
     @classmethod
     def setUpTestData(cls):

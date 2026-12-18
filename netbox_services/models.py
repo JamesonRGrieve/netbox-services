@@ -35,15 +35,15 @@ from django.urls import reverse
 from ipam.choices import ServiceProtocolChoices
 from netaddr import IPAddress
 from netbox.models import NetBoxModel
-from .validators import validate_openbao_ref
+
 from .choices import (
-    ExtensionInstallTierChoices,
-    InstanceOpenBaoPathGeneratorChoices,
     DatabaseTypeChoices,
     DistroChoices,
+    ExtensionInstallTierChoices,
     ExtensionKindChoices,
     HAActiveNodeChoices,
     HAStrategyChoices,
+    InstanceOpenBaoPathGeneratorChoices,
     IntegrationParamValueTypeChoices,
     McpCapabilityChoices,
     McpSourceTypeChoices,
@@ -53,6 +53,7 @@ from .choices import (
     SecretKindChoices,
     ServiceInstanceStatusChoices,
 )
+from .validators import validate_openbao_ref
 
 # The catalog name of an OpenBao vault instance (InstanceOpenBaoPath.vault / effective_vault).
 OPENBAO_CATALOG = "openbao"
@@ -118,7 +119,7 @@ class ServiceCatalog(NetBoxModel):
     )
 
     class Meta:
-        ordering = ["name"]
+        ordering = ("name",)
         verbose_name = "Service Catalog"
         verbose_name_plural = "Service Catalog"
 
@@ -142,11 +143,11 @@ class CatalogCredential(NetBoxModel):
     deploy_var = models.CharField(max_length=200, help_text="Ansible deploy var the value is passed as.")
 
     class Meta:
-        ordering = ["catalog", "cred_id"]
+        ordering = ("catalog", "cred_id")
         verbose_name = "Catalog Credential"
-        constraints = [
-            models.UniqueConstraint(fields=["catalog", "cred_id"], name="netbox_services_catalogcredential_unique")
-        ]
+        constraints = (
+            models.UniqueConstraint(fields=["catalog", "cred_id"], name="netbox_services_catalogcredential_unique"),
+        )
 
     def __str__(self):
         return f"{self.catalog.name}: {self.cred_id}"
@@ -164,9 +165,9 @@ class CatalogToken(NetBoxModel):
     output_var = models.CharField(max_length=200, help_text="Init output var/file (or _ct_url sentinel).")
 
     class Meta:
-        ordering = ["catalog", "name"]
+        ordering = ("catalog", "name")
         verbose_name = "Catalog Token"
-        constraints = [models.UniqueConstraint(fields=["catalog", "name"], name="netbox_services_catalogtoken_unique")]
+        constraints = (models.UniqueConstraint(fields=["catalog", "name"], name="netbox_services_catalogtoken_unique"),)
 
     def __str__(self):
         return f"{self.catalog.name}: {self.name}"
@@ -188,14 +189,14 @@ class CatalogSecondaryPort(NetBoxModel):
     name = models.CharField(max_length=100, blank=True)
 
     class Meta:
-        ordering = ["catalog", "port"]
+        ordering = ("catalog", "port")
         verbose_name = "Catalog Secondary Port"
-        constraints = [
+        constraints = (
             models.UniqueConstraint(
                 fields=["catalog", "port", "protocol"],
                 name="netbox_services_catalogsecondaryport_unique",
-            )
-        ]
+            ),
+        )
 
     def __str__(self):
         return f"{self.catalog.name}: {self.port}/{self.protocol}"
@@ -221,12 +222,12 @@ class IntegrationCatalog(NetBoxModel):
     )
 
     class Meta:
-        ordering = ["catalog", "type"]
+        ordering = ("catalog", "type")
         verbose_name = "Integration Catalog"
         verbose_name_plural = "Integration Catalog"
-        constraints = [
-            models.UniqueConstraint(fields=["catalog", "type"], name="netbox_services_integrationcatalog_unique")
-        ]
+        constraints = (
+            models.UniqueConstraint(fields=["catalog", "type"], name="netbox_services_integrationcatalog_unique"),
+        )
 
     def __str__(self):
         return f"{self.catalog.name} → {self.type}"
@@ -258,14 +259,14 @@ class IntegrationCatalogParam(NetBoxModel):
     description = models.CharField(max_length=255, blank=True)
 
     class Meta:
-        ordering = ["integration_catalog", "key"]
+        ordering = ("integration_catalog", "key")
         verbose_name = "Integration Catalog Param"
-        constraints = [
+        constraints = (
             models.UniqueConstraint(
                 fields=["integration_catalog", "key"],
                 name="netbox_services_integrationcatalogparam_unique_catalog_key",
-            )
-        ]
+            ),
+        )
 
     def __str__(self):
         return f"{self.integration_catalog}: {self.key}"
@@ -317,14 +318,14 @@ class CatalogConfigParam(NetBoxModel):
     mirror_value = models.TextField(blank=True, help_text="The mirror's value when mirror_mode is fixed.")
 
     class Meta:
-        ordering = ["catalog", "key"]
+        ordering = ("catalog", "key")
         verbose_name = "Catalog Config Param"
-        constraints = [
+        constraints = (
             models.UniqueConstraint(
                 fields=["catalog", "key"],
                 name="netbox_services_catalogconfigparam_unique_catalog_key",
-            )
-        ]
+            ),
+        )
 
     def __str__(self):
         return f"{self.catalog.name}: {self.key}"
@@ -365,14 +366,14 @@ class CatalogExtension(NetBoxModel):
     description = models.CharField(max_length=255, blank=True)
 
     class Meta:
-        ordering = ["catalog", "kind", "name"]
+        ordering = ("catalog", "kind", "name")
         verbose_name = "Catalog Extension"
-        constraints = [
+        constraints = (
             models.UniqueConstraint(
                 fields=["catalog", "kind", "name"],
                 name="netbox_services_catalogextension_unique_catalog_kind_name",
-            )
-        ]
+            ),
+        )
 
     def __str__(self):
         return f"{self.catalog.name}: {self.kind}/{self.name}"
@@ -399,11 +400,11 @@ class CatalogTestState(NetBoxModel):
     install_duration_s = models.PositiveIntegerField(null=True, blank=True)
 
     class Meta:
-        ordering = ["catalog", "distro"]
+        ordering = ("catalog", "distro")
         verbose_name = "Catalog Test State"
-        constraints = [
-            models.UniqueConstraint(fields=["catalog", "distro"], name="netbox_services_catalogteststate_unique")
-        ]
+        constraints = (
+            models.UniqueConstraint(fields=["catalog", "distro"], name="netbox_services_catalogteststate_unique"),
+        )
 
     def __str__(self):
         return f"{self.catalog.name} [{self.distro}]"
@@ -421,14 +422,14 @@ class CatalogTestIntegration(NetBoxModel):
     passed = models.BooleanField(default=False)
 
     class Meta:
-        ordering = ["test_state", "provider_service"]
+        ordering = ("test_state", "provider_service")
         verbose_name = "Catalog Test Integration"
-        constraints = [
+        constraints = (
             models.UniqueConstraint(
                 fields=["test_state", "provider_service"],
                 name="netbox_services_catalogtestintegration_unique",
-            )
-        ]
+            ),
+        )
 
     def __str__(self):
         return f"{self.test_state}: {self.provider_service} = {self.passed}"
@@ -471,9 +472,9 @@ class ServiceInstance(NetBoxModel):
     )
 
     class Meta:
-        ordering = ["catalog", "hostname"]
+        ordering = ("catalog", "hostname")
         verbose_name = "Service Instance"
-        indexes = [models.Index(fields=["parent_object_type", "parent_object_id"], name="netbox_serv_parent__idx")]
+        indexes = (models.Index(fields=["parent_object_type", "parent_object_id"], name="netbox_serv_parent__idx"),)
 
     def __str__(self):
         return f"{self.catalog.name} @ {self.hostname or self.parent}"
@@ -542,11 +543,11 @@ class InstanceOpenBaoPath(NetBoxModel):
     )
 
     class Meta:
-        ordering = ["instance", "key"]
+        ordering = ("instance", "key")
         verbose_name = "Instance OpenBao Path"
-        constraints = [
-            models.UniqueConstraint(fields=["instance", "key"], name="netbox_services_instanceopenbaopath_unique")
-        ]
+        constraints = (
+            models.UniqueConstraint(fields=["instance", "key"], name="netbox_services_instanceopenbaopath_unique"),
+        )
 
     def __str__(self):
         return f"{self.instance}: {self.key}"
@@ -711,11 +712,11 @@ class Integration(NetBoxModel):
     description = models.CharField(max_length=255, blank=True)
 
     class Meta:
-        ordering = ["consumer", "type", "provider"]
+        ordering = ("consumer", "type", "provider")
         verbose_name = "Integration"
-        constraints = [
-            models.UniqueConstraint(fields=["consumer", "type", "provider"], name="netbox_services_integration_unique")
-        ]
+        constraints = (
+            models.UniqueConstraint(fields=["consumer", "type", "provider"], name="netbox_services_integration_unique"),
+        )
 
     def __str__(self):
         return f"{self.consumer} → {self.type} → {self.provider}"
@@ -814,13 +815,13 @@ class IntegrationParam(NetBoxModel):
     )
 
     class Meta:
-        ordering = ["integration", "key"]
+        ordering = ("integration", "key")
         verbose_name = "Integration Param"
-        constraints = [
+        constraints = (
             models.UniqueConstraint(
                 fields=["integration", "key"], name="netbox_services_integrationparam_unique_integration_key"
-            )
-        ]
+            ),
+        )
 
     def __str__(self):
         return f"{self.integration}: {self.key}"
@@ -868,14 +869,14 @@ class ServiceInstanceConfigValue(NetBoxModel):
     )
 
     class Meta:
-        ordering = ["instance", "param"]
+        ordering = ("instance", "param")
         verbose_name = "Service Instance Config Value"
-        constraints = [
+        constraints = (
             models.UniqueConstraint(
                 fields=["instance", "param"],
                 name="netbox_services_serviceinstanceconfigvalue_unique_instance_param",
-            )
-        ]
+            ),
+        )
 
     def __str__(self):
         return f"{self.instance}: {self.param.key}"
@@ -932,14 +933,14 @@ class ServiceInstanceExtension(NetBoxModel):
     )
 
     class Meta:
-        ordering = ["instance", "kind", "name"]
+        ordering = ("instance", "kind", "name")
         verbose_name = "Service Instance Extension"
-        constraints = [
+        constraints = (
             models.UniqueConstraint(
                 fields=["instance", "kind", "name"],
                 name="netbox_services_serviceinstanceextension_unique_instance_kind_name",
-            )
-        ]
+            ),
+        )
 
     def __str__(self):
         return f"{self.instance}: {self.kind}/{self.name}"
@@ -980,9 +981,9 @@ class HAMirror(NetBoxModel):
     )
 
     class Meta:
-        ordering = ["primary", "mirror"]
+        ordering = ("primary", "mirror")
         verbose_name = "HA Mirror"
-        constraints = [models.UniqueConstraint(fields=["mirror", "primary"], name="netbox_services_hamirror_unique")]
+        constraints = (models.UniqueConstraint(fields=["mirror", "primary"], name="netbox_services_hamirror_unique"),)
 
     def __str__(self):
         return f"{self.mirror} ⇒ mirror of {self.primary}"
@@ -1040,7 +1041,7 @@ class HAMirrorPolicy(NetBoxModel):
     description = models.CharField(max_length=255, blank=True)
 
     class Meta:
-        ordering = ["name"]
+        ordering = ("name",)
         verbose_name = "HA Mirror Policy"
         verbose_name_plural = "HA Mirror Policies"
 
@@ -1100,7 +1101,7 @@ class HostRole(NetBoxModel):
     idempotent = models.BooleanField(default=True, help_text="Safe to re-apply without side effects.")
 
     class Meta:
-        ordering = ["name"]
+        ordering = ("name",)
         verbose_name = "Host Role"
 
     def __str__(self):
@@ -1157,13 +1158,13 @@ class RotationPolicy(NetBoxModel):
     enabled = models.BooleanField(default=True)
 
     class Meta:
-        ordering = ["instance", "name"]
+        ordering = ("instance", "name")
         verbose_name = "Rotation Policy"
-        constraints = [
+        constraints = (
             models.UniqueConstraint(
                 fields=["instance", "name"], name="netbox_services_rotationpolicy_unique_instance_name"
-            )
-        ]
+            ),
+        )
 
     def __str__(self):
         return f"{self.instance}: {self.name}"
@@ -1205,11 +1206,11 @@ class HostRoleParam(NetBoxModel):
     description = models.CharField(max_length=255, blank=True)
 
     class Meta:
-        ordering = ["role", "key"]
+        ordering = ("role", "key")
         verbose_name = "Host Role Param"
-        constraints = [
-            models.UniqueConstraint(fields=["role", "key"], name="netbox_services_hostroleparam_unique_role_key")
-        ]
+        constraints = (
+            models.UniqueConstraint(fields=["role", "key"], name="netbox_services_hostroleparam_unique_role_key"),
+        )
 
     def __str__(self):
         return f"{self.role.name}: {self.key}"
@@ -1243,15 +1244,15 @@ class HostRoleAssignment(NetBoxModel):
     enabled = models.BooleanField(default=True)
 
     class Meta:
-        ordering = ["target_object_type", "target_object_id", "order", "role"]
+        ordering = ("target_object_type", "target_object_id", "order", "role")
         verbose_name = "Host Role Assignment"
-        indexes = [models.Index(fields=["target_object_type", "target_object_id"], name="netbox_serv_hr_target_idx")]
-        constraints = [
+        indexes = (models.Index(fields=["target_object_type", "target_object_id"], name="netbox_serv_hr_target_idx"),)
+        constraints = (
             models.UniqueConstraint(
                 fields=["target_object_type", "target_object_id", "role"],
                 name="netbox_services_hostroleassignment_unique_target_role",
-            )
-        ]
+            ),
+        )
 
     def __str__(self):
         return f"{self.target} → {self.role}"
@@ -1291,14 +1292,14 @@ class HostRoleAssignmentVar(NetBoxModel):
     )
 
     class Meta:
-        ordering = ["assignment", "param"]
+        ordering = ("assignment", "param")
         verbose_name = "Host Role Assignment Var"
-        constraints = [
+        constraints = (
             models.UniqueConstraint(
                 fields=["assignment", "param"],
                 name="netbox_services_hostroleassignmentvar_unique_assignment_param",
-            )
-        ]
+            ),
+        )
 
     def __str__(self):
         return f"{self.assignment}: {self.param.key}"
@@ -1352,14 +1353,14 @@ class CatalogMcpServer(NetBoxModel):
     description = models.CharField(max_length=255, blank=True)
 
     class Meta:
-        ordering = ["catalog", "name"]
+        ordering = ("catalog", "name")
         verbose_name = "Catalog MCP Server"
-        constraints = [
+        constraints = (
             models.UniqueConstraint(
                 fields=["catalog", "name"],
                 name="netbox_services_catalogmcpserver_unique_catalog_name",
-            )
-        ]
+            ),
+        )
 
     def __str__(self):
         return f"{self.catalog.name}: {self.name}"
@@ -1404,14 +1405,14 @@ class CatalogMcpServerParam(NetBoxModel):
     description = models.CharField(max_length=255, blank=True)
 
     class Meta:
-        ordering = ["catalog_mcp", "key"]
+        ordering = ("catalog_mcp", "key")
         verbose_name = "Catalog MCP Server Param"
-        constraints = [
+        constraints = (
             models.UniqueConstraint(
                 fields=["catalog_mcp", "key"],
                 name="netbox_services_catalogmcpserverparam_unique_catalog_mcp_key",
-            )
-        ]
+            ),
+        )
 
     def __str__(self):
         return f"{self.catalog_mcp}: {self.key}"
@@ -1504,14 +1505,14 @@ class McpServer(NetBoxModel):
     managed = models.BooleanField(default=True, help_text="The tofu-services provider owns this companion's lifecycle.")
 
     class Meta:
-        ordering = ["service_instance", "catalog_mcp"]
+        ordering = ("service_instance", "catalog_mcp")
         verbose_name = "MCP Server"
-        constraints = [
+        constraints = (
             models.UniqueConstraint(
                 fields=["service_instance", "catalog_mcp"],
                 name="netbox_services_mcpserver_unique_instance_catalog_mcp",
-            )
-        ]
+            ),
+        )
 
     def __str__(self):
         return f"{self.catalog_mcp.name} @ {self.service_instance}"
@@ -1573,13 +1574,13 @@ class McpServerParam(NetBoxModel):
     )
 
     class Meta:
-        ordering = ["mcp_server", "key"]
+        ordering = ("mcp_server", "key")
         verbose_name = "MCP Server Param"
-        constraints = [
+        constraints = (
             models.UniqueConstraint(
                 fields=["mcp_server", "key"], name="netbox_services_mcpserverparam_unique_mcp_server_key"
-            )
-        ]
+            ),
+        )
 
     def __str__(self):
         return f"{self.mcp_server}: {self.key}"
@@ -1608,17 +1609,17 @@ class SecretReference(NetBoxModel):
     description = models.CharField(max_length=200, blank=True)
 
     class Meta:
-        ordering = ["assigned_object_type", "assigned_object_id", "key"]
+        ordering = ("assigned_object_type", "assigned_object_id", "key")
         verbose_name = "Secret Reference"
-        indexes = [
-            models.Index(fields=["assigned_object_type", "assigned_object_id"], name="netbox_serv_secref_obj_idx")
-        ]
-        constraints = [
+        indexes = (
+            models.Index(fields=["assigned_object_type", "assigned_object_id"], name="netbox_serv_secref_obj_idx"),
+        )
+        constraints = (
             models.UniqueConstraint(
                 fields=["assigned_object_type", "assigned_object_id", "key"],
                 name="netbox_services_secretreference_unique_object_key",
-            )
-        ]
+            ),
+        )
 
     def __str__(self):
         return f"{self.assigned_object}: {self.key}"
