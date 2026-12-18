@@ -31,7 +31,8 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from extras.models import CustomField
 from ipam.models import IPAddress
-from netaddr import IPAddress as NetIP, IPNetwork
+from netaddr import IPAddress as NetIP
+from netaddr import IPNetwork
 from virtualization.choices import VirtualMachineStatusChoices
 from virtualization.models import VirtualMachine, VMInterface
 
@@ -247,7 +248,7 @@ def _mirror_database(policy, vm, mirror, profile, mprofile, pairs, done):
             if server.name.startswith(vm.name)
             else f"{mirror.name}-{server.engine}"
         )
-        fields = dict(engine=server.engine, version=server.version, port=server.port)
+        fields = {"engine": server.engine, "version": server.version, "port": server.port}
         mserver = DatabaseServer.objects.filter(service_instance=instance).first()
         if mserver is None:
             mserver = _create(

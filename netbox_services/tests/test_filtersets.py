@@ -5,6 +5,7 @@ from importlib import import_module
 from typing import Any
 
 from django.test import TestCase
+
 from ..choices import (
     ExtensionKindChoices,
     HAActiveNodeChoices,
@@ -21,13 +22,13 @@ from ..filtersets import (
     HostRoleAssignmentFilterSet,
     HostRoleAssignmentVarFilterSet,
     HostRoleFilterSet,
-    InstanceOpenBaoPathFilterSet,
     HostRoleParamFilterSet,
+    InstanceOpenBaoPathFilterSet,
     IntegrationCatalogFilterSet,
     IntegrationCatalogParamFilterSet,
     IntegrationFilterSet,
-    ServiceCatalogFilterSet,
     RotationPolicyFilterSet,
+    ServiceCatalogFilterSet,
     ServiceInstanceConfigValueFilterSet,
     ServiceInstanceExtensionFilterSet,
     ServiceInstanceFilterSet,

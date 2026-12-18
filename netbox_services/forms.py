@@ -4,7 +4,7 @@
 
 from dcim.models import Device
 from django import forms
-from ipam.models import Service
+from ipam.models import VLAN, Prefix, Service
 from netbox.forms import NetBoxModelFilterSetForm, NetBoxModelForm
 from utilities.forms import BOOLEAN_WITH_BLANK_CHOICES
 from utilities.forms.fields import (
@@ -13,16 +13,16 @@ from utilities.forms.fields import (
     TagFilterField,
 )
 from utilities.forms.rendering import FieldSet
-from ipam.models import Prefix, VLAN
 from virtualization.models import Cluster, VirtualMachine
+
 from .choices import (
     DatabaseTypeChoices,
     DistroChoices,
     ExtensionInstallTierChoices,
-    InstanceOpenBaoPathGeneratorChoices,
     ExtensionKindChoices,
     HAActiveNodeChoices,
     HAStrategyChoices,
+    InstanceOpenBaoPathGeneratorChoices,
     IntegrationParamValueTypeChoices,
     McpCapabilityChoices,
     McpSourceTypeChoices,
@@ -48,17 +48,17 @@ from .models import (
     HostRoleAssignment,
     HostRoleAssignmentVar,
     HostRoleParam,
+    InstanceOpenBaoPath,
     Integration,
     IntegrationCatalog,
     IntegrationCatalogParam,
     IntegrationParam,
-    InstanceOpenBaoPath,
     McpServer,
     McpServerParam,
+    RotationPolicy,
     ServiceCatalog,
     ServiceInstance,
     ServiceInstanceConfigValue,
-    RotationPolicy,
     ServiceInstanceExtension,
 )
 
@@ -90,7 +90,7 @@ class ServiceCatalogForm(NetBoxModelForm):
 
     class Meta:
         model = ServiceCatalog
-        fields = [
+        fields = (
             "name",
             "display_name",
             "description",
@@ -118,7 +118,7 @@ class ServiceCatalogForm(NetBoxModelForm):
             "ha_strategy",
             "ingress_haproxy_backup",
             "tags",
-        ]
+        )
 
 
 class CatalogCredentialForm(NetBoxModelForm):
@@ -127,7 +127,7 @@ class CatalogCredentialForm(NetBoxModelForm):
 
     class Meta:
         model = CatalogCredential
-        fields = ["catalog", "cred_id", "length", "deploy_var", "tags"]
+        fields = ("catalog", "cred_id", "length", "deploy_var", "tags")
 
 
 class CatalogTokenForm(NetBoxModelForm):
@@ -136,7 +136,7 @@ class CatalogTokenForm(NetBoxModelForm):
 
     class Meta:
         model = CatalogToken
-        fields = ["catalog", "name", "output_var", "tags"]
+        fields = ("catalog", "name", "output_var", "tags")
 
 
 class CatalogSecondaryPortForm(NetBoxModelForm):
@@ -145,7 +145,7 @@ class CatalogSecondaryPortForm(NetBoxModelForm):
 
     class Meta:
         model = CatalogSecondaryPort
-        fields = ["catalog", "port", "protocol", "name", "tags"]
+        fields = ("catalog", "port", "protocol", "name", "tags")
 
 
 class IntegrationCatalogForm(NetBoxModelForm):
@@ -159,7 +159,7 @@ class IntegrationCatalogForm(NetBoxModelForm):
 
     class Meta:
         model = IntegrationCatalog
-        fields = [
+        fields = (
             "catalog",
             "type",
             "requires_service",
@@ -169,7 +169,7 @@ class IntegrationCatalogForm(NetBoxModelForm):
             "provider_scope",
             "consumer_max",
             "tags",
-        ]
+        )
 
 
 class IntegrationCatalogParamForm(NetBoxModelForm):
@@ -189,7 +189,7 @@ class IntegrationCatalogParamForm(NetBoxModelForm):
 
     class Meta:
         model = IntegrationCatalogParam
-        fields = ["integration_catalog", "key", "value_type", "required", "default", "secret", "description", "tags"]
+        fields = ("integration_catalog", "key", "value_type", "required", "default", "secret", "description", "tags")
 
 
 class IntegrationParamForm(NetBoxModelForm):
@@ -198,7 +198,7 @@ class IntegrationParamForm(NetBoxModelForm):
 
     class Meta:
         model = IntegrationParam
-        fields = ["integration", "key", "value", "tags"]
+        fields = ("integration", "key", "value", "tags")
 
 
 class CatalogConfigParamForm(NetBoxModelForm):
@@ -220,7 +220,7 @@ class CatalogConfigParamForm(NetBoxModelForm):
 
     class Meta:
         model = CatalogConfigParam
-        fields = [
+        fields = (
             "catalog",
             "key",
             "value_type",
@@ -232,7 +232,7 @@ class CatalogConfigParamForm(NetBoxModelForm):
             "mirror_mode",
             "mirror_value",
             "tags",
-        ]
+        )
 
 
 class ServiceInstanceConfigValueForm(NetBoxModelForm):
@@ -244,7 +244,7 @@ class ServiceInstanceConfigValueForm(NetBoxModelForm):
 
     class Meta:
         model = ServiceInstanceConfigValue
-        fields = ["instance", "param", "value", "tags"]
+        fields = ("instance", "param", "value", "tags")
 
 
 class CatalogExtensionForm(NetBoxModelForm):
@@ -253,7 +253,7 @@ class CatalogExtensionForm(NetBoxModelForm):
 
     class Meta:
         model = CatalogExtension
-        fields = ["catalog", "kind", "name", "default_version", "required", "description", "tags"]
+        fields = ("catalog", "kind", "name", "default_version", "required", "description", "tags")
 
 
 class ServiceInstanceExtensionForm(NetBoxModelForm):
@@ -266,7 +266,7 @@ class ServiceInstanceExtensionForm(NetBoxModelForm):
 
     class Meta:
         model = ServiceInstanceExtension
-        fields = [
+        fields = (
             "instance",
             "kind",
             "name",
@@ -279,7 +279,7 @@ class ServiceInstanceExtensionForm(NetBoxModelForm):
             "enabled",
             "managed",
             "tags",
-        ]
+        )
 
 
 class CatalogTestStateForm(NetBoxModelForm):
@@ -292,7 +292,7 @@ class CatalogTestStateForm(NetBoxModelForm):
 
     class Meta:
         model = CatalogTestState
-        fields = [
+        fields = (
             "catalog",
             "distro",
             "install",
@@ -303,7 +303,7 @@ class CatalogTestStateForm(NetBoxModelForm):
             "peak_cpu_load",
             "install_duration_s",
             "tags",
-        ]
+        )
 
 
 class CatalogTestIntegrationForm(NetBoxModelForm):
@@ -312,7 +312,7 @@ class CatalogTestIntegrationForm(NetBoxModelForm):
 
     class Meta:
         model = CatalogTestIntegration
-        fields = ["test_state", "provider_service", "passed", "tags"]
+        fields = ("test_state", "provider_service", "passed", "tags")
 
 
 class ServiceInstanceForm(NetBoxModelForm):
@@ -332,7 +332,7 @@ class ServiceInstanceForm(NetBoxModelForm):
 
     class Meta:
         model = ServiceInstance
-        fields = ["catalog", "hostname", "status", "actual_memory", "actual_cores", "actual_disk", "listeners", "tags"]
+        fields = ("catalog", "hostname", "status", "actual_memory", "actual_cores", "actual_disk", "listeners", "tags")
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -370,7 +370,7 @@ class InstanceOpenBaoPathForm(NetBoxModelForm):
 
     class Meta:
         model = InstanceOpenBaoPath
-        fields = ["instance", "key", "path", "field", "generator", "vault", "tags"]
+        fields = ("instance", "key", "path", "field", "generator", "vault", "tags")
 
 
 class IntegrationForm(NetBoxModelForm):
@@ -380,7 +380,7 @@ class IntegrationForm(NetBoxModelForm):
 
     class Meta:
         model = Integration
-        fields = ["consumer", "provider", "type", "requires_tokens", "description", "tags"]
+        fields = ("consumer", "provider", "type", "requires_tokens", "description", "tags")
 
 
 class HAMirrorForm(NetBoxModelForm):
@@ -392,7 +392,7 @@ class HAMirrorForm(NetBoxModelForm):
 
     class Meta:
         model = HAMirror
-        fields = ["mirror", "primary", "active_node", "cloudflare_lb", "seeded", "mirror_serves_web", "tags"]
+        fields = ("mirror", "primary", "active_node", "cloudflare_lb", "seeded", "mirror_serves_web", "tags")
 
 
 class HAMirrorPolicyForm(NetBoxModelForm):
@@ -412,7 +412,7 @@ class HAMirrorPolicyForm(NetBoxModelForm):
 
     class Meta:
         model = HAMirrorPolicy
-        fields = [
+        fields = (
             "name",
             "enabled",
             "source_cluster",
@@ -430,7 +430,7 @@ class HAMirrorPolicyForm(NetBoxModelForm):
             "replication_semi_sync",
             "description",
             "tags",
-        ]
+        )
 
 
 class HostRoleForm(NetBoxModelForm):
@@ -441,7 +441,7 @@ class HostRoleForm(NetBoxModelForm):
 
     class Meta:
         model = HostRole
-        fields = ["name", "display_name", "description", "playbook", "ansible_tags", "idempotent", "tags"]
+        fields = ("name", "display_name", "description", "playbook", "ansible_tags", "idempotent", "tags")
 
 
 class RotationPolicyForm(NetBoxModelForm):
@@ -456,7 +456,7 @@ class RotationPolicyForm(NetBoxModelForm):
 
     class Meta:
         model = RotationPolicy
-        fields = [
+        fields = (
             "instance",
             "name",
             "secret_kind",
@@ -470,7 +470,7 @@ class RotationPolicyForm(NetBoxModelForm):
             "semaphore_schedule_ref",
             "enabled",
             "tags",
-        ]
+        )
 
 
 class HostRoleParamForm(NetBoxModelForm):
@@ -481,7 +481,7 @@ class HostRoleParamForm(NetBoxModelForm):
 
     class Meta:
         model = HostRoleParam
-        fields = ["role", "key", "value_type", "required", "default", "secret", "description", "tags"]
+        fields = ("role", "key", "value_type", "required", "default", "secret", "description", "tags")
 
 
 class HostRoleAssignmentForm(NetBoxModelForm):
@@ -498,7 +498,7 @@ class HostRoleAssignmentForm(NetBoxModelForm):
 
     class Meta:
         model = HostRoleAssignment
-        fields = ["role", "order", "enabled", "tags"]
+        fields = ("role", "order", "enabled", "tags")
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -525,7 +525,7 @@ class HostRoleAssignmentVarForm(NetBoxModelForm):
 
     class Meta:
         model = HostRoleAssignmentVar
-        fields = ["assignment", "param", "value", "tags"]
+        fields = ("assignment", "param", "value", "tags")
 
 
 class CatalogMcpServerForm(NetBoxModelForm):
@@ -538,7 +538,7 @@ class CatalogMcpServerForm(NetBoxModelForm):
 
     class Meta:
         model = CatalogMcpServer
-        fields = [
+        fields = (
             "catalog",
             "name",
             "source_type",
@@ -550,7 +550,7 @@ class CatalogMcpServerForm(NetBoxModelForm):
             "upstream_url",
             "description",
             "tags",
-        ]
+        )
 
 
 class CatalogMcpServerParamForm(NetBoxModelForm):
@@ -562,7 +562,7 @@ class CatalogMcpServerParamForm(NetBoxModelForm):
 
     class Meta:
         model = CatalogMcpServerParam
-        fields = [
+        fields = (
             "catalog_mcp",
             "key",
             "value_type",
@@ -571,7 +571,7 @@ class CatalogMcpServerParamForm(NetBoxModelForm):
             "secret",
             "description",
             "tags",
-        ]
+        )
 
 
 class McpServerForm(NetBoxModelForm):
@@ -587,7 +587,7 @@ class McpServerForm(NetBoxModelForm):
 
     class Meta:
         model = McpServer
-        fields = [
+        fields = (
             "service_instance",
             "catalog_mcp",
             "version",
@@ -600,7 +600,7 @@ class McpServerForm(NetBoxModelForm):
             "autostart",
             "managed",
             "tags",
-        ]
+        )
 
 
 class McpServerParamForm(NetBoxModelForm):
@@ -609,7 +609,7 @@ class McpServerParamForm(NetBoxModelForm):
 
     class Meta:
         model = McpServerParam
-        fields = ["mcp_server", "key", "value", "tags"]
+        fields = ("mcp_server", "key", "value", "tags")
 
 
 # --------------------------------------------------------------------------- filter forms
@@ -871,8 +871,9 @@ class McpServerParamFilterForm(NetBoxModelFilterSetForm):
     tag = TagFilterField(McpServerParam)
 
 
-from tenancy.models import Tenant  # noqa: E402  (N8)
-from .models import SecretReference  # noqa: E402
+from tenancy.models import Tenant
+
+from .models import SecretReference
 
 _SECRET_TARGETS = ("device", "virtual_machine", "tenant", "service_instance")
 
@@ -894,7 +895,7 @@ class SecretReferenceForm(NetBoxModelForm):
 
     class Meta:
         model = SecretReference
-        fields = ["key", "path", "field", "description", "tags"]
+        fields = ("key", "path", "field", "description", "tags")
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

@@ -4,12 +4,14 @@ mixins (no GraphQL type yet). Integration create_data is kept within the cardina
 unbounded provider) so the pre_save backstop accepts every created edge."""
 
 import unittest
+from typing import Any, ClassVar
 
 from django.urls import reverse
-from ipam.models import Prefix, VLAN
+from ipam.models import VLAN, Prefix
 from netaddr import IPNetwork
-from utilities.testing import APIViewTestCases, create_test_device
+from utilities.testing import APIViewTestCases
 from virtualization.models import Cluster, ClusterType
+
 from ..choices import ExtensionKindChoices, IntegrationParamValueTypeChoices, SecretKindChoices
 from ..models import (
     CatalogConfigParam,
@@ -25,11 +27,11 @@ from ..models import (
     HostRoleAssignment,
     HostRoleAssignmentVar,
     HostRoleParam,
+    InstanceOpenBaoPath,
     Integration,
     IntegrationCatalog,
     IntegrationCatalogParam,
     IntegrationParam,
-    InstanceOpenBaoPath,
     RotationPolicy,
     ServiceCatalog,
     ServiceInstance,
@@ -60,8 +62,8 @@ class _CRUD(
 
 class ServiceCatalogAPITest(_CRUD):
     model = ServiceCatalog
-    brief_fields = ["display", "display_name", "id", "name", "url"]
-    bulk_update_data = {"tier": 2}
+    brief_fields: ClassVar[Any] = ["display", "display_name", "id", "name", "url"]
+    bulk_update_data: ClassVar[Any] = {"tier": 2}
 
     @classmethod
     def setUpTestData(cls):
@@ -76,8 +78,8 @@ class ServiceCatalogAPITest(_CRUD):
 
 class CatalogCredentialAPITest(_CRUD):
     model = CatalogCredential
-    brief_fields = ["cred_id", "display", "id", "url"]
-    bulk_update_data = {"length": 32}
+    brief_fields: ClassVar[Any] = ["cred_id", "display", "id", "url"]
+    bulk_update_data: ClassVar[Any] = {"length": 32}
 
     @classmethod
     def setUpTestData(cls):
@@ -94,8 +96,8 @@ class CatalogCredentialAPITest(_CRUD):
 
 class CatalogTokenAPITest(_CRUD):
     model = CatalogToken
-    brief_fields = ["display", "id", "name", "url"]
-    bulk_update_data = {"output_var": "out_file"}
+    brief_fields: ClassVar[Any] = ["display", "id", "name", "url"]
+    bulk_update_data: ClassVar[Any] = {"output_var": "out_file"}
 
     @classmethod
     def setUpTestData(cls):
@@ -112,8 +114,8 @@ class CatalogTokenAPITest(_CRUD):
 
 class CatalogSecondaryPortAPITest(_CRUD):
     model = CatalogSecondaryPort
-    brief_fields = ["display", "id", "port", "protocol", "url"]
-    bulk_update_data = {"name": "renamed"}
+    brief_fields: ClassVar[Any] = ["display", "id", "port", "protocol", "url"]
+    bulk_update_data: ClassVar[Any] = {"name": "renamed"}
 
     @classmethod
     def setUpTestData(cls):
@@ -130,8 +132,8 @@ class CatalogSecondaryPortAPITest(_CRUD):
 
 class IntegrationCatalogAPITest(_CRUD):
     model = IntegrationCatalog
-    brief_fields = ["display", "id", "requires_service", "type", "url"]
-    bulk_update_data = {"provider_scope": "dedicated"}
+    brief_fields: ClassVar[Any] = ["display", "id", "requires_service", "type", "url"]
+    bulk_update_data: ClassVar[Any] = {"provider_scope": "dedicated"}
 
     @classmethod
     def setUpTestData(cls):
@@ -148,8 +150,8 @@ class IntegrationCatalogAPITest(_CRUD):
 
 class IntegrationCatalogParamAPITest(_CRUD):
     model = IntegrationCatalogParam
-    brief_fields = ["display", "id", "key", "url", "value_type"]
-    bulk_update_data = {"required": True}
+    brief_fields: ClassVar[Any] = ["display", "id", "key", "url", "value_type"]
+    bulk_update_data: ClassVar[Any] = {"required": True}
 
     @classmethod
     def setUpTestData(cls):
@@ -173,8 +175,8 @@ class IntegrationCatalogParamAPITest(_CRUD):
 
 class CatalogConfigParamAPITest(_CRUD):
     model = CatalogConfigParam
-    brief_fields = ["display", "id", "key", "url", "value_type"]
-    bulk_update_data = {"required": True}
+    brief_fields: ClassVar[Any] = ["display", "id", "key", "url", "value_type"]
+    bulk_update_data: ClassVar[Any] = {"required": True}
 
     @classmethod
     def setUpTestData(cls):
@@ -208,8 +210,8 @@ class CatalogConfigParamAPITest(_CRUD):
 
 class CatalogExtensionAPITest(_CRUD):
     model = CatalogExtension
-    brief_fields = ["display", "id", "kind", "name", "url"]
-    bulk_update_data = {"required": True}
+    brief_fields: ClassVar[Any] = ["display", "id", "kind", "name", "url"]
+    bulk_update_data: ClassVar[Any] = {"required": True}
 
     @classmethod
     def setUpTestData(cls):
@@ -226,8 +228,8 @@ class CatalogExtensionAPITest(_CRUD):
 
 class CatalogTestStateAPITest(_CRUD):
     model = CatalogTestState
-    brief_fields = ["display", "distro", "id", "url"]
-    bulk_update_data = {"install": True}
+    brief_fields: ClassVar[Any] = ["display", "distro", "id", "url"]
+    bulk_update_data: ClassVar[Any] = {"install": True}
 
     @classmethod
     def setUpTestData(cls):
@@ -248,8 +250,8 @@ class CatalogTestStateAPITest(_CRUD):
 
 class CatalogTestIntegrationAPITest(_CRUD):
     model = CatalogTestIntegration
-    brief_fields = ["display", "id", "passed", "provider_service", "url"]
-    bulk_update_data = {"passed": True}
+    brief_fields: ClassVar[Any] = ["display", "id", "passed", "provider_service", "url"]
+    bulk_update_data: ClassVar[Any] = {"passed": True}
 
     @classmethod
     def setUpTestData(cls):
@@ -266,8 +268,8 @@ class CatalogTestIntegrationAPITest(_CRUD):
 
 class ServiceInstanceAPITest(_CRUD):
     model = ServiceInstance
-    brief_fields = ["catalog", "display", "hostname", "id", "status", "url"]
-    bulk_update_data = {"status": "active"}
+    brief_fields: ClassVar[Any] = ["catalog", "display", "hostname", "id", "status", "url"]
+    bulk_update_data: ClassVar[Any] = {"status": "active"}
 
     @classmethod
     def setUpTestData(cls):
@@ -333,8 +335,8 @@ class ExternalServiceInstanceAPITest(_CRUD):
     a hosted catalog's instance without one is refused (ServiceInstance.clean through full_clean)."""
 
     model = ServiceInstance
-    brief_fields = ["catalog", "display", "hostname", "id", "status", "url"]
-    bulk_update_data = {"status": "active"}
+    brief_fields: ClassVar[Any] = ["catalog", "display", "hostname", "id", "status", "url"]
+    bulk_update_data: ClassVar[Any] = {"status": "active"}
 
     @classmethod
     def setUpTestData(cls):
@@ -388,8 +390,8 @@ class ExternalServiceInstanceAPITest(_CRUD):
 
 class InstanceOpenBaoPathAPITest(_CRUD):
     model = InstanceOpenBaoPath
-    brief_fields = ["display", "id", "key", "url"]
-    bulk_update_data = {"path": "secret/data/renamed"}
+    brief_fields: ClassVar[Any] = ["display", "id", "key", "url"]
+    bulk_update_data: ClassVar[Any] = {"path": "secret/data/renamed"}
 
     @classmethod
     def setUpTestData(cls):
@@ -487,8 +489,8 @@ class InstanceOpenBaoPathAPITest(_CRUD):
 
 class ServiceInstanceConfigValueAPITest(_CRUD):
     model = ServiceInstanceConfigValue
-    brief_fields = ["display", "id", "param", "url", "value"]
-    bulk_update_data = {"value": "changed"}
+    brief_fields: ClassVar[Any] = ["display", "id", "param", "url", "value"]
+    bulk_update_data: ClassVar[Any] = {"value": "changed"}
 
     @classmethod
     def setUpTestData(cls):
@@ -533,8 +535,8 @@ class ServiceInstanceConfigValueAPITest(_CRUD):
 
 class ServiceInstanceExtensionAPITest(_CRUD):
     model = ServiceInstanceExtension
-    brief_fields = ["display", "id", "kind", "name", "url"]
-    bulk_update_data = {"enabled": False}
+    brief_fields: ClassVar[Any] = ["display", "id", "kind", "name", "url"]
+    bulk_update_data: ClassVar[Any] = {"enabled": False}
 
     @classmethod
     def setUpTestData(cls):
@@ -570,8 +572,8 @@ class ServiceInstanceExtensionAPITest(_CRUD):
 
 class IntegrationAPITest(_CRUD):
     model = Integration
-    brief_fields = ["display", "id", "type", "url"]
-    bulk_update_data = {"description": "updated"}
+    brief_fields: ClassVar[Any] = ["display", "id", "type", "url"]
+    bulk_update_data: ClassVar[Any] = {"description": "updated"}
 
     @classmethod
     def setUpTestData(cls):
@@ -593,8 +595,8 @@ class IntegrationAPITest(_CRUD):
 
 class IntegrationParamAPITest(_CRUD):
     model = IntegrationParam
-    brief_fields = ["display", "id", "key", "url"]
-    bulk_update_data = {"value": "changed"}
+    brief_fields: ClassVar[Any] = ["display", "id", "key", "url"]
+    bulk_update_data: ClassVar[Any] = {"value": "changed"}
 
     @classmethod
     def setUpTestData(cls):
@@ -627,7 +629,7 @@ class IntegrationParamAPITest(_CRUD):
 
 class HAMirrorAPITest(_CRUD):
     model = HAMirror
-    brief_fields = ["display", "id", "mirror", "primary", "url"]
+    brief_fields: ClassVar[Any] = ["display", "id", "mirror", "primary", "url"]
 
     @classmethod
     def setUpTestData(cls):
@@ -650,8 +652,8 @@ class HAMirrorAPITest(_CRUD):
 
 class HAMirrorPolicyAPITest(_CRUD):
     model = HAMirrorPolicy
-    brief_fields = ["display", "id", "name", "url"]
-    bulk_update_data = {"enabled": False, "replication_semi_sync": False}
+    brief_fields: ClassVar[Any] = ["display", "id", "name", "url"]
+    bulk_update_data: ClassVar[Any] = {"enabled": False, "replication_semi_sync": False}
 
     @classmethod
     def setUpTestData(cls):
@@ -661,27 +663,27 @@ class HAMirrorPolicyAPITest(_CRUD):
         vlan = VLAN.objects.create(vid=11, name="HA_OMG")
         prefix = Prefix.objects.create(prefix=IPNetwork("198.18.0.0/24"), vlan=vlan)
         wp, db = make_catalog("wordpress"), make_catalog("mariadb")
-        common = dict(
-            source_cluster=source,
-            target_cluster=target,
-            vlan=vlan,
-            prefix=prefix,
-            gateway="198.18.0.254",
-            mirror_name_prefix="mirror-",
-            vmid_offset=10700,
-        )
+        common = {
+            "source_cluster": source,
+            "target_cluster": target,
+            "vlan": vlan,
+            "prefix": prefix,
+            "gateway": "198.18.0.254",
+            "mirror_name_prefix": "mirror-",
+            "vmid_offset": 10700,
+        }
         for i in range(3):
             HAMirrorPolicy.objects.create(name=f"policy-{i}", source_name_prefix=f"prod-{i}-", **common)
-        base = dict(
-            source_cluster=source.pk,
-            target_cluster=target.pk,
-            vlan=vlan.pk,
-            prefix=prefix.pk,
-            gateway="198.18.0.254",
-            mirror_name_prefix="mirror-wp-",
-            vmid_offset=10700,
-            catalogs=[wp.pk, db.pk],
-        )
+        base = {
+            "source_cluster": source.pk,
+            "target_cluster": target.pk,
+            "vlan": vlan.pk,
+            "prefix": prefix.pk,
+            "gateway": "198.18.0.254",
+            "mirror_name_prefix": "mirror-wp-",
+            "vmid_offset": 10700,
+            "catalogs": [wp.pk, db.pk],
+        }
         cls.create_data = [
             {"name": "omg-wordpress", "source_name_prefix": "prod-wp-", **base},
             {"name": "omg-erp", "source_name_prefix": "prod-erp-", "enabled": False, **base},
@@ -697,8 +699,8 @@ class HAMirrorPolicyAPITest(_CRUD):
 
 class HostRoleAPITest(_CRUD):
     model = HostRole
-    brief_fields = ["display", "display_name", "id", "name", "url"]
-    bulk_update_data = {"idempotent": False}
+    brief_fields: ClassVar[Any] = ["display", "display_name", "id", "name", "url"]
+    bulk_update_data: ClassVar[Any] = {"idempotent": False}
 
     @classmethod
     def setUpTestData(cls):
@@ -713,8 +715,8 @@ class HostRoleAPITest(_CRUD):
 
 class RotationPolicyAPITest(_CRUD):
     model = RotationPolicy
-    brief_fields = ["display", "enabled", "id", "instance", "name", "secret_kind", "url"]
-    bulk_update_data = {"enabled": False}
+    brief_fields: ClassVar[Any] = ["display", "enabled", "id", "instance", "name", "secret_kind", "url"]
+    bulk_update_data: ClassVar[Any] = {"enabled": False}
 
     @classmethod
     def setUpTestData(cls):
@@ -747,8 +749,8 @@ class RotationPolicyAPITest(_CRUD):
 
 class HostRoleParamAPITest(_CRUD):
     model = HostRoleParam
-    brief_fields = ["display", "id", "key", "url", "value_type"]
-    bulk_update_data = {"required": True}
+    brief_fields: ClassVar[Any] = ["display", "id", "key", "url", "value_type"]
+    bulk_update_data: ClassVar[Any] = {"required": True}
 
     @classmethod
     def setUpTestData(cls):
@@ -768,8 +770,8 @@ class HostRoleParamAPITest(_CRUD):
 
 class HostRoleAssignmentAPITest(_CRUD):
     model = HostRoleAssignment
-    brief_fields = ["display", "enabled", "id", "order", "role", "url"]
-    bulk_update_data = {"enabled": False}
+    brief_fields: ClassVar[Any] = ["display", "enabled", "id", "order", "role", "url"]
+    bulk_update_data: ClassVar[Any] = {"enabled": False}
 
     @classmethod
     def setUpTestData(cls):
@@ -787,8 +789,8 @@ class HostRoleAssignmentAPITest(_CRUD):
 
 class HostRoleAssignmentVarAPITest(_CRUD):
     model = HostRoleAssignmentVar
-    brief_fields = ["display", "id", "param", "url", "value"]
-    bulk_update_data = {"value": "changed"}
+    brief_fields: ClassVar[Any] = ["display", "id", "param", "url", "value"]
+    bulk_update_data: ClassVar[Any] = {"value": "changed"}
 
     @classmethod
     def setUpTestData(cls):

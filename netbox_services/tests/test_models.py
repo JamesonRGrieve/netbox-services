@@ -11,19 +11,19 @@ from django.test import TestCase
 from ipam.models import Service
 from tenancy.models import Tenant
 from utilities.testing import create_test_device
+
 from ..choices import (
     ExtensionInstallTierChoices,
     ExtensionKindChoices,
     HAActiveNodeChoices,
     HAStrategyChoices,
+    InstanceOpenBaoPathGeneratorChoices,
     IntegrationParamValueTypeChoices,
     ProviderScopeChoices,
     SecretKindChoices,
     ServiceInstanceStatusChoices,
-    InstanceOpenBaoPathGeneratorChoices,
 )
 from ..models import (
-    ServiceInstance,
     CatalogConfigParam,
     CatalogCredential,
     CatalogExtension,
@@ -34,12 +34,13 @@ from ..models import (
     HostRoleAssignment,
     HostRoleAssignmentVar,
     HostRoleParam,
+    InstanceOpenBaoPath,
     Integration,
     IntegrationCatalog,
     IntegrationCatalogParam,
     IntegrationParam,
-    InstanceOpenBaoPath,
     RotationPolicy,
+    ServiceInstance,
     ServiceInstanceConfigValue,
     ServiceInstanceExtension,
 )

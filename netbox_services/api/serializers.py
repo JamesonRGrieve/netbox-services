@@ -5,15 +5,18 @@ The ``ServiceInstance.parent`` GFK follows the core ``ipam.Service`` pattern: ``
 (a ``ContentTypeField``) + ``parent_object_id`` are the writable pair, ``parent`` is a read-only
 nested representation. ``listeners`` is a writable nested M2M to ``ipam.Service``."""
 
+from typing import Any, ClassVar
+
+from dcim.api.serializers import DeviceSerializer
 from django.contrib.contenttypes.models import ContentType
 from drf_spectacular.utils import extend_schema_field
-from dcim.api.serializers import DeviceSerializer
 from ipam.api.serializers import PrefixSerializer, ServiceSerializer, VLANSerializer
 from ipam.models import Service
 from netbox.api.fields import ContentTypeField, SerializedPKRelatedField
 from netbox.api.serializers import NetBoxModelSerializer
 from rest_framework import serializers
 from virtualization.api.serializers import ClusterSerializer
+
 from ..models import (
     CatalogConfigParam,
     CatalogCredential,
@@ -30,11 +33,11 @@ from ..models import (
     HostRoleAssignment,
     HostRoleAssignmentVar,
     HostRoleParam,
+    InstanceOpenBaoPath,
     Integration,
     IntegrationCatalog,
     IntegrationCatalogParam,
     IntegrationParam,
-    InstanceOpenBaoPath,
     McpServer,
     McpServerParam,
     RotationPolicy,
@@ -52,7 +55,7 @@ class ServiceCatalogSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = ServiceCatalog
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -83,8 +86,8 @@ class ServiceCatalogSerializer(NetBoxModelSerializer):
             "ha_strategy",
             "ingress_haproxy_backup",
             *_META,
-        ]
-        brief_fields = ["id", "url", "display", "name", "display_name"]
+        )
+        brief_fields = ("id", "url", "display", "name", "display_name")
 
 
 class CatalogCredentialSerializer(NetBoxModelSerializer):
@@ -93,8 +96,8 @@ class CatalogCredentialSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = CatalogCredential
-        fields = ["id", "url", "display", "catalog", "cred_id", "length", "deploy_var", *_META]
-        brief_fields = ["id", "url", "display", "cred_id"]
+        fields = ("id", "url", "display", "catalog", "cred_id", "length", "deploy_var", *_META)
+        brief_fields = ("id", "url", "display", "cred_id")
 
 
 class CatalogTokenSerializer(NetBoxModelSerializer):
@@ -103,8 +106,8 @@ class CatalogTokenSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = CatalogToken
-        fields = ["id", "url", "display", "catalog", "name", "output_var", *_META]
-        brief_fields = ["id", "url", "display", "name"]
+        fields = ("id", "url", "display", "catalog", "name", "output_var", *_META)
+        brief_fields = ("id", "url", "display", "name")
 
 
 class CatalogSecondaryPortSerializer(NetBoxModelSerializer):
@@ -113,8 +116,8 @@ class CatalogSecondaryPortSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = CatalogSecondaryPort
-        fields = ["id", "url", "display", "catalog", "port", "protocol", "name", *_META]
-        brief_fields = ["id", "url", "display", "port", "protocol"]
+        fields = ("id", "url", "display", "catalog", "port", "protocol", "name", *_META)
+        brief_fields = ("id", "url", "display", "port", "protocol")
 
 
 class IntegrationCatalogSerializer(NetBoxModelSerializer):
@@ -123,7 +126,7 @@ class IntegrationCatalogSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = IntegrationCatalog
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -136,8 +139,8 @@ class IntegrationCatalogSerializer(NetBoxModelSerializer):
             "provider_scope",
             "consumer_max",
             *_META,
-        ]
-        brief_fields = ["id", "url", "display", "type", "requires_service"]
+        )
+        brief_fields = ("id", "url", "display", "type", "requires_service")
 
 
 class IntegrationCatalogParamSerializer(NetBoxModelSerializer):
@@ -148,7 +151,7 @@ class IntegrationCatalogParamSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = IntegrationCatalogParam
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -160,8 +163,8 @@ class IntegrationCatalogParamSerializer(NetBoxModelSerializer):
             "secret",
             "description",
             *_META,
-        ]
-        brief_fields = ["id", "url", "display", "key", "value_type"]
+        )
+        brief_fields = ("id", "url", "display", "key", "value_type")
 
 
 class CatalogConfigParamSerializer(NetBoxModelSerializer):
@@ -170,7 +173,7 @@ class CatalogConfigParamSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = CatalogConfigParam
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -185,8 +188,8 @@ class CatalogConfigParamSerializer(NetBoxModelSerializer):
             "mirror_mode",
             "mirror_value",
             *_META,
-        ]
-        brief_fields = ["id", "url", "display", "key", "value_type"]
+        )
+        brief_fields = ("id", "url", "display", "key", "value_type")
 
 
 class CatalogExtensionSerializer(NetBoxModelSerializer):
@@ -195,7 +198,7 @@ class CatalogExtensionSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = CatalogExtension
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -206,8 +209,8 @@ class CatalogExtensionSerializer(NetBoxModelSerializer):
             "required",
             "description",
             *_META,
-        ]
-        brief_fields = ["id", "url", "display", "kind", "name"]
+        )
+        brief_fields = ("id", "url", "display", "kind", "name")
 
 
 class CatalogTestStateSerializer(NetBoxModelSerializer):
@@ -216,7 +219,7 @@ class CatalogTestStateSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = CatalogTestState
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -230,8 +233,8 @@ class CatalogTestStateSerializer(NetBoxModelSerializer):
             "peak_cpu_load",
             "install_duration_s",
             *_META,
-        ]
-        brief_fields = ["id", "url", "display", "distro"]
+        )
+        brief_fields = ("id", "url", "display", "distro")
 
 
 class CatalogTestIntegrationSerializer(NetBoxModelSerializer):
@@ -242,8 +245,8 @@ class CatalogTestIntegrationSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = CatalogTestIntegration
-        fields = ["id", "url", "display", "test_state", "provider_service", "passed", *_META]
-        brief_fields = ["id", "url", "display", "provider_service", "passed"]
+        fields = ("id", "url", "display", "test_state", "provider_service", "passed", *_META)
+        brief_fields = ("id", "url", "display", "provider_service", "passed")
 
 
 class ServiceInstanceSerializer(NetBoxModelSerializer):
@@ -269,7 +272,7 @@ class ServiceInstanceSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = ServiceInstance
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -290,8 +293,8 @@ class ServiceInstanceSerializer(NetBoxModelSerializer):
             "actual_disk",
             "listeners",
             *_META,
-        ]
-        brief_fields = ["id", "url", "display", "catalog", "hostname", "status"]
+        )
+        brief_fields = ("id", "url", "display", "catalog", "hostname", "status")
 
     @extend_schema_field(serializers.JSONField(allow_null=True))
     def get_parent(self, obj):
@@ -314,7 +317,7 @@ class InstanceOpenBaoPathSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = InstanceOpenBaoPath
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -326,8 +329,8 @@ class InstanceOpenBaoPathSerializer(NetBoxModelSerializer):
             "vault",
             "effective_vault",
             *_META,
-        ]
-        brief_fields = ["id", "url", "display", "key"]
+        )
+        brief_fields = ("id", "url", "display", "key")
 
     @extend_schema_field(ServiceInstanceSerializer(nested=True, allow_null=True))
     def get_effective_vault(self, obj):
@@ -342,8 +345,8 @@ class IntegrationSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = Integration
-        fields = ["id", "url", "display", "consumer", "provider", "type", "requires_tokens", "description", *_META]
-        brief_fields = ["id", "url", "display", "type"]
+        fields = ("id", "url", "display", "consumer", "provider", "type", "requires_tokens", "description", *_META)
+        brief_fields = ("id", "url", "display", "type")
 
 
 class IntegrationParamSerializer(NetBoxModelSerializer):
@@ -352,8 +355,8 @@ class IntegrationParamSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = IntegrationParam
-        fields = ["id", "url", "display", "integration", "key", "value", *_META]
-        brief_fields = ["id", "url", "display", "key"]
+        fields = ("id", "url", "display", "integration", "key", "value", *_META)
+        brief_fields = ("id", "url", "display", "key")
 
 
 class ServiceInstanceConfigValueSerializer(NetBoxModelSerializer):
@@ -365,10 +368,10 @@ class ServiceInstanceConfigValueSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = ServiceInstanceConfigValue
-        fields = ["id", "url", "display", "instance", "param", "value", *_META]
-        brief_fields = ["id", "url", "display", "param", "value"]
+        fields = ("id", "url", "display", "instance", "param", "value", *_META)
+        brief_fields = ("id", "url", "display", "param", "value")
         # A value can be a whole config file, stored byte-for-byte (trailing newline included).
-        extra_kwargs = {"value": {"trim_whitespace": False}}
+        extra_kwargs: ClassVar[Any] = {"value": {"trim_whitespace": False}}
 
 
 class ServiceInstanceExtensionSerializer(NetBoxModelSerializer):
@@ -379,7 +382,7 @@ class ServiceInstanceExtensionSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = ServiceInstanceExtension
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -395,8 +398,8 @@ class ServiceInstanceExtensionSerializer(NetBoxModelSerializer):
             "enabled",
             "managed",
             *_META,
-        ]
-        brief_fields = ["id", "url", "display", "kind", "name"]
+        )
+        brief_fields = ("id", "url", "display", "kind", "name")
 
 
 class HAMirrorSerializer(NetBoxModelSerializer):
@@ -406,7 +409,7 @@ class HAMirrorSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = HAMirror
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -417,8 +420,8 @@ class HAMirrorSerializer(NetBoxModelSerializer):
             "seeded",
             "mirror_serves_web",
             *_META,
-        ]
-        brief_fields = ["id", "url", "display", "mirror", "primary"]
+        )
+        brief_fields = ("id", "url", "display", "mirror", "primary")
 
 
 class HAMirrorPolicySerializer(NetBoxModelSerializer):
@@ -437,7 +440,7 @@ class HAMirrorPolicySerializer(NetBoxModelSerializer):
 
     class Meta:
         model = HAMirrorPolicy
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -458,8 +461,8 @@ class HAMirrorPolicySerializer(NetBoxModelSerializer):
             "replication_semi_sync",
             "description",
             *_META,
-        ]
-        brief_fields = ["id", "url", "display", "name"]
+        )
+        brief_fields = ("id", "url", "display", "name")
 
 
 class HostRoleSerializer(NetBoxModelSerializer):
@@ -467,7 +470,7 @@ class HostRoleSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = HostRole
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -478,8 +481,8 @@ class HostRoleSerializer(NetBoxModelSerializer):
             "ansible_tags",
             "idempotent",
             *_META,
-        ]
-        brief_fields = ["id", "url", "display", "name", "display_name"]
+        )
+        brief_fields = ("id", "url", "display", "name", "display_name")
 
 
 class RotationPolicySerializer(NetBoxModelSerializer):
@@ -496,7 +499,7 @@ class RotationPolicySerializer(NetBoxModelSerializer):
 
     class Meta:
         model = RotationPolicy
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -513,8 +516,8 @@ class RotationPolicySerializer(NetBoxModelSerializer):
             "semaphore_schedule_ref",
             "enabled",
             *_META,
-        ]
-        brief_fields = ["id", "url", "display", "instance", "name", "secret_kind", "enabled"]
+        )
+        brief_fields = ("id", "url", "display", "instance", "name", "secret_kind", "enabled")
 
 
 class HostRoleParamSerializer(NetBoxModelSerializer):
@@ -523,7 +526,7 @@ class HostRoleParamSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = HostRoleParam
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -535,8 +538,8 @@ class HostRoleParamSerializer(NetBoxModelSerializer):
             "secret",
             "description",
             *_META,
-        ]
-        brief_fields = ["id", "url", "display", "key", "value_type"]
+        )
+        brief_fields = ("id", "url", "display", "key", "value_type")
 
 
 class HostRoleAssignmentSerializer(NetBoxModelSerializer):
@@ -547,7 +550,7 @@ class HostRoleAssignmentSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = HostRoleAssignment
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -558,8 +561,8 @@ class HostRoleAssignmentSerializer(NetBoxModelSerializer):
             "order",
             "enabled",
             *_META,
-        ]
-        brief_fields = ["id", "url", "display", "role", "order", "enabled"]
+        )
+        brief_fields = ("id", "url", "display", "role", "order", "enabled")
 
     @extend_schema_field(serializers.JSONField(allow_null=True))
     def get_target(self, obj):
@@ -581,8 +584,8 @@ class HostRoleAssignmentVarSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = HostRoleAssignmentVar
-        fields = ["id", "url", "display", "assignment", "param", "value", *_META]
-        brief_fields = ["id", "url", "display", "param", "value"]
+        fields = ("id", "url", "display", "assignment", "param", "value", *_META)
+        brief_fields = ("id", "url", "display", "param", "value")
 
 
 class CatalogMcpServerSerializer(NetBoxModelSerializer):
@@ -591,7 +594,7 @@ class CatalogMcpServerSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = CatalogMcpServer
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -606,8 +609,8 @@ class CatalogMcpServerSerializer(NetBoxModelSerializer):
             "upstream_url",
             "description",
             *_META,
-        ]
-        brief_fields = ["id", "url", "display", "name", "transport", "capability"]
+        )
+        brief_fields = ("id", "url", "display", "name", "transport", "capability")
 
 
 class CatalogMcpServerParamSerializer(NetBoxModelSerializer):
@@ -616,7 +619,7 @@ class CatalogMcpServerParamSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = CatalogMcpServerParam
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -628,8 +631,8 @@ class CatalogMcpServerParamSerializer(NetBoxModelSerializer):
             "secret",
             "description",
             *_META,
-        ]
-        brief_fields = ["id", "url", "display", "key", "value_type", "required"]
+        )
+        brief_fields = ("id", "url", "display", "key", "value_type", "required")
 
 
 class McpServerSerializer(NetBoxModelSerializer):
@@ -651,7 +654,7 @@ class McpServerSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = McpServer
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -670,8 +673,8 @@ class McpServerSerializer(NetBoxModelSerializer):
             "autostart",
             "managed",
             *_META,
-        ]
-        brief_fields = ["id", "url", "display", "catalog_mcp", "status", "capability"]
+        )
+        brief_fields = ("id", "url", "display", "catalog_mcp", "status", "capability")
 
 
 class McpServerParamSerializer(NetBoxModelSerializer):
@@ -680,11 +683,11 @@ class McpServerParamSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = McpServerParam
-        fields = ["id", "url", "display", "mcp_server", "key", "value", *_META]
-        brief_fields = ["id", "url", "display", "key", "value"]
+        fields = ("id", "url", "display", "mcp_server", "key", "value", *_META)
+        brief_fields = ("id", "url", "display", "key", "value")
 
 
-from ..models import SecretReference  # noqa: E402  (N8)
+from ..models import SecretReference
 
 
 class SecretReferenceSerializer(NetBoxModelSerializer):
@@ -694,7 +697,7 @@ class SecretReferenceSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = SecretReference
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -706,8 +709,8 @@ class SecretReferenceSerializer(NetBoxModelSerializer):
             "field",
             "description",
             *_META,
-        ]
-        brief_fields = ["id", "url", "display", "key", "path"]
+        )
+        brief_fields = ("id", "url", "display", "key", "path")
 
     @extend_schema_field(serializers.JSONField(allow_null=True))
     def get_assigned_object(self, obj):

@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import django_tables2 as tables
 from netbox.tables import NetBoxTable, columns
+
 from .models import (
     CatalogConfigParam,
     CatalogCredential,
@@ -17,11 +18,11 @@ from .models import (
     HostRoleAssignment,
     HostRoleAssignmentVar,
     HostRoleParam,
+    InstanceOpenBaoPath,
     Integration,
     IntegrationCatalog,
     IntegrationCatalogParam,
     IntegrationParam,
-    InstanceOpenBaoPath,
     McpServer,
     McpServerParam,
     RotationPolicy,
@@ -608,7 +609,7 @@ class McpServerParamTable(NetBoxTable):
         default_columns = ("mcp_server", "key", "value")
 
 
-from .models import SecretReference  # noqa: E402  (N8)
+from .models import SecretReference
 
 
 class SecretReferenceTable(NetBoxTable):

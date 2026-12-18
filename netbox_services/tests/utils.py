@@ -5,6 +5,7 @@ idempotent ClusterType/Cluster (the same pattern as netbox-guests); ``make_catal
 ``create_test_device``. ``make_role`` / ``make_assignment`` build the host-role layer."""
 
 from virtualization.models import Cluster, ClusterType, VirtualMachine
+
 from ..models import (
     CatalogMcpServer,
     HostRole,

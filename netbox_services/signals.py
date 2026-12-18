@@ -20,6 +20,7 @@ from .models import Integration, ServiceInstance, ServiceInstanceConfigValue, va
 
 @receiver(pre_save, sender=Integration)
 def _enforce_integration_cardinality(sender, instance, **kwargs):
+    del sender
     validate_integration_cardinality(instance)
 
 
@@ -38,17 +39,20 @@ def _instance_vm_id(instance):
 
 @receiver(post_save, sender=VirtualMachine)
 def _vm_saved(sender, instance, **kwargs):
+    del sender
     _derive_after_commit(instance.pk)
 
 
 @receiver(post_save, sender=ServiceInstance)
 def _instance_saved(sender, instance, **kwargs):
+    del sender
     _derive_after_commit(_instance_vm_id(instance))
 
 
 @receiver(post_save, sender=ServiceInstanceConfigValue)
 @receiver(post_delete, sender=ServiceInstanceConfigValue)
 def _config_value_changed(sender, instance, **kwargs):
+    del sender
     parent = ServiceInstance.objects.filter(pk=instance.instance_id).first()
     _derive_after_commit(_instance_vm_id(parent) if parent else None)
 
@@ -64,4 +68,5 @@ def connect_guest_profile():
 
 
 def _profile_saved(sender, instance, **kwargs):
+    del sender
     _derive_after_commit(instance.virtual_machine_id)
