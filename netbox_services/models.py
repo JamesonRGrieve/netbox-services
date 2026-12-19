@@ -1161,6 +1161,7 @@ class RotationPolicy(NetBoxModel):
     class Meta:
         ordering: ClassVar[list[str]] = ["instance", "name"]
         verbose_name = "Rotation Policy"
+        verbose_name_plural = "Rotation Policies"
         constraints = (
             models.UniqueConstraint(
                 fields=["instance", "name"], name="netbox_services_rotationpolicy_unique_instance_name"
