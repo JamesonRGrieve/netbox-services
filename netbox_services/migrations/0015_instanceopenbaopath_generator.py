@@ -1,4 +1,6 @@
 from __future__ import annotations
+from typing import TYPE_CHECKING
+
 
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Hand-authored migration (NetBox disables makemigrations in production). Verify with:
@@ -8,13 +10,16 @@ from __future__ import annotations
 # (operator 2026-11-25 via Tofu: "A plugin field"; OMG-SECRET-MARKER-SPEC e91f05f5).
 from django.db import migrations, models
 
+if TYPE_CHECKING:
+    from django.db.migrations.operations.base import Operation
+
 
 class Migration(migrations.Migration):
     dependencies: list[tuple[str, str]] = [
         ("netbox_services", "0014_external_instances_install_tier"),
     ]
 
-    operations = [
+    operations: list[Operation] = [
         migrations.AddField(
             model_name="instanceopenbaopath",
             name="generator",

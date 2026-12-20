@@ -1,4 +1,6 @@
 from __future__ import annotations
+from typing import TYPE_CHECKING
+
 
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Hand-authored migration (NetBox disables makemigrations in production). Verify with:
@@ -8,13 +10,16 @@ from __future__ import annotations
 # pair reads primary / False until set.
 from django.db import migrations, models
 
+if TYPE_CHECKING:
+    from django.db.migrations.operations.base import Operation
+
 
 class Migration(migrations.Migration):
     dependencies: list[tuple[str, str]] = [
         ("netbox_services", "0008_configvalue_value_text"),
     ]
 
-    operations = [
+    operations: list[Operation] = [
         migrations.AddField(
             model_name="hamirror",
             name="active_node",
