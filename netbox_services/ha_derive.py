@@ -176,8 +176,7 @@ def _mirror_interface(policy: HAMirrorPolicy, vm: VirtualMachine, mirror: Virtua
     if mirror.primary_ip4_id is not None:
         return
     primary_ip = vm.primary_ip4
-    if primary_ip is None:
-        return
+    assert primary_ip is not None, "derive_mirror() skips a primary without an address"
     address = mirror_address(policy, primary_ip.address)
     ip = IPAddress.objects.filter(address=address, vrf=policy.prefix.vrf).first()
     if ip is None:

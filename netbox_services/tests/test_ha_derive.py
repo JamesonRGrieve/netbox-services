@@ -314,11 +314,11 @@ class DeriveMirrorTest(_Fleet):
         self.assertEqual(derive_mirror(self.policy, bare), [])
         self.assertFalse(VirtualMachine.objects.filter(cluster=self.target, name__startswith="mirror-").exists())
 
-    def test_a_primary_without_an_address_gets_a_mirror_without_one(self) -> None:
+    def test_a_primary_without_an_address_is_not_mirrored(self) -> None:
         self.vm.primary_ip4 = None
         self.vm.save()
-        derive_mirror(self.policy, self.vm)
-        self.assertIsNone(self.mirror().primary_ip4)
+        self.assertEqual(derive_mirror(self.policy, self.vm), [])
+        self.assertFalse(VirtualMachine.objects.filter(name="mirror-wp-chinook").exists())
 
     def test_an_address_already_on_the_mirror_becomes_its_primary_again(self) -> None:
         derive_mirror(self.policy, self.vm)
