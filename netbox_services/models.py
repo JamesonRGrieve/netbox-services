@@ -59,6 +59,8 @@ from .choices import (
 from .validators import validate_openbao_ref
 
 if TYPE_CHECKING:
+    from datetime import datetime
+
     from django.db.models import QuerySet
     from django.db.models.manager import RelatedManager
     from virtualization.models import VirtualMachine
@@ -681,7 +683,7 @@ class InstanceOpenBaoPath(NetBoxModel):
                 )
 
     @property
-    def effective_field(self):
+    def effective_field(self) -> str:
         """The key read inside the secret at ``path``: ``field``, else ``key``."""
         return self.field or self.key
 
@@ -1273,8 +1275,8 @@ class RotationPolicy(NetBoxModel):
     cadence_days: models.PositiveIntegerField[int | None] = models.PositiveIntegerField(
         null=True, blank=True, help_text="Null = on-demand/manual only."
     )
-    last_rotated_at = models.DateTimeField(null=True, blank=True)
-    next_due_at = models.DateTimeField(null=True, blank=True)
+    last_rotated_at: models.DateTimeField[datetime | None] = models.DateTimeField(null=True, blank=True)
+    next_due_at: models.DateTimeField[datetime | None] = models.DateTimeField(null=True, blank=True)
     trigger_version: models.PositiveBigIntegerField[int] = models.PositiveBigIntegerField(
         default=0,
         help_text="Incremented to force an out-of-cadence run; automation writes it back.",
@@ -1701,17 +1703,17 @@ class McpServer(NetBoxModel):
         return ServiceInstanceStatusChoices.colors.get(self.status)
 
     @property
-    def effective_transport(self):
+    def effective_transport(self) -> str:
         """Declared transport, falling back to the catalog default."""
         return self.transport or self.catalog_mcp.transport
 
     @property
-    def effective_version(self):
+    def effective_version(self) -> str:
         """Declared version, falling back to the catalog default (blank = track latest)."""
         return self.version or self.catalog_mcp.default_version
 
     @property
-    def capability(self):
+    def capability(self) -> str:
         """Trust level is a property of the companion TYPE — never overridable per instance, so an
         instance cannot quietly widen a read-only companion into a mutating one."""
         return self.catalog_mcp.capability
