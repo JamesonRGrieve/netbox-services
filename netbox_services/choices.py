@@ -2,7 +2,14 @@
 """Choice sets for the service catalog + instance models. Protocol for catalog ports reuses
 core ``ipam.choices.ServiceProtocolChoices`` (not duplicated here)."""
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any, ClassVar
+
 from utilities.choices import ChoiceSet
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 
 class ServiceInstanceStatusChoices(ChoiceSet):
@@ -13,7 +20,7 @@ class ServiceInstanceStatusChoices(ChoiceSet):
     OFFLINE = "offline"
     FAILED = "failed"
     DECOMMISSIONING = "decommissioning"
-    CHOICES = (
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
         (STAGED, "Staged", "blue"),
         (ACTIVE, "Active", "green"),
         (OFFLINE, "Offline", "gray"),
@@ -28,7 +35,7 @@ class ProviderScopeChoices(ChoiceSet):
 
     SHARED = "shared"
     DEDICATED = "dedicated"
-    CHOICES = ((SHARED, "Shared", "green"), (DEDICATED, "Dedicated", "orange"))
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = ((SHARED, "Shared", "green"), (DEDICATED, "Dedicated", "orange"))
 
 
 class HAStrategyChoices(ChoiceSet):
@@ -39,7 +46,7 @@ class HAStrategyChoices(ChoiceSet):
     CONTENT_RSYNC = "content_rsync"
     MARIADB_MASTER_MASTER = "mariadb_master_master"
     NONE = "none"
-    CHOICES = (
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
         (CONTENT_RSYNC, "Content rsync", "blue"),
         (MARIADB_MASTER_MASTER, "MariaDB master-master", "purple"),
         (NONE, "None", "gray"),
@@ -52,7 +59,7 @@ class HAActiveNodeChoices(ChoiceSet):
 
     PRIMARY = "primary"
     MIRROR = "mirror"
-    CHOICES = ((PRIMARY, "Primary", "green"), (MIRROR, "Mirror", "orange"))
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = ((PRIMARY, "Primary", "green"), (MIRROR, "Mirror", "orange"))
 
 
 class MirrorModeChoices(ChoiceSet):
@@ -63,7 +70,11 @@ class MirrorModeChoices(ChoiceSet):
     COPY = "copy"
     OMIT = "omit"
     FIXED = "fixed"
-    CHOICES = ((COPY, "Copy", "green"), (OMIT, "Omit", "gray"), (FIXED, "Fixed", "orange"))
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
+        (COPY, "Copy", "green"),
+        (OMIT, "Omit", "gray"),
+        (FIXED, "Fixed", "orange"),
+    )
 
 
 class DistroChoices(ChoiceSet):
@@ -72,7 +83,11 @@ class DistroChoices(ChoiceSet):
     DEBIAN = "debian"
     ALPINE = "alpine"
     REDHAT = "redhat"
-    CHOICES = ((DEBIAN, "Debian", "red"), (ALPINE, "Alpine", "blue"), (REDHAT, "RedHat", "orange"))
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
+        (DEBIAN, "Debian", "red"),
+        (ALPINE, "Alpine", "blue"),
+        (REDHAT, "RedHat", "orange"),
+    )
 
 
 class DatabaseTypeChoices(ChoiceSet):
@@ -82,7 +97,7 @@ class DatabaseTypeChoices(ChoiceSet):
     MARIADB = "mariadb"
     MYSQL = "mysql"
     SQLITE = "sqlite"
-    CHOICES = (
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
         (POSTGRESQL, "PostgreSQL"),
         (MARIADB, "MariaDB"),
         (MYSQL, "MySQL"),
@@ -98,7 +113,7 @@ class ExtensionKindChoices(ChoiceSet):
     THEME = "theme"
     APP = "app"
     MODULE = "module"
-    CHOICES = (
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
         (PLUGIN, "Plugin", "blue"),
         (THEME, "Theme", "purple"),
         (APP, "App", "green"),
@@ -126,7 +141,7 @@ class IntegrationParamValueTypeChoices(ChoiceSet):
     FLOAT = "float"
     SECRET = "secret"
     SECRET_REF = "secret_ref"
-    CHOICES = (
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
         (STRING, "String", "gray"),
         (INT, "Integer", "blue"),
         (BOOL, "Boolean", "purple"),
@@ -146,7 +161,7 @@ class McpTransportChoices(ChoiceSet):
 
     STDIO = "stdio"
     HTTP = "http"
-    CHOICES = ((STDIO, "stdio", "gray"), (HTTP, "Streamable HTTP", "blue"))
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = ((STDIO, "stdio", "gray"), (HTTP, "Streamable HTTP", "blue"))
 
 
 class McpCapabilityChoices(ChoiceSet):
@@ -158,7 +173,10 @@ class McpCapabilityChoices(ChoiceSet):
 
     READ_ONLY = "read_only"
     READ_WRITE = "read_write"
-    CHOICES = ((READ_ONLY, "Read-only", "green"), (READ_WRITE, "Read-write", "red"))
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
+        (READ_ONLY, "Read-only", "green"),
+        (READ_WRITE, "Read-write", "red"),
+    )
 
 
 class McpSourceTypeChoices(ChoiceSet):
@@ -169,7 +187,7 @@ class McpSourceTypeChoices(ChoiceSet):
     PYPI = "pypi"
     OCI = "oci"
     DISTRO = "distro"
-    CHOICES = (
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
         (GIT, "Git", "blue"),
         (PYPI, "PyPI", "purple"),
         (OCI, "OCI image", "cyan"),
@@ -193,7 +211,7 @@ class SecretKindChoices(ChoiceSet):
     DB_SERVICE_ACCOUNT = "db_service_account"
     SEAL_KEY = "seal_key"
     APPROLE_SECRET_ID = "approle_secret_id"
-    CHOICES = (
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
         (ADMIN_PASSWORD, "Admin password", "red"),
         (API_TOKEN, "API token", "blue"),
         (SIGNING_KEY, "Signing key", "purple"),
@@ -219,7 +237,7 @@ class ExtensionInstallTierChoices(ChoiceSet):
     DEPENDENT = "dependent"
     LAST = "last"
     AFTER_LAST = "after_last"
-    CHOICES = (
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
         (FRAMEWORK, "Framework", "red"),
         (SITE, "Site", "blue"),
         (DEPENDENT, "Dependent", "purple"),
@@ -244,7 +262,7 @@ class InstanceOpenBaoPathGeneratorChoices(ChoiceSet):
     ED25519 = "ed25519"
     ED25519_PUBLIC = "ed25519_public"
     CONFIG = "config"
-    CHOICES = (
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
         (SUPPLIED, "Supplied", "gray"),
         (ALNUM32, "32 letters and digits", "blue"),
         (POLICY32, "32 chars, lower/upper/digit/special (-_.)", "purple"),
