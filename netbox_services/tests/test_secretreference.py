@@ -19,11 +19,11 @@ from .utils import make_vm
 
 
 class ValidateOpenBaoRefTest(TestCase):
-    def test_accepts_paths_and_blank(self):
+    def test_accepts_paths_and_blank(self) -> None:
         for value in ("", "svc/app/admin", "prod/zephyrex/host/fw1"):
             validate_openbao_ref(value)
 
-    def test_rejects_urls_literals_and_bare_words(self):
+    def test_rejects_urls_literals_and_bare_words(self) -> None:
         for value in ("https://bao/v1/x", "root@host/x", "hunter2"):
             with self.assertRaises(ValidationError):
                 validate_openbao_ref(value)
@@ -31,27 +31,27 @@ class ValidateOpenBaoRefTest(TestCase):
 
 class SecretReferenceModelTest(TestCase):
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cls.device = create_test_device("sr-dev")
         cls.tenant = Tenant.objects.create(name="SR Tenant", slug="sr-tenant")
 
-    def test_any_object_and_str(self):
+    def test_any_object_and_str(self) -> None:
         ref = SecretReference.objects.create(assigned_object=self.tenant, key="admin", path="tenant/sr/admin")
         ref.full_clean()
         self.assertEqual(str(ref), "SR Tenant: admin")
         self.assertEqual(ref.assigned_object, self.tenant)
 
-    def test_rejects_inline_secret(self):
+    def test_rejects_inline_secret(self) -> None:
         with self.assertRaises(ValidationError):
             SecretReference(assigned_object=self.device, key="admin", path="hunter2").full_clean()
 
-    def test_rejects_missing_object(self):
+    def test_rejects_missing_object(self) -> None:
         ref = SecretReference(assigned_object=self.device, key="admin", path="dev/sr/admin")
         ref.assigned_object_id = 999999
         with self.assertRaises(ValidationError):
             ref.full_clean()
 
-    def test_one_key_per_object(self):
+    def test_one_key_per_object(self) -> None:
         SecretReference.objects.create(assigned_object=self.device, key="ssh", path="dev/sr/ssh")
         SecretReference.objects.create(assigned_object=self.tenant, key="ssh", path="tenant/sr/ssh")
         with self.assertRaises(IntegrityError), transaction.atomic():
@@ -64,7 +64,7 @@ class SecretReferenceAPITest(CRUDTestBase):
     bulk_update_data: ClassVar[Any] = {"description": "bulk"}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         device = create_test_device("sr-api")
         for i in range(3):
             SecretReference.objects.create(assigned_object=device, key=f"k{i}", path=f"dev/sr-api/k{i}")
@@ -86,13 +86,13 @@ class SecretReferenceAPITest(CRUDTestBase):
             },
         ]
 
-    def test_rejects_inline_secret(self):
+    def test_rejects_inline_secret(self) -> None:
         self.add_permissions("netbox_services.add_secretreference")
         data = {**self.create_data[0], "key": "bad", "path": "hunter2"}
         response = self.client.post(self._get_list_url(), data, format="json", **self.header)
         self.assertEqual(response.status_code, 400)
 
-    def test_assigned_object_is_rendered(self):
+    def test_assigned_object_is_rendered(self) -> None:
         self.add_permissions("netbox_services.view_secretreference")
         ref = SecretReference.objects.first()
         response = self.client.get(self._get_detail_url(ref), **self.header)
@@ -101,7 +101,7 @@ class SecretReferenceAPITest(CRUDTestBase):
 
 class SecretReferenceFilterSetTest(TestCase):
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cls.device = create_test_device("srf-dev")
         cls.vm = make_vm("srf-vm")
         cls.tenant = Tenant.objects.create(name="SRF", slug="srf")
@@ -114,7 +114,7 @@ class SecretReferenceFilterSetTest(TestCase):
     def _keys(self, params: dict[str, Any]) -> set[str]:
         return set(SecretReferenceFilterSet(params, SecretReference.objects.all()).qs.values_list("key", flat=True))
 
-    def test_filters(self):
+    def test_filters(self) -> None:
         self.assertEqual(self._keys({"device_id": [self.device.pk]}), {"ssh"})
         self.assertEqual(self._keys({"virtual_machine_id": [self.vm.pk]}), {"admin"})
         self.assertEqual(self._keys({"tenant_id": [self.tenant.pk]}), {"api"})

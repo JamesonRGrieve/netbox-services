@@ -54,7 +54,7 @@ class CRUDTestBase(
     view_namespace = "plugins-api:netbox_services"
 
     @classmethod
-    def setUpClass(cls):
+    def setUpClass(cls) -> None:
         if cls is CRUDTestBase:
             raise unittest.SkipTest("abstract API test base")
         super().setUpClass()
@@ -66,7 +66,7 @@ class ServiceCatalogAPITest(CRUDTestBase):
     bulk_update_data: ClassVar[Any] = {"tier": 2}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         for n in ("forgejo", "openbao", "authentik"):
             make_catalog(n)
         cls.create_data = [
@@ -82,7 +82,7 @@ class CatalogCredentialAPITest(CRUDTestBase):
     bulk_update_data: ClassVar[Any] = {"length": 32}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cat = make_catalog("authentik")
         CatalogCredential.objects.bulk_create(
             [CatalogCredential(catalog=cat, cred_id=f"c{i}", deploy_var=f"v{i}") for i in range(3)]
@@ -100,7 +100,7 @@ class CatalogTokenAPITest(CRUDTestBase):
     bulk_update_data: ClassVar[Any] = {"output_var": "out_file"}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cat = make_catalog("openbao")
         CatalogToken.objects.bulk_create(
             [CatalogToken(catalog=cat, name=f"t{i}", output_var=f"o{i}") for i in range(3)]
@@ -118,7 +118,7 @@ class CatalogSecondaryPortAPITest(CRUDTestBase):
     bulk_update_data: ClassVar[Any] = {"name": "renamed"}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cat = make_catalog("forgejo")
         CatalogSecondaryPort.objects.bulk_create(
             [CatalogSecondaryPort(catalog=cat, port=p, name=f"p{p}") for p in (2200, 2201, 2202)]
@@ -136,7 +136,7 @@ class IntegrationCatalogAPITest(CRUDTestBase):
     bulk_update_data: ClassVar[Any] = {"provider_scope": "dedicated"}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cat = make_catalog("authentik")
         IntegrationCatalog.objects.bulk_create(
             [IntegrationCatalog(catalog=cat, type=f"svc{i}", requires_service=f"svc{i}") for i in range(3)]
@@ -154,7 +154,7 @@ class IntegrationCatalogParamAPITest(CRUDTestBase):
     bulk_update_data: ClassVar[Any] = {"required": True}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         icat = IntegrationCatalog.objects.create(
             catalog=make_catalog("authentik"), type="openbao", requires_service="openbao"
         )
@@ -179,7 +179,7 @@ class CatalogConfigParamAPITest(CRUDTestBase):
     bulk_update_data: ClassVar[Any] = {"required": True}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cat = make_catalog("forgejo")
         CatalogConfigParam.objects.bulk_create(
             [
@@ -214,7 +214,7 @@ class CatalogExtensionAPITest(CRUDTestBase):
     bulk_update_data: ClassVar[Any] = {"required": True}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cat = make_catalog("wordpress")
         CatalogExtension.objects.bulk_create(
             [CatalogExtension(catalog=cat, kind=ExtensionKindChoices.PLUGIN, name=f"plugin{i}") for i in range(3)]
@@ -232,7 +232,7 @@ class CatalogTestStateAPITest(CRUDTestBase):
     bulk_update_data: ClassVar[Any] = {"install": True}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         c1, c2, c3 = make_catalog("a"), make_catalog("b"), make_catalog("c")
         CatalogTestState.objects.bulk_create(
             [
@@ -254,7 +254,7 @@ class CatalogTestIntegrationAPITest(CRUDTestBase):
     bulk_update_data: ClassVar[Any] = {"passed": True}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         ts = CatalogTestState.objects.create(catalog=make_catalog("nextcloud"), distro="debian")
         CatalogTestIntegration.objects.bulk_create(
             [CatalogTestIntegration(test_state=ts, provider_service=f"p{i}") for i in range(3)]
@@ -272,7 +272,7 @@ class ServiceInstanceAPITest(CRUDTestBase):
     bulk_update_data: ClassVar[Any] = {"status": "active"}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cat = make_catalog("forgejo")
         for i in range(3):
             make_instance(cat, parent=make_vm(f"vm-existing-{i}"), hostname=f"existing-{i}")
@@ -296,7 +296,7 @@ class ServiceInstanceAPITest(CRUDTestBase):
             {"catalog": cat.pk, "parent_object_type": ct, "parent_object_id": vms[2].pk, "hostname": "n2"},
         ]
 
-    def test_catalog_fk_fields_denormalized(self):
+    def test_catalog_fk_fields_denormalized(self) -> None:
         """The catalog FK's provider-contract fields (playbook / default_port /
         requires_database) are denormalized onto the instance, so the tofu-services
         reader resolves them in a single fetch — no separate catalog GET."""
@@ -317,7 +317,7 @@ class ServiceInstanceAPITest(CRUDTestBase):
         self.assertIsNone(response.data["catalog_install_memory"])
         self.assertIsNone(response.data["catalog_install_cores"])
 
-    def test_catalog_install_size_denormalized(self):
+    def test_catalog_install_size_denormalized(self) -> None:
         """The catalog's build-time size rides on the instance, so hv/pve can size a
         staged guest for its build in the same single fetch."""
         self.add_permissions("netbox_services.view_serviceinstance")
@@ -339,7 +339,7 @@ class ExternalServiceInstanceAPITest(CRUDTestBase):
     bulk_update_data: ClassVar[Any] = {"status": "active"}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cls.square = make_catalog("square", external=True, default_port=None, playbook="")
         for i in range(3):
             ServiceInstance.objects.create(catalog=cls.square, hostname=f"existing-{i}")
@@ -354,7 +354,7 @@ class ExternalServiceInstanceAPITest(CRUDTestBase):
             },
         ]
 
-    def test_external_flag_denormalized_and_parent_null(self):
+    def test_external_flag_denormalized_and_parent_null(self) -> None:
         self.add_permissions("netbox_services.view_serviceinstance")
         inst = ServiceInstance.objects.get(hostname="existing-0")
         url = reverse("plugins-api:netbox_services-api:serviceinstance-detail", kwargs={"pk": inst.pk})
@@ -363,14 +363,14 @@ class ExternalServiceInstanceAPITest(CRUDTestBase):
         self.assertIsNone(data["parent"])
         self.assertIsNone(data["parent_object_type"])
 
-    def test_hosted_instance_without_parent_is_refused(self):
+    def test_hosted_instance_without_parent_is_refused(self) -> None:
         self.add_permissions("netbox_services.add_serviceinstance")
         forgejo = make_catalog("forgejo")
         url = reverse("plugins-api:netbox_services-api:serviceinstance-list")
         r = self.client.post(url, {"catalog": forgejo.pk, "hostname": "git"}, format="json", **self.header)
         self.assertEqual(r.status_code, 400)
 
-    def test_external_instance_with_parent_is_refused(self):
+    def test_external_instance_with_parent_is_refused(self) -> None:
         self.add_permissions("netbox_services.add_serviceinstance")
         vm = make_vm("vm-square")
         url = reverse("plugins-api:netbox_services-api:serviceinstance-list")
@@ -394,7 +394,7 @@ class InstanceOpenBaoPathAPITest(CRUDTestBase):
     bulk_update_data: ClassVar[Any] = {"path": "secret/data/renamed"}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         inst = make_instance(make_catalog("authentik"), hostname="authentik")
         InstanceOpenBaoPath.objects.bulk_create(
             [InstanceOpenBaoPath(instance=inst, key=f"k{i}", path=f"secret/data/k{i}") for i in range(3)]
@@ -406,7 +406,7 @@ class InstanceOpenBaoPathAPITest(CRUDTestBase):
             {"instance": inst.pk, "key": "api_token", "path": "secret/data/authentik/api", "field": "token"},
         ]
 
-    def test_field_defaults_blank_and_round_trips(self):
+    def test_field_defaults_blank_and_round_trips(self) -> None:
         self.add_permissions("netbox_services.view_instanceopenbaopath")
         blank = InstanceOpenBaoPath.objects.get(key="k0")
         self.assertEqual(blank.field, "")
@@ -416,7 +416,7 @@ class InstanceOpenBaoPathAPITest(CRUDTestBase):
         url = reverse("plugins-api:netbox_services-api:instanceopenbaopath-detail", kwargs={"pk": blank.pk})
         self.assertEqual(self.client.get(url, **self.header).data["field"], "password")
 
-    def test_vault_and_effective_vault_round_trip(self):
+    def test_vault_and_effective_vault_round_trip(self) -> None:
         self.add_permissions("netbox_services.view_instanceopenbaopath", "netbox_services.change_instanceopenbaopath")
         home = make_instance(make_catalog("openbao"), hostname="prod-openbao", status="active")
         p = InstanceOpenBaoPath.objects.get(key="k1")
@@ -431,7 +431,7 @@ class InstanceOpenBaoPathAPITest(CRUDTestBase):
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r.data["vault"]["id"], home.pk)
 
-    def test_generator_round_trips_and_filters(self):
+    def test_generator_round_trips_and_filters(self) -> None:
         self.add_permissions("netbox_services.view_instanceopenbaopath", "netbox_services.change_instanceopenbaopath")
         p, twin = InstanceOpenBaoPath.objects.get(key="k2"), InstanceOpenBaoPath.objects.get(key="k0")
         url = reverse("plugins-api:netbox_services-api:instanceopenbaopath-detail", kwargs={"pk": p.pk})
@@ -453,7 +453,7 @@ class InstanceOpenBaoPathAPITest(CRUDTestBase):
         ).data
         self.assertEqual(sorted(r["key"] for r in listed["results"]), ["k0", "k2"])
 
-    def test_new_generator_values_round_trip(self):
+    def test_new_generator_values_round_trip(self) -> None:
         self.add_permissions("netbox_services.view_instanceopenbaopath", "netbox_services.change_instanceopenbaopath")
 
         def url(p: InstanceOpenBaoPath) -> str:
@@ -496,7 +496,7 @@ class ServiceInstanceConfigValueAPITest(CRUDTestBase):
     bulk_update_data: ClassVar[Any] = {"value": "changed"}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cat = make_catalog("forgejo")
         # STRING params so every created/updated value parses; distinct params so (instance, param)
         # stays unique. API create runs full_clean(), so each param must belong to the instance's type.
@@ -520,7 +520,7 @@ class ServiceInstanceConfigValueAPITest(CRUDTestBase):
         )
         cls.inst = inst
 
-    def test_value_whitespace_is_preserved(self):
+    def test_value_whitespace_is_preserved(self) -> None:
         # A value can be a whole config file; the API must store it byte-for-byte. DRF trims by
         # default, which dropped every file's trailing newline and made each adopted file a diff.
         self.add_permissions("netbox_services.add_serviceinstanceconfigvalue")
@@ -542,7 +542,7 @@ class ServiceInstanceExtensionAPITest(CRUDTestBase):
     bulk_update_data: ClassVar[Any] = {"enabled": False}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         inst = make_instance(make_catalog("wordpress"), hostname="wp")
         ServiceInstanceExtension.objects.bulk_create(
             [
@@ -579,7 +579,7 @@ class IntegrationAPITest(CRUDTestBase):
     bulk_update_data: ClassVar[Any] = {"description": "updated"}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         openbao = make_catalog("openbao")
         authentik = make_catalog("authentik")
         IntegrationCatalog.objects.create(catalog=authentik, type="openbao", requires_service="openbao")
@@ -602,7 +602,7 @@ class IntegrationParamAPITest(CRUDTestBase):
     bulk_update_data: ClassVar[Any] = {"value": "changed"}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         authentik = make_catalog("authentik")
         openbao = make_catalog("openbao")
         icat = IntegrationCatalog.objects.create(catalog=authentik, type="openbao", requires_service="openbao")
@@ -635,7 +635,7 @@ class HAMirrorAPITest(CRUDTestBase):
     brief_fields: ClassVar[Any] = ["display", "id", "mirror", "primary", "url"]
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         wp = make_catalog("wordpress")
         primaries = [make_instance(wp, hostname=f"wp-p{i}") for i in range(6)]
         mirrors = [make_instance(wp, hostname=f"wp-m{i}") for i in range(6)]
@@ -659,7 +659,7 @@ class HAMirrorPolicyAPITest(CRUDTestBase):
     bulk_update_data: ClassVar[Any] = {"enabled": False, "replication_semi_sync": False}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         ctype = ClusterType.objects.create(name="PVE", slug="pve")
         source = Cluster.objects.create(name="omg-proxmox", type=ctype)
         target = Cluster.objects.create(name="backup", type=ctype)
@@ -706,7 +706,7 @@ class HostRoleAPITest(CRUDTestBase):
     bulk_update_data: ClassVar[Any] = {"idempotent": False}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         for n in ("wire_fail2ban", "wire_aide", "wire_rkhunter"):
             make_role(n)
         cls.create_data = [
@@ -722,7 +722,7 @@ class RotationPolicyAPITest(CRUDTestBase):
     bulk_update_data: ClassVar[Any] = {"enabled": False}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         catalog = make_catalog("postgres")
         role = make_role("rotate-postgres-role")
         instances = [make_instance(catalog, hostname=f"postgres-{i}") for i in range(6)]
@@ -756,7 +756,7 @@ class HostRoleParamAPITest(CRUDTestBase):
     bulk_update_data: ClassVar[Any] = {"required": True}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         role = make_role("harden_php_ini")
         HostRoleParam.objects.bulk_create(
             [
@@ -777,7 +777,7 @@ class HostRoleAssignmentAPITest(CRUDTestBase):
     bulk_update_data: ClassVar[Any] = {"enabled": False}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         role = make_role("wire_fail2ban")
         for i in range(3):
             make_assignment(role, target=make_vm(f"vm-existing-hr-{i}"), order=i)
@@ -796,7 +796,7 @@ class HostRoleAssignmentVarAPITest(CRUDTestBase):
     bulk_update_data: ClassVar[Any] = {"value": "changed"}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         role = make_role("harden_php_ini")
         params = [
             HostRoleParam.objects.create(role=role, key=f"k{i}", value_type=IntegrationParamValueTypeChoices.STRING)

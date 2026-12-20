@@ -59,28 +59,28 @@ class ServiceCatalogFilterTest(TestCase):
     filterset = ServiceCatalogFilterSet
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         make_catalog("forgejo", tier=1, requires_gpu=False)
         make_catalog("vllm", tier=2, requires_gpu=True, ha_strategy=HAStrategyChoices.NONE)
         make_catalog("wordpress", tier=1, ha_strategy=HAStrategyChoices.CONTENT_RSYNC)
 
-    def test_name(self):
+    def test_name(self) -> None:
         self.assertEqual(self.filterset({"name": ["forgejo"]}, self.queryset).qs.count(), 1)
 
-    def test_requires_gpu(self):
+    def test_requires_gpu(self) -> None:
         self.assertEqual(self.filterset({"requires_gpu": True}, self.queryset).qs.count(), 1)
 
-    def test_external(self):
+    def test_external(self) -> None:
         make_catalog("square", external=True)
         self.assertEqual(self.filterset({"external": True}, self.queryset).qs.count(), 1)
         self.assertEqual(self.filterset({"external": False}, self.queryset).qs.count(), 3)
 
-    def test_ha_strategy(self):
+    def test_ha_strategy(self) -> None:
         self.assertEqual(
             self.filterset({"ha_strategy": [HAStrategyChoices.CONTENT_RSYNC]}, self.queryset).qs.count(), 1
         )
 
-    def test_search(self):
+    def test_search(self) -> None:
         self.assertEqual(self.filterset({"q": "word"}, self.queryset).qs.count(), 1)
 
 
@@ -89,22 +89,22 @@ class IntegrationCatalogFilterTest(TestCase):
     filterset = IntegrationCatalogFilterSet
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cat = make_catalog("authentik")
         IntegrationCatalog.objects.create(
             catalog=cat, type="openbao", requires_service="openbao", provider_scope=ProviderScopeChoices.DEDICATED
         )
         IntegrationCatalog.objects.create(catalog=cat, type="alloy", requires_service="alloy")
 
-    def test_catalog_by_name(self):
+    def test_catalog_by_name(self) -> None:
         self.assertEqual(self.filterset({"catalog": ["authentik"]}, self.queryset).qs.count(), 2)
 
-    def test_provider_scope(self):
+    def test_provider_scope(self) -> None:
         self.assertEqual(
             self.filterset({"provider_scope": [ProviderScopeChoices.DEDICATED]}, self.queryset).qs.count(), 1
         )
 
-    def test_requires_service(self):
+    def test_requires_service(self) -> None:
         self.assertEqual(self.filterset({"requires_service": ["openbao"]}, self.queryset).qs.count(), 1)
 
 
@@ -113,7 +113,7 @@ class IntegrationCatalogParamFilterTest(TestCase):
     filterset = IntegrationCatalogParamFilterSet
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         icat = IntegrationCatalog.objects.create(
             catalog=make_catalog("authentik"), type="openbao", requires_service="openbao"
         )
@@ -134,21 +134,21 @@ class IntegrationCatalogParamFilterTest(TestCase):
             secret=True,
         )
 
-    def test_integration_catalog_id(self):
+    def test_integration_catalog_id(self) -> None:
         self.assertEqual(self.filterset({"integration_catalog_id": [self.icat.pk]}, self.queryset).qs.count(), 3)
 
-    def test_value_type(self):
+    def test_value_type(self) -> None:
         self.assertEqual(
             self.filterset({"value_type": [IntegrationParamValueTypeChoices.LIST]}, self.queryset).qs.count(), 1
         )
 
-    def test_required(self):
+    def test_required(self) -> None:
         self.assertEqual(self.filterset({"required": True}, self.queryset).qs.count(), 1)
 
-    def test_secret(self):
+    def test_secret(self) -> None:
         self.assertEqual(self.filterset({"secret": True}, self.queryset).qs.count(), 1)
 
-    def test_search_key(self):
+    def test_search_key(self) -> None:
         self.assertEqual(self.filterset({"q": "db_index"}, self.queryset).qs.count(), 1)
 
 
@@ -157,7 +157,7 @@ class CatalogConfigParamFilterTest(TestCase):
     filterset = CatalogConfigParamFilterSet
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cls.cat = make_catalog("forgejo")
         CatalogConfigParam.objects.create(
             catalog=cls.cat,
@@ -178,21 +178,21 @@ class CatalogConfigParamFilterTest(TestCase):
             secret=True,
         )
 
-    def test_catalog_by_name(self):
+    def test_catalog_by_name(self) -> None:
         self.assertEqual(self.filterset({"catalog": ["forgejo"]}, self.queryset).qs.count(), 3)
 
-    def test_value_type(self):
+    def test_value_type(self) -> None:
         self.assertEqual(
             self.filterset({"value_type": [IntegrationParamValueTypeChoices.LIST]}, self.queryset).qs.count(), 1
         )
 
-    def test_required(self):
+    def test_required(self) -> None:
         self.assertEqual(self.filterset({"required": True}, self.queryset).qs.count(), 1)
 
-    def test_secret(self):
+    def test_secret(self) -> None:
         self.assertEqual(self.filterset({"secret": True}, self.queryset).qs.count(), 1)
 
-    def test_search_provider_attr(self):
+    def test_search_provider_attr(self) -> None:
         self.assertEqual(self.filterset({"q": "forgejo_service"}, self.queryset).qs.count(), 1)
 
 
@@ -201,7 +201,7 @@ class ServiceInstanceConfigValueFilterTest(TestCase):
     filterset = ServiceInstanceConfigValueFilterSet
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cat = make_catalog("forgejo")
         cls.param = CatalogConfigParam.objects.create(
             catalog=cat,
@@ -211,13 +211,13 @@ class ServiceInstanceConfigValueFilterTest(TestCase):
         cls.instance = make_instance(cat, hostname="forgejo")
         ServiceInstanceConfigValue.objects.create(instance=cls.instance, param=cls.param, value="8")
 
-    def test_instance_id(self):
+    def test_instance_id(self) -> None:
         self.assertEqual(self.filterset({"instance_id": [self.instance.pk]}, self.queryset).qs.count(), 1)
 
-    def test_param_id(self):
+    def test_param_id(self) -> None:
         self.assertEqual(self.filterset({"param_id": [self.param.pk]}, self.queryset).qs.count(), 1)
 
-    def test_search_param_key(self):
+    def test_search_param_key(self) -> None:
         self.assertEqual(self.filterset({"q": "workers"}, self.queryset).qs.count(), 1)
 
 
@@ -226,7 +226,7 @@ class CatalogExtensionFilterTest(TestCase):
     filterset = CatalogExtensionFilterSet
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cls.wp = make_catalog("wordpress")
         CatalogExtension.objects.create(
             catalog=cls.wp,
@@ -245,16 +245,16 @@ class CatalogExtensionFilterTest(TestCase):
             name="woocommerce",
         )
 
-    def test_catalog_by_name(self):
+    def test_catalog_by_name(self) -> None:
         self.assertEqual(self.filterset({"catalog": ["wordpress"]}, self.queryset).qs.count(), 3)
 
-    def test_kind(self):
+    def test_kind(self) -> None:
         self.assertEqual(self.filterset({"kind": [ExtensionKindChoices.PLUGIN]}, self.queryset).qs.count(), 2)
 
-    def test_required(self):
+    def test_required(self) -> None:
         self.assertEqual(self.filterset({"required": True}, self.queryset).qs.count(), 1)
 
-    def test_search_name(self):
+    def test_search_name(self) -> None:
         self.assertEqual(self.filterset({"q": "woocommerce"}, self.queryset).qs.count(), 1)
 
 
@@ -263,7 +263,7 @@ class ServiceInstanceExtensionFilterTest(TestCase):
     filterset = ServiceInstanceExtensionFilterSet
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cls.instance = make_instance(make_catalog("wordpress"), hostname="wp")
         ServiceInstanceExtension.objects.create(
             instance=cls.instance,
@@ -296,13 +296,13 @@ class ServiceInstanceExtensionFilterTest(TestCase):
             position=10,
         )
 
-    def test_instance_id(self):
+    def test_instance_id(self) -> None:
         self.assertEqual(self.filterset({"instance_id": [self.instance.pk]}, self.queryset).qs.count(), 4)
 
-    def test_module(self):
+    def test_module(self) -> None:
         self.assertEqual(self.filterset({"module": ["netbox_dns"]}, self.queryset).qs.count(), 1)
 
-    def test_install_tier(self):
+    def test_install_tier(self) -> None:
         ServiceInstanceExtension.objects.create(
             instance=self.instance,
             kind=ExtensionKindChoices.APP,
@@ -318,29 +318,29 @@ class ServiceInstanceExtensionFilterTest(TestCase):
         self.assertEqual(self.filterset({"install_tier": ["dependent"]}, self.queryset).qs.count(), 1)
         self.assertEqual(self.filterset({"install_tier": ["dependent", "framework"]}, self.queryset).qs.count(), 2)
 
-    def test_position(self):
+    def test_position(self) -> None:
         self.assertEqual(self.filterset({"position": [10]}, self.queryset).qs.count(), 1)
 
-    def test_kind(self):
+    def test_kind(self) -> None:
         self.assertEqual(self.filterset({"kind": [ExtensionKindChoices.PLUGIN]}, self.queryset).qs.count(), 2)
 
-    def test_enabled(self):
+    def test_enabled(self) -> None:
         self.assertEqual(self.filterset({"enabled": True}, self.queryset).qs.count(), 3)
 
-    def test_managed(self):
+    def test_managed(self) -> None:
         self.assertEqual(self.filterset({"managed": False}, self.queryset).qs.count(), 1)
 
-    def test_branch(self):
+    def test_branch(self) -> None:
         self.assertEqual(self.filterset({"branch": ["main"]}, self.queryset).qs.count(), 1)
 
-    def test_source_url(self):
+    def test_source_url(self) -> None:
         url = "https://github.com/JamesonRGrieve/frappe-wordpress-import"
         self.assertEqual(self.filterset({"source_url": [url]}, self.queryset).qs.count(), 1)
 
-    def test_search_matches_source_url(self):
+    def test_search_matches_source_url(self) -> None:
         self.assertEqual(self.filterset({"q": "frappe-wordpress-import"}, self.queryset).qs.count(), 1)
 
-    def test_search_name(self):
+    def test_search_name(self) -> None:
         self.assertEqual(self.filterset({"q": "jetpack"}, self.queryset).qs.count(), 1)
 
 
@@ -349,18 +349,18 @@ class ServiceInstanceFilterTest(TestCase):
     filterset = ServiceInstanceFilterSet
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cls.cat = make_catalog("forgejo")
         make_instance(cls.cat, hostname="fj-1", status=ServiceInstanceStatusChoices.ACTIVE)
         make_instance(cls.cat, hostname="fj-2", status=ServiceInstanceStatusChoices.STAGED)
 
-    def test_catalog_id(self):
+    def test_catalog_id(self) -> None:
         self.assertEqual(self.filterset({"catalog_id": [self.cat.pk]}, self.queryset).qs.count(), 2)
 
-    def test_status(self):
+    def test_status(self) -> None:
         self.assertEqual(self.filterset({"status": [ServiceInstanceStatusChoices.ACTIVE]}, self.queryset).qs.count(), 1)
 
-    def test_search_hostname(self):
+    def test_search_hostname(self) -> None:
         self.assertEqual(self.filterset({"q": "fj-1"}, self.queryset).qs.count(), 1)
 
 
@@ -369,7 +369,7 @@ class IntegrationFilterTest(TestCase):
     filterset = IntegrationFilterSet
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         openbao = make_catalog("openbao")
         authentik = make_catalog("authentik")
         IntegrationCatalog.objects.create(catalog=authentik, type="openbao", requires_service="openbao")
@@ -377,10 +377,10 @@ class IntegrationFilterTest(TestCase):
         provider = make_instance(openbao, hostname="openbao")
         Integration.objects.create(consumer=cls.consumer, provider=provider, type="openbao")
 
-    def test_consumer_id(self):
+    def test_consumer_id(self) -> None:
         self.assertEqual(self.filterset({"consumer_id": [self.consumer.pk]}, self.queryset).qs.count(), 1)
 
-    def test_type(self):
+    def test_type(self) -> None:
         self.assertEqual(self.filterset({"type": ["openbao"]}, self.queryset).qs.count(), 1)
 
 
@@ -389,17 +389,17 @@ class HostRoleFilterTest(TestCase):
     filterset = HostRoleFilterSet
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         make_role("wire_fail2ban", idempotent=True)
         make_role("harden_php_ini", idempotent=False)
 
-    def test_name(self):
+    def test_name(self) -> None:
         self.assertEqual(self.filterset({"name": ["wire_fail2ban"]}, self.queryset).qs.count(), 1)
 
-    def test_idempotent(self):
+    def test_idempotent(self) -> None:
         self.assertEqual(self.filterset({"idempotent": False}, self.queryset).qs.count(), 1)
 
-    def test_search(self):
+    def test_search(self) -> None:
         self.assertEqual(self.filterset({"q": "fail2ban"}, self.queryset).qs.count(), 1)
 
 
@@ -408,7 +408,7 @@ class RotationPolicyFilterTest(TestCase):
     filterset = RotationPolicyFilterSet
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         catalog = make_catalog("postgres")
         cls.role = make_role("rotate-postgres-role")
         cls.consumer = make_instance(make_catalog("forgejo"), hostname="forgejo")
@@ -424,7 +424,7 @@ class RotationPolicyFilterTest(TestCase):
             if i == 0:
                 policy.consumers.add(cls.consumer)
 
-    def test_role_consumer_enabled_and_search(self):
+    def test_role_consumer_enabled_and_search(self) -> None:
         self.assertEqual(self.filterset({"host_role_id": [self.role.pk]}, self.queryset).qs.count(), 2)
         self.assertEqual(self.filterset({"consumer_id": [self.consumer.pk]}, self.queryset).qs.count(), 1)
         self.assertEqual(self.filterset({"enabled": True}, self.queryset).qs.count(), 1)
@@ -436,7 +436,7 @@ class HostRoleParamFilterTest(TestCase):
     filterset = HostRoleParamFilterSet
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cls.role = make_role("harden_php_ini")
         HostRoleParam.objects.create(
             role=cls.role, key="disable_functions", value_type=IntegrationParamValueTypeChoices.STRING
@@ -454,21 +454,21 @@ class HostRoleParamFilterTest(TestCase):
             secret=True,
         )
 
-    def test_role_by_name(self):
+    def test_role_by_name(self) -> None:
         self.assertEqual(self.filterset({"role": ["harden_php_ini"]}, self.queryset).qs.count(), 3)
 
-    def test_value_type(self):
+    def test_value_type(self) -> None:
         self.assertEqual(
             self.filterset({"value_type": [IntegrationParamValueTypeChoices.INT]}, self.queryset).qs.count(), 1
         )
 
-    def test_required(self):
+    def test_required(self) -> None:
         self.assertEqual(self.filterset({"required": True}, self.queryset).qs.count(), 1)
 
-    def test_secret(self):
+    def test_secret(self) -> None:
         self.assertEqual(self.filterset({"secret": True}, self.queryset).qs.count(), 1)
 
-    def test_search_key(self):
+    def test_search_key(self) -> None:
         self.assertEqual(self.filterset({"q": "disable_functions"}, self.queryset).qs.count(), 1)
 
 
@@ -477,15 +477,15 @@ class HostRoleAssignmentFilterTest(TestCase):
     filterset = HostRoleAssignmentFilterSet
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cls.role = make_role("wire_aide")
         make_assignment(cls.role, target=make_vm("vm-wire-aide-1"), enabled=True)
         make_assignment(cls.role, target=make_vm("vm-wire-aide-2"), enabled=False)
 
-    def test_role_id(self):
+    def test_role_id(self) -> None:
         self.assertEqual(self.filterset({"role_id": [self.role.pk]}, self.queryset).qs.count(), 2)
 
-    def test_enabled(self):
+    def test_enabled(self) -> None:
         self.assertEqual(self.filterset({"enabled": True}, self.queryset).qs.count(), 1)
 
 
@@ -494,7 +494,7 @@ class HostRoleAssignmentVarFilterTest(TestCase):
     filterset = HostRoleAssignmentVarFilterSet
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         role = make_role("harden_php_ini")
         cls.param = HostRoleParam.objects.create(
             role=role, key="max_execution_time", value_type=IntegrationParamValueTypeChoices.INT
@@ -502,13 +502,13 @@ class HostRoleAssignmentVarFilterTest(TestCase):
         cls.assignment = make_assignment(role)
         HostRoleAssignmentVar.objects.create(assignment=cls.assignment, param=cls.param, value="90")
 
-    def test_assignment_id(self):
+    def test_assignment_id(self) -> None:
         self.assertEqual(self.filterset({"assignment_id": [self.assignment.pk]}, self.queryset).qs.count(), 1)
 
-    def test_param_id(self):
+    def test_param_id(self) -> None:
         self.assertEqual(self.filterset({"param_id": [self.param.pk]}, self.queryset).qs.count(), 1)
 
-    def test_search_param_key(self):
+    def test_search_param_key(self) -> None:
         self.assertEqual(self.filterset({"q": "max_execution_time"}, self.queryset).qs.count(), 1)
 
 
@@ -517,7 +517,7 @@ class HAMirrorFilterTest(TestCase):
     filterset = HAMirrorFilterSet
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         wp = make_catalog("wordpress")
         pairs = [(make_instance(wp, hostname=f"m{i}"), make_instance(wp, hostname=f"p{i}")) for i in range(3)]
         HAMirror.objects.create(mirror=pairs[0][0], primary=pairs[0][1])
@@ -529,11 +529,11 @@ class HAMirrorFilterTest(TestCase):
             active_node=HAActiveNodeChoices.MIRROR,
         )
 
-    def test_active_node(self):
+    def test_active_node(self) -> None:
         self.assertEqual(self.filterset({"active_node": [HAActiveNodeChoices.MIRROR]}, self.queryset).qs.count(), 1)
         self.assertEqual(self.filterset({"active_node": [HAActiveNodeChoices.PRIMARY]}, self.queryset).qs.count(), 2)
 
-    def test_cloudflare_lb(self):
+    def test_cloudflare_lb(self) -> None:
         self.assertEqual(self.filterset({"cloudflare_lb": True}, self.queryset).qs.count(), 2)
         self.assertEqual(self.filterset({"cloudflare_lb": False}, self.queryset).qs.count(), 1)
 
@@ -543,7 +543,7 @@ class InstanceOpenBaoPathFilterTest(TestCase):
     filterset = InstanceOpenBaoPathFilterSet
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cls.vault = make_instance(make_catalog("openbao"), hostname="boden-openbao")
         inst = make_instance(make_catalog("authentik"), hostname="prod-authentik")
         InstanceOpenBaoPath.objects.create(instance=inst, key="boden_oauth", path="prod/boden/x", vault=cls.vault)
@@ -555,7 +555,7 @@ class InstanceOpenBaoPathFilterTest(TestCase):
             instance=inst, key="root", path="prod/omg/guest/o/svc/root", generator="policy32"
         )
 
-    def test_generator(self):
+    def test_generator(self) -> None:
         def keys(params: dict[str, Any]) -> list[str]:
             return sorted(self.filterset(params, self.queryset).qs.values_list("key", flat=True))
 
@@ -563,7 +563,7 @@ class InstanceOpenBaoPathFilterTest(TestCase):
         self.assertEqual(keys({"generator": ["alnum32", "policy32"]}), ["app", "root"])
         self.assertEqual(keys({"generator__n": ["alnum32", "policy32"]}), ["boden_oauth", "db"])
 
-    def test_vault_id(self):
+    def test_vault_id(self) -> None:
         self.assertEqual(self.filterset({"vault_id": [self.vault.pk]}, self.queryset).qs.get().key, "boden_oauth")
 
 

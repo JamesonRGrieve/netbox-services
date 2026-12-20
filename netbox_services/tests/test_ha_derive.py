@@ -47,7 +47,7 @@ def _cluster(name: str, site: Site) -> Cluster:
 
 class _Fleet(TestCase):
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         GuestProfile = get_model("netbox_guests", "GuestProfile")
         DatabaseServer = get_model("netbox_database", "DatabaseServer")
         omg = Site.objects.create(name="OMG", slug="omg")
@@ -150,7 +150,7 @@ class _Fleet(TestCase):
 
 @NEEDS
 class DeriveMirrorTest(_Fleet):
-    def test_creates_the_whole_mirror(self):
+    def test_creates_the_whole_mirror(self) -> None:
         done = derive_mirror(self.policy, self.vm)
         self.assertTrue(done)
         m = self.mirror()
@@ -211,12 +211,12 @@ class DeriveMirrorTest(_Fleet):
             },
         )
 
-    def test_second_run_writes_nothing(self):
+    def test_second_run_writes_nothing(self) -> None:
         derive_mirror(self.policy, self.vm)
         self.assertEqual(derive_mirror(self.policy, self.vm), [])
         self.assertEqual(VirtualMachine.objects.filter(name="mirror-wp-chinook").count(), 1)
 
-    def test_syncs_primary_changes_and_keeps_mirror_status(self):
+    def test_syncs_primary_changes_and_keeps_mirror_status(self) -> None:
         derive_mirror(self.policy, self.vm)
         m = self.mirror()
         m.status = "active"
@@ -232,7 +232,7 @@ class DeriveMirrorTest(_Fleet):
         values = {cv.param.key: cv.value for cv in self.mirror_instance(self.wp).config_values.all()}
         self.assertEqual(values, {"wordpress_force_ssl_admin": "false", "wordpress_wp_memory_limit": "768M"})
 
-    def test_keeps_an_existing_mirror_address(self):
+    def test_keeps_an_existing_mirror_address(self) -> None:
         derive_mirror(self.policy, self.vm)
         m = self.mirror()
         ip = IPAddress.objects.create(
@@ -245,7 +245,7 @@ class DeriveMirrorTest(_Fleet):
         assert mirror_ip is not None
         self.assertEqual(str(mirror_ip.address), "198.18.0.99/24")
 
-    def test_address_taken_by_another_guest_rolls_back(self):
+    def test_address_taken_by_another_guest_rolls_back(self) -> None:
         other = VirtualMachine.objects.create(name="other", cluster=self.target)
         IPAddress.objects.create(
             address=IPNetwork("198.18.0.20/24"),
@@ -255,7 +255,7 @@ class DeriveMirrorTest(_Fleet):
             derive_mirror(self.policy, self.vm)
         self.assertFalse(VirtualMachine.objects.filter(name="mirror-wp-chinook").exists())
 
-    def test_skips_what_it_must_not_mirror(self):
+    def test_skips_what_it_must_not_mirror(self) -> None:
         self.vm.status = "decommissioning"
         self.assertEqual(derive_mirror(self.policy, self.vm), [])
         self.vm.status = "staged"
@@ -268,13 +268,13 @@ class DeriveMirrorTest(_Fleet):
         self.assertEqual(derive_mirror(self.policy, bare), [])
         self.assertFalse(VirtualMachine.objects.filter(cluster=self.target, name__startswith="mirror-").exists())
 
-    def test_replication_needs_the_primary_database_server(self):
+    def test_replication_needs_the_primary_database_server(self) -> None:
         get_model("netbox_database", "DatabaseServer").objects.filter(virtual_machine=self.vm).delete()
         done = derive_mirror(self.policy, self.vm)
         self.assertIn(f"skipped replication for {self.si_db}: it has no database server", done)
         self.assertFalse(get_model("netbox_database", "MariaDBReplication").objects.exists())
 
-    def test_derive_for_vm_runs_matching_policies_only(self):
+    def test_derive_for_vm_runs_matching_policies_only(self) -> None:
         self.assertTrue(derive_for_vm(self.vm.pk))
         self.assertEqual(derive_for_vm(self.mirror().pk), [])
         self.assertEqual(derive_for_vm(10**9), [])
@@ -282,7 +282,7 @@ class DeriveMirrorTest(_Fleet):
 
 @NEEDS
 class DeriveHookTest(_Fleet):
-    def test_a_committed_primary_change_derives_the_mirror(self):
+    def test_a_committed_primary_change_derives_the_mirror(self) -> None:
         with self.captureOnCommitCallbacks(execute=True):
             self.vm.vcpus = Decimal(3)
             self.vm.save()
@@ -294,7 +294,7 @@ class DeriveHookTest(_Fleet):
             ServiceInstanceConfigValue.objects.create(instance=self.si_wp, param=self.p_mem, value="1G")
         self.assertEqual(self.mirror_instance(self.wp).config_values.get(param=self.p_mem).value, "1G")
 
-    def test_a_profile_change_derives_the_mirror(self):
+    def test_a_profile_change_derives_the_mirror(self) -> None:
         derive_mirror(self.policy, self.vm)
         profile = get_model("netbox_guests", "GuestProfile").objects.get(virtual_machine=self.vm)
         with self.captureOnCommitCallbacks(execute=True):
@@ -304,13 +304,13 @@ class DeriveHookTest(_Fleet):
 
 
 class MirrorAddressTest(TestCase):
-    def test_keeps_the_host_offset(self):
+    def test_keeps_the_host_offset(self) -> None:
         prefix = Prefix.objects.create(prefix=IPNetwork("198.18.0.0/24"))
         policy = HAMirrorPolicy(prefix=prefix)
         self.assertEqual(str(mirror_address(policy, IPNetwork("203.0.113.20/25"))), "198.18.0.20/24")
         self.assertEqual(str(mirror_address(policy, IPNetwork("203.0.113.1/25"))), "198.18.0.1/24")
 
-    def test_refuses_an_offset_outside_the_prefix(self):
+    def test_refuses_an_offset_outside_the_prefix(self) -> None:
         policy = HAMirrorPolicy(prefix=Prefix.objects.create(prefix=IPNetwork("198.18.1.0/28")))
         with self.assertRaises(ValidationError):
             mirror_address(policy, IPNetwork("203.0.113.20/25"))
@@ -318,7 +318,7 @@ class MirrorAddressTest(TestCase):
 
 class HAMirrorPolicyModelTest(TestCase):
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         site = Site.objects.create(name="S", slug="s")
         cls.a = _cluster("a", site)
         cls.b = _cluster("b", site)
@@ -340,7 +340,7 @@ class HAMirrorPolicyModelTest(TestCase):
         fields.update(kw)
         return HAMirrorPolicy(**fields)
 
-    def test_valid_str_url_and_name_mapping(self):
+    def test_valid_str_url_and_name_mapping(self) -> None:
         p = self.policy()
         p.full_clean()
         p.save()
@@ -351,21 +351,21 @@ class HAMirrorPolicyModelTest(TestCase):
         self.assertEqual(p.mirror_name(vm), "mirror-x")
         self.assertFalse(p.matches(VirtualMachine(name="prod-x", cluster=self.b)))
 
-    def test_gateway_outside_prefix(self):
+    def test_gateway_outside_prefix(self) -> None:
         with self.assertRaises(ValidationError):
             self.policy(gateway="198.18.1.254").full_clean()
 
-    def test_prefix_on_another_vlan(self):
+    def test_prefix_on_another_vlan(self) -> None:
         with self.assertRaises(ValidationError):
             self.policy(vlan=VLAN.objects.create(vid=12, name="DEV")).full_clean()
 
-    def test_mirror_must_differ_from_primary(self):
+    def test_mirror_must_differ_from_primary(self) -> None:
         with self.assertRaises(ValidationError):
             self.policy(target_cluster=self.a, mirror_name_prefix="prod-").full_clean()
 
 
 class CatalogConfigParamMirrorModeTest(TestCase):
-    def test_default_copy_and_fixed_rules(self):
+    def test_default_copy_and_fixed_rules(self) -> None:
         cat = make_catalog("wordpress")
         p = CatalogConfigParam(catalog=cat, key="k", value_type="string")
         p.full_clean()

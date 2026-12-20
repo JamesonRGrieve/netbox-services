@@ -85,7 +85,8 @@ def _row_for(field: models.Field[Any, Any], name: str, value: object) -> dict[st
 
 class DetailRowTest(SimpleTestCase):
     def test_json_text_is_empty_for_nothing_and_sorted_json_otherwise(self) -> None:
-        for empty in (None, {}, []):
+        empties: tuple[object, ...] = (None, {}, [])
+        for empty in empties:
             with self.subTest(value=empty):
                 self.assertIsNone(detail._json_text(empty))
         self.assertEqual(detail._json_text({"b": 1, "a": [2]}), '{\n  "a": [\n    2\n  ],\n  "b": 1\n}')
