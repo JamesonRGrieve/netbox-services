@@ -344,7 +344,7 @@ class ServiceInstanceForm(NetBoxModelForm):
         elif isinstance(parent, VirtualMachine):
             self.fields["virtual_machine"].initial = parent.pk
 
-    def clean(self):
+    def clean(self) -> dict[str, Any]:
         super().clean()
         device = self.cleaned_data.get("device")
         vm = self.cleaned_data.get("virtual_machine")
@@ -510,7 +510,7 @@ class HostRoleAssignmentForm(NetBoxModelForm):
         elif isinstance(target, VirtualMachine):
             self.fields["virtual_machine"].initial = target.pk
 
-    def clean(self):
+    def clean(self) -> dict[str, Any]:
         super().clean()
         device = self.cleaned_data.get("device")
         vm = self.cleaned_data.get("virtual_machine")
@@ -908,7 +908,7 @@ class SecretReferenceForm(NetBoxModelForm):
             if target is not None and queryset is not None and isinstance(target, queryset.model):
                 field.initial = target.pk
 
-    def clean(self):
+    def clean(self) -> dict[str, Any]:
         super().clean()
         chosen = [self.cleaned_data.get(n) for n in _SECRET_TARGETS if self.cleaned_data.get(n)]
         if len(chosen) != 1:

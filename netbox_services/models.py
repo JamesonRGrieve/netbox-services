@@ -131,13 +131,13 @@ class ServiceCatalog(NetBoxModel):
         verbose_name = "Service Catalog"
         verbose_name_plural = "Service Catalog"
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.display_name or self.name
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_services:servicecatalog", args=[self.pk])
 
-    def get_ha_strategy_color(self):
+    def get_ha_strategy_color(self) -> str | None:
         return HAStrategyChoices.colors.get(self.ha_strategy)
 
 
@@ -157,10 +157,10 @@ class CatalogCredential(NetBoxModel):
             models.UniqueConstraint(fields=["catalog", "cred_id"], name="netbox_services_catalogcredential_unique"),
         )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.catalog.name}: {self.cred_id}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_services:catalogcredential", args=[self.pk])
 
 
@@ -177,10 +177,10 @@ class CatalogToken(NetBoxModel):
         verbose_name = "Catalog Token"
         constraints = (models.UniqueConstraint(fields=["catalog", "name"], name="netbox_services_catalogtoken_unique"),)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.catalog.name}: {self.name}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_services:catalogtoken", args=[self.pk])
 
 
@@ -206,10 +206,10 @@ class CatalogSecondaryPort(NetBoxModel):
             ),
         )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.catalog.name}: {self.port}/{self.protocol}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_services:catalogsecondaryport", args=[self.pk])
 
 
@@ -238,13 +238,13 @@ class IntegrationCatalog(NetBoxModel):
             models.UniqueConstraint(fields=["catalog", "type"], name="netbox_services_integrationcatalog_unique"),
         )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.catalog.name} → {self.type}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_services:integrationcatalog", args=[self.pk])
 
-    def get_provider_scope_color(self):
+    def get_provider_scope_color(self) -> str | None:
         return ProviderScopeChoices.colors.get(self.provider_scope)
 
 
@@ -277,13 +277,13 @@ class IntegrationCatalogParam(NetBoxModel):
             ),
         )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.integration_catalog}: {self.key}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_services:integrationcatalogparam", args=[self.pk])
 
-    def get_value_type_color(self):
+    def get_value_type_color(self) -> str | None:
         return IntegrationParamValueTypeChoices.colors.get(self.value_type)
 
 
@@ -337,19 +337,19 @@ class CatalogConfigParam(NetBoxModel):
             ),
         )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.catalog.name}: {self.key}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_services:catalogconfigparam", args=[self.pk])
 
-    def get_value_type_color(self):
+    def get_value_type_color(self) -> str | None:
         return IntegrationParamValueTypeChoices.colors.get(self.value_type)
 
-    def get_mirror_mode_color(self):
+    def get_mirror_mode_color(self) -> str | None:
         return MirrorModeChoices.colors.get(self.mirror_mode)
 
-    def clean(self):
+    def clean(self) -> None:
         super().clean()
         if self.mirror_mode == MirrorModeChoices.FIXED and self.secret:
             raise ValidationError(
@@ -385,13 +385,13 @@ class CatalogExtension(NetBoxModel):
             ),
         )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.catalog.name}: {self.kind}/{self.name}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_services:catalogextension", args=[self.pk])
 
-    def get_kind_color(self):
+    def get_kind_color(self) -> str | None:
         return ExtensionKindChoices.colors.get(self.kind)
 
 
@@ -417,10 +417,10 @@ class CatalogTestState(NetBoxModel):
             models.UniqueConstraint(fields=["catalog", "distro"], name="netbox_services_catalogteststate_unique"),
         )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.catalog.name} [{self.distro}]"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_services:catalogteststate", args=[self.pk])
 
 
@@ -442,10 +442,10 @@ class CatalogTestIntegration(NetBoxModel):
             ),
         )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.test_state}: {self.provider_service} = {self.passed}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_services:catalogtestintegration", args=[self.pk])
 
 
@@ -492,10 +492,10 @@ class ServiceInstance(NetBoxModel):
         verbose_name = "Service Instance"
         indexes = (models.Index(fields=["parent_object_type", "parent_object_id"], name="netbox_serv_parent__idx"),)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.catalog.name} @ {self.hostname or self.parent}"
 
-    def clean(self):
+    def clean(self) -> None:
         """A hosted service needs its install target; an external one (``catalog.external``, e.g. a
         payment provider's account) has none and is named by ``hostname``."""
         super().clean()
@@ -514,10 +514,10 @@ class ServiceInstance(NetBoxModel):
                 {"parent_object_type": f"{self.catalog.name} instances need a parent (the VM or device they run on)."}
             )
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_services:serviceinstance", args=[self.pk])
 
-    def get_status_color(self):
+    def get_status_color(self) -> str | None:
         return ServiceInstanceStatusChoices.colors.get(self.status)
 
 
@@ -567,13 +567,13 @@ class InstanceOpenBaoPath(NetBoxModel):
             models.UniqueConstraint(fields=["instance", "key"], name="netbox_services_instanceopenbaopath_unique"),
         )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.instance}: {self.key}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_services:instanceopenbaopath", args=[self.pk])
 
-    def clean(self):
+    def clean(self) -> None:
         super().clean()
         vault = self.vault
         if vault is not None and vault.catalog.name != OPENBAO_CATALOG:
@@ -740,13 +740,13 @@ class Integration(NetBoxModel):
             models.UniqueConstraint(fields=["consumer", "type", "provider"], name="netbox_services_integration_unique"),
         )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.consumer} → {self.type} → {self.provider}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_services:integration", args=[self.pk])
 
-    def clean(self):
+    def clean(self) -> None:
         super().clean()
         validate_integration_cardinality(self)
         validate_integration_params(self)
@@ -846,13 +846,13 @@ class IntegrationParam(NetBoxModel):
             ),
         )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.integration}: {self.key}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_services:integrationparam", args=[self.pk])
 
-    def clean(self):
+    def clean(self) -> None:
         super().clean()
         validate_integration_param(self)
 
@@ -903,13 +903,13 @@ class ServiceInstanceConfigValue(NetBoxModel):
             ),
         )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.instance}: {self.param.key}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_services:serviceinstanceconfigvalue", args=[self.pk])
 
-    def clean(self):
+    def clean(self) -> None:
         super().clean()
         validate_service_instance_config_value(self)
 
@@ -967,13 +967,13 @@ class ServiceInstanceExtension(NetBoxModel):
             ),
         )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.instance}: {self.kind}/{self.name}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_services:serviceinstanceextension", args=[self.pk])
 
-    def get_kind_color(self):
+    def get_kind_color(self) -> str | None:
         return ExtensionKindChoices.colors.get(self.kind)
 
 
@@ -1012,13 +1012,13 @@ class HAMirror(NetBoxModel):
         verbose_name = "HA Mirror"
         constraints = (models.UniqueConstraint(fields=["mirror", "primary"], name="netbox_services_hamirror_unique"),)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.mirror} ⇒ mirror of {self.primary}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_services:hamirror", args=[self.pk])
 
-    def clean(self):
+    def clean(self) -> None:
         super().clean()
         if self.mirror_id and self.primary_id:
             if self.mirror_id == self.primary_id:
@@ -1076,13 +1076,13 @@ class HAMirrorPolicy(NetBoxModel):
         verbose_name = "HA Mirror Policy"
         verbose_name_plural = "HA Mirror Policies"
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.name
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_services:hamirrorpolicy", args=[self.pk])
 
-    def clean(self):
+    def clean(self) -> None:
         super().clean()
         if (
             self.source_cluster_id
@@ -1135,10 +1135,10 @@ class HostRole(NetBoxModel):
         ordering: ClassVar[list[str]] = ["name"]
         verbose_name = "Host Role"
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.display_name or self.name
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_services:hostrole", args=[self.pk])
 
 
@@ -1198,16 +1198,16 @@ class RotationPolicy(NetBoxModel):
             ),
         )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.instance}: {self.name}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_services:rotationpolicy", args=[self.pk])
 
-    def get_secret_kind_color(self):
+    def get_secret_kind_color(self) -> str | None:
         return SecretKindChoices.colors.get(self.secret_kind)
 
-    def clean(self):
+    def clean(self) -> None:
         super().clean()
         if "://" in self.openbao_path or "@" in self.openbao_path or "/" not in self.openbao_path:
             raise ValidationError("openbao_path must be an OpenBao path reference, never an inline secret or URL.")
@@ -1245,13 +1245,13 @@ class HostRoleParam(NetBoxModel):
             models.UniqueConstraint(fields=["role", "key"], name="netbox_services_hostroleparam_unique_role_key"),
         )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.role.name}: {self.key}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_services:hostroleparam", args=[self.pk])
 
-    def get_value_type_color(self):
+    def get_value_type_color(self) -> str | None:
         return IntegrationParamValueTypeChoices.colors.get(self.value_type)
 
 
@@ -1288,10 +1288,10 @@ class HostRoleAssignment(NetBoxModel):
             ),
         )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.target} → {self.role}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_services:hostroleassignment", args=[self.pk])
 
 
@@ -1337,13 +1337,13 @@ class HostRoleAssignmentVar(NetBoxModel):
             ),
         )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.assignment}: {self.param.key}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_services:hostroleassignmentvar", args=[self.pk])
 
-    def clean(self):
+    def clean(self) -> None:
         super().clean()
         validate_host_role_assignment_var(self)
 
@@ -1399,22 +1399,22 @@ class CatalogMcpServer(NetBoxModel):
             ),
         )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.catalog.name}: {self.name}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_services:catalogmcpserver", args=[self.pk])
 
-    def get_transport_color(self):
+    def get_transport_color(self) -> str | None:
         return McpTransportChoices.colors.get(self.transport)
 
-    def get_capability_color(self):
+    def get_capability_color(self) -> str | None:
         return McpCapabilityChoices.colors.get(self.capability)
 
-    def get_source_type_color(self):
+    def get_source_type_color(self) -> str | None:
         return McpSourceTypeChoices.colors.get(self.source_type)
 
-    def clean(self):
+    def clean(self) -> None:
         super().clean()
         if self.transport == McpTransportChoices.STDIO and self.default_port:
             raise ValidationError("A stdio companion has no listener; leave default_port unset.")
@@ -1451,13 +1451,13 @@ class CatalogMcpServerParam(NetBoxModel):
             ),
         )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.catalog_mcp}: {self.key}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_services:catalogmcpserverparam", args=[self.pk])
 
-    def get_value_type_color(self):
+    def get_value_type_color(self) -> str | None:
         return IntegrationParamValueTypeChoices.colors.get(self.value_type)
 
 
@@ -1553,13 +1553,13 @@ class McpServer(NetBoxModel):
             ),
         )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.catalog_mcp.name} @ {self.service_instance}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_services:mcpserver", args=[self.pk])
 
-    def get_status_color(self):
+    def get_status_color(self) -> str | None:
         return ServiceInstanceStatusChoices.colors.get(self.status)
 
     @property
@@ -1578,7 +1578,7 @@ class McpServer(NetBoxModel):
         instance cannot quietly widen a read-only companion into a mutating one."""
         return self.catalog_mcp.capability
 
-    def clean(self):
+    def clean(self) -> None:
         super().clean()
         validate_mcp_server(self)
 
@@ -1622,13 +1622,13 @@ class McpServerParam(NetBoxModel):
             ),
         )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.mcp_server}: {self.key}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_services:mcpserverparam", args=[self.pk])
 
-    def clean(self):
+    def clean(self) -> None:
         super().clean()
         validate_mcp_server_param(self)
 
@@ -1662,13 +1662,13 @@ class SecretReference(NetBoxModel):
             ),
         )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.assigned_object}: {self.key}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_services:secretreference", args=[self.pk])
 
-    def clean(self):
+    def clean(self) -> None:
         super().clean()
         if self.assigned_object_type_id and self.assigned_object_id and self.assigned_object is None:
             raise ValidationError({"assigned_object_id": "No such object."})

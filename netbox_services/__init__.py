@@ -28,7 +28,7 @@ class NetBoxServicesConfig(PluginConfig):
     min_version = "4.6.0"
     max_version = "4.6.99"
 
-    def ready(self):
+    def ready(self) -> None:
         super().ready()
         from . import signals  # connects the cardinality backstop and the HA mirror derivation hooks
 
