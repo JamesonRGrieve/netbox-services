@@ -4,7 +4,7 @@ none (or both) of the choices is rejected with a form-level error. Real rows, no
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from dcim.models import Device
 from django.test import TestCase
@@ -15,6 +15,9 @@ from virtualization.models import VirtualMachine
 from ..forms import HostRoleAssignmentForm, SecretReferenceForm, ServiceInstanceForm
 from ..models import SecretReference, ServiceCatalog
 from .utils import make_assignment, make_catalog, make_instance, make_role, make_vm
+
+if TYPE_CHECKING:
+    from netbox_services.models import HostRole
 
 
 class ServiceInstanceFormTest(TestCase):
@@ -71,6 +74,10 @@ class ServiceInstanceFormTest(TestCase):
 
 
 class HostRoleAssignmentFormTest(TestCase):
+    role: HostRole
+    vm: VirtualMachine
+    device: Any
+
     @classmethod
     def setUpTestData(cls) -> None:
         cls.role = make_role("form_role")
@@ -105,6 +112,10 @@ class HostRoleAssignmentFormTest(TestCase):
 
 
 class SecretReferenceFormTest(TestCase):
+    vm: VirtualMachine
+    device: Any
+    tenant: Tenant
+
     @classmethod
     def setUpTestData(cls) -> None:
         cls.tenant = Tenant.objects.create(name="Form Tenant", slug="form-tenant")

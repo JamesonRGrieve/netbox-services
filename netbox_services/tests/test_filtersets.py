@@ -160,6 +160,7 @@ class IntegrationCatalogParamFilterTest(TestCase):
 
 
 class CatalogConfigParamFilterTest(TestCase):
+    cat: ServiceCatalog
     queryset: RestrictedQuerySet[CatalogConfigParam, CatalogConfigParam] = CatalogConfigParam.objects.all()
     filterset = CatalogConfigParamFilterSet
 
@@ -204,6 +205,8 @@ class CatalogConfigParamFilterTest(TestCase):
 
 
 class ServiceInstanceConfigValueFilterTest(TestCase):
+    instance: ServiceInstance
+    param: CatalogConfigParam
     queryset: RestrictedQuerySet[ServiceInstanceConfigValue, ServiceInstanceConfigValue] = (
         ServiceInstanceConfigValue.objects.all()
     )
@@ -231,6 +234,7 @@ class ServiceInstanceConfigValueFilterTest(TestCase):
 
 
 class CatalogExtensionFilterTest(TestCase):
+    wp: ServiceCatalog
     queryset: RestrictedQuerySet[CatalogExtension, CatalogExtension] = CatalogExtension.objects.all()
     filterset = CatalogExtensionFilterSet
 
@@ -268,6 +272,7 @@ class CatalogExtensionFilterTest(TestCase):
 
 
 class ServiceInstanceExtensionFilterTest(TestCase):
+    instance: ServiceInstance
     queryset: RestrictedQuerySet[ServiceInstanceExtension, ServiceInstanceExtension] = (
         ServiceInstanceExtension.objects.all()
     )
@@ -356,6 +361,7 @@ class ServiceInstanceExtensionFilterTest(TestCase):
 
 
 class ServiceInstanceFilterTest(TestCase):
+    cat: ServiceCatalog
     queryset: RestrictedQuerySet[ServiceInstance, ServiceInstance] = ServiceInstance.objects.all()
     filterset = ServiceInstanceFilterSet
 
@@ -376,6 +382,7 @@ class ServiceInstanceFilterTest(TestCase):
 
 
 class IntegrationFilterTest(TestCase):
+    consumer: ServiceInstance
     queryset: RestrictedQuerySet[Integration, Integration] = Integration.objects.all()
     filterset = IntegrationFilterSet
 
@@ -415,6 +422,8 @@ class HostRoleFilterTest(TestCase):
 
 
 class RotationPolicyFilterTest(TestCase):
+    consumer: ServiceInstance
+    role: HostRole
     queryset: RestrictedQuerySet[RotationPolicy, RotationPolicy] = RotationPolicy.objects.all()
     filterset = RotationPolicyFilterSet
 
@@ -443,6 +452,7 @@ class RotationPolicyFilterTest(TestCase):
 
 
 class HostRoleParamFilterTest(TestCase):
+    role: HostRole
     queryset: RestrictedQuerySet[HostRoleParam, HostRoleParam] = HostRoleParam.objects.all()
     filterset = HostRoleParamFilterSet
 
@@ -484,6 +494,7 @@ class HostRoleParamFilterTest(TestCase):
 
 
 class HostRoleAssignmentFilterTest(TestCase):
+    role: HostRole
     queryset: RestrictedQuerySet[HostRoleAssignment, HostRoleAssignment] = HostRoleAssignment.objects.all()
     filterset = HostRoleAssignmentFilterSet
 
@@ -501,6 +512,8 @@ class HostRoleAssignmentFilterTest(TestCase):
 
 
 class HostRoleAssignmentVarFilterTest(TestCase):
+    assignment: HostRoleAssignment
+    param: HostRoleParam
     queryset: RestrictedQuerySet[HostRoleAssignmentVar, HostRoleAssignmentVar] = HostRoleAssignmentVar.objects.all()
     filterset = HostRoleAssignmentVarFilterSet
 
@@ -550,6 +563,7 @@ class HAMirrorFilterTest(TestCase):
 
 
 class InstanceOpenBaoPathFilterTest(TestCase):
+    vault: ServiceInstance
     queryset: RestrictedQuerySet[InstanceOpenBaoPath, InstanceOpenBaoPath] = InstanceOpenBaoPath.objects.all()
     filterset = InstanceOpenBaoPathFilterSet
 
