@@ -903,8 +903,10 @@ class SecretReferenceForm(NetBoxModelForm):
         super().__init__(*args, **kwargs)
         target = getattr(self.instance, "assigned_object", None)
         for name in _SECRET_TARGETS:
-            if target is not None and isinstance(target, self.fields[name].queryset.model):
-                self.fields[name].initial = target.pk
+            field = self.fields[name]
+            queryset = getattr(field, "queryset", None)
+            if target is not None and queryset is not None and isinstance(target, queryset.model):
+                field.initial = target.pk
 
     def clean(self):
         super().clean()
