@@ -5,7 +5,7 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-    dependencies: list[tuple[str, str]] = (("netbox_services", "0019_secretreference"),)
+    dependencies: list[tuple[str, str]] = [("netbox_services", "0019_secretreference")]
 
     operations = (
         migrations.AlterModelOptions(
