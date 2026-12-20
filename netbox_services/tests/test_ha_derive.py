@@ -245,6 +245,15 @@ class DeriveMirrorTest(_Fleet):
         assert mirror_ip is not None
         self.assertEqual(str(mirror_ip.address), "198.18.0.99/24")
 
+    def test_an_unassigned_address_row_is_claimed_for_the_mirror(self) -> None:
+        free = IPAddress.objects.create(address=IPNetwork("198.18.0.20/24"))
+        derive_mirror(self.policy, self.vm)
+        free.refresh_from_db()
+        self.assertEqual(free.assigned_object, VMInterface.objects.get(virtual_machine=self.mirror()))
+        mirror_ip = self.mirror().primary_ip4
+        assert mirror_ip is not None
+        self.assertEqual(mirror_ip.pk, free.pk)
+
     def test_address_taken_by_another_guest_rolls_back(self) -> None:
         other = VirtualMachine.objects.create(name="other", cluster=self.target)
         IPAddress.objects.create(
