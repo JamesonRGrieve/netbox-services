@@ -399,6 +399,7 @@ class CatalogTestState(NetBoxModel):
     """Harness test result for a (catalog, distro): which lifecycle stages passed + telemetry. The
     harness (a Semaphore job) writes this back; it is the home of today's about.json ``state{}``."""
 
+    integrations: RelatedManager[CatalogTestIntegration, QuerySet[CatalogTestIntegration]]
     catalog = models.ForeignKey(ServiceCatalog, on_delete=models.CASCADE, related_name="test_states")
     distro = models.CharField(max_length=16, choices=DistroChoices)
     install = models.BooleanField(default=False)

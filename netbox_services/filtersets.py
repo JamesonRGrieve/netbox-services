@@ -71,17 +71,11 @@ class _CatalogChildFilterMixin(NetBoxModelFilterSet):
         label="Catalog (name)",
     )
 
-    class Meta:
-        abstract = True
-
 
 class _InstanceChildFilterMixin(NetBoxModelFilterSet):
     instance_id = django_filters.ModelMultipleChoiceFilter(
         field_name="instance", queryset=all_of(ServiceInstance), label="Instance (ID)"
     )
-
-    class Meta:
-        abstract = True
 
 
 class _RoleChildFilterMixin(NetBoxModelFilterSet):
@@ -95,17 +89,11 @@ class _RoleChildFilterMixin(NetBoxModelFilterSet):
         label="Host Role (name)",
     )
 
-    class Meta:
-        abstract = True
-
 
 class _AssignmentChildFilterMixin(NetBoxModelFilterSet):
     assignment_id = django_filters.ModelMultipleChoiceFilter(
         field_name="assignment", queryset=all_of(HostRoleAssignment), label="Assignment (ID)"
     )
-
-    class Meta:
-        abstract = True
 
 
 class ServiceCatalogFilterSet(NetBoxModelFilterSet):
@@ -446,9 +434,6 @@ class _CatalogMcpChildFilterMixin(NetBoxModelFilterSet):
     catalog_mcp_id = django_filters.ModelMultipleChoiceFilter(
         field_name="catalog_mcp", queryset=all_of(CatalogMcpServer), label="Catalog MCP Server (ID)"
     )
-
-    class Meta:
-        abstract = True
 
 
 class CatalogMcpServerParamFilterSet(_CatalogMcpChildFilterMixin):

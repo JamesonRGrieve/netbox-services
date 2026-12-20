@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from typing import Any
+
 import django_tables2 as tables
 from netbox.tables import NetBoxTable, columns
 
@@ -34,7 +36,7 @@ from .models import (
 
 
 class ServiceCatalogTable(NetBoxTable):
-    name = tables.Column(linkify=True)
+    name: Any = tables.Column(linkify=True)
     ha_strategy = columns.ChoiceFieldColumn()
     requires_gpu = columns.BooleanColumn()
     external = columns.BooleanColumn()
@@ -74,7 +76,7 @@ class CatalogCredentialTable(NetBoxTable):
 
 class CatalogTokenTable(NetBoxTable):
     catalog = tables.Column(linkify=True)
-    name = tables.Column(linkify=True)
+    name: Any = tables.Column(linkify=True)
     tags = columns.TagColumn(url_name="plugins:netbox_services:catalogtoken_list")
 
     class Meta(NetBoxTable.Meta):
@@ -188,7 +190,7 @@ class CatalogConfigParamTable(NetBoxTable):
 
 class CatalogExtensionTable(NetBoxTable):
     catalog = tables.Column(linkify=True)
-    name = tables.Column(linkify=True)
+    name: Any = tables.Column(linkify=True)
     kind = columns.ChoiceFieldColumn()
     required = columns.BooleanColumn()
     tags = columns.TagColumn(url_name="plugins:netbox_services:catalogextension_list")
@@ -317,7 +319,7 @@ class ServiceInstanceConfigValueTable(NetBoxTable):
 
 class ServiceInstanceExtensionTable(NetBoxTable):
     instance = tables.Column(linkify=True)
-    name = tables.Column(linkify=True)
+    name: Any = tables.Column(linkify=True)
     kind = columns.ChoiceFieldColumn()
     install_tier = columns.ChoiceFieldColumn()
     enabled = columns.BooleanColumn()
@@ -387,12 +389,12 @@ class HAMirrorTable(NetBoxTable):
 
 
 class HAMirrorPolicyTable(NetBoxTable):
-    name = tables.Column(linkify=True)
+    name: Any = tables.Column(linkify=True)
     enabled = columns.BooleanColumn()
     source_cluster = tables.Column(linkify=True)
     target_cluster = tables.Column(linkify=True)
     vlan = tables.Column(linkify=True)
-    prefix = tables.Column(linkify=True)
+    prefix: Any = tables.Column(linkify=True)
     catalogs = columns.ManyToManyColumn(linkify_item=True)
     tags = columns.TagColumn(url_name="plugins:netbox_services:hamirrorpolicy_list")
 
@@ -425,7 +427,7 @@ class HAMirrorPolicyTable(NetBoxTable):
 
 
 class HostRoleTable(NetBoxTable):
-    name = tables.Column(linkify=True)
+    name: Any = tables.Column(linkify=True)
     idempotent = columns.BooleanColumn()
     tags = columns.TagColumn(url_name="plugins:netbox_services:hostrole_list")
 
@@ -437,7 +439,7 @@ class HostRoleTable(NetBoxTable):
 
 class RotationPolicyTable(NetBoxTable):
     instance = tables.Column(linkify=True)
-    name = tables.Column(linkify=True)
+    name: Any = tables.Column(linkify=True)
     secret_kind = columns.ChoiceFieldColumn()
     host_role = tables.Column(linkify=True)
     enabled = columns.BooleanColumn()
@@ -514,7 +516,7 @@ class HostRoleAssignmentVarTable(NetBoxTable):
 
 
 class CatalogMcpServerTable(NetBoxTable):
-    name = tables.Column(linkify=True)
+    name: Any = tables.Column(linkify=True)
     catalog = tables.Column(linkify=True)
     transport = columns.ChoiceFieldColumn()
     capability = columns.ChoiceFieldColumn()
