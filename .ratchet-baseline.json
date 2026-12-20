@@ -10,6 +10,6 @@
     "model_test_gaps": 0,
     "css_important": 0,
     "css_raw_colours": 0,
-    "test_count": 734,
-    "coverage_percent": 99.27
+    "test_count": 743,
+    "coverage_percent": 100.0
 }
