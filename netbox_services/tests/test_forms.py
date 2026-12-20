@@ -62,6 +62,18 @@ class ServiceInstanceFormTest(TestCase):
         both = self.form(catalog=self.catalog.pk, device=self.device.pk, virtual_machine=self.vm.pk)
         self.assertIn(message, both.non_field_errors())
 
+    def test_an_error_on_a_shown_field_stays_on_it(self) -> None:
+        form = self.form(catalog=self.external.pk, hostname="")
+        self.assertEqual(form.non_field_errors(), [])
+        self.assertIn("hostname", form.errors)
+
+    def test_an_existing_instance_cannot_turn_external_and_keep_a_target(self) -> None:
+        instance = make_instance(self.catalog, self.vm, hostname="turns-external")
+        data = {"hostname": "x", "status": "active", "catalog": self.external.pk, "virtual_machine": self.vm.pk}
+        form = ServiceInstanceForm(data, instance=instance)
+        self.assertFalse(form.is_valid())
+        self.assertIn(f"{self.external.name} is external: its instances have no parent.", form.non_field_errors())
+
     def test_an_external_instance_has_no_target(self) -> None:
         form = self.form(catalog=self.external.pk)
         self.assertEqual(form.non_field_errors(), [])
