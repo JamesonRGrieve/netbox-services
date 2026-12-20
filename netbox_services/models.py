@@ -740,9 +740,9 @@ def validate_integration_cardinality(integration: Integration) -> None:
     # of the same provider is a duplicate edge (caught by the unique constraint), not a new
     # binding, so exclude same-provider siblings — otherwise a duplicate trips this check before
     # the DB constraint can raise IntegrityError.
-    siblings = Integration.objects.filter(consumer=integration.consumer, type=integration.type)
-    if integration.provider_id:
-        siblings = siblings.exclude(provider_id=integration.provider_id)
+    siblings = Integration.objects.filter(consumer=integration.consumer, type=integration.type).exclude(
+        provider_id=integration.provider_id
+    )
     if integration.pk:
         siblings = siblings.exclude(pk=integration.pk)
     if catalog_entry.consumer_max is not None and siblings.count() >= catalog_entry.consumer_max:

@@ -9,12 +9,15 @@ netbox-database installed (the gate's configuration lists both)."""
 from __future__ import annotations
 
 import unittest
+from collections.abc import Generator
+from contextlib import contextmanager
 from decimal import Decimal
 from typing import Any
 
 from dcim.models import Device, Site
 from django.apps import apps
 from django.core.exceptions import ValidationError
+from django.db.models.signals import post_save
 from django.test import TestCase
 from extras.models import CustomField, Tag
 from ipam.models import VLAN, IPAddress, Prefix
@@ -34,6 +37,7 @@ from ..models import (
     ServiceInstanceConfigValue,
 )
 from ..orm import get_model
+from ..signals import connect_guest_profile
 from .utils import make_catalog
 
 NEEDS = unittest.skipUnless(
@@ -45,6 +49,17 @@ NEEDS = unittest.skipUnless(
 def _cluster(name: str, site: Site) -> Cluster:
     ctype, _ = ClusterType.objects.get_or_create(name="PVE", slug="pve")
     return Cluster.objects.create(name=name, type=ctype, scope=site)
+
+
+@contextmanager
+def without_app(label: str) -> Generator[None]:
+    """The app registry as it is on a NetBox where plugin ``label`` is not installed."""
+    registry: Any = apps
+    registry.set_available_apps([config.name for config in registry.get_app_configs() if config.name != label])
+    try:
+        yield
+    finally:
+        registry.unset_available_apps()
 
 
 class _Fleet(TestCase):
@@ -299,6 +314,41 @@ class DeriveMirrorTest(_Fleet):
         self.assertEqual(derive_mirror(self.policy, bare), [])
         self.assertFalse(VirtualMachine.objects.filter(cluster=self.target, name__startswith="mirror-").exists())
 
+    def test_a_primary_without_an_address_gets_a_mirror_without_one(self) -> None:
+        self.vm.primary_ip4 = None
+        self.vm.save()
+        derive_mirror(self.policy, self.vm)
+        self.assertIsNone(self.mirror().primary_ip4)
+
+    def test_an_address_already_on_the_mirror_becomes_its_primary_again(self) -> None:
+        derive_mirror(self.policy, self.vm)
+        m = self.mirror()
+        ip = m.primary_ip4
+        assert ip is not None
+        m.primary_ip4 = None
+        m.save()
+        derive_mirror(self.policy, self.vm)
+        self.assertEqual(self.mirror().primary_ip4, ip)
+
+    def test_without_netbox_database_only_the_replication_is_left_out(self) -> None:
+        with without_app("netbox_database"):
+            derive_mirror(self.policy, self.vm)
+        self.assertTrue(self.mirror_instance(self.db))
+        self.assertFalse(get_model("netbox_database", "MariaDBReplication").objects.exists())
+
+    def test_a_server_already_in_another_replication_is_left_there(self) -> None:
+        group = get_model("netbox_database", "MariaDBReplication").objects.create(
+            name="by-hand", topology="master-master"
+        )
+        server = get_model("netbox_database", "DatabaseServer").objects.get(service_instance=self.si_db)
+        node = get_model("netbox_database", "MariaDBReplicationNode").objects.create(
+            replication=group, server=server, mariadb_server_id=1, role="co-primary"
+        )
+        done = derive_mirror(self.policy, self.vm)
+        self.assertIn(f"skipped node for {server}: it is already in {group}", done)
+        node.refresh_from_db()
+        self.assertEqual(node.replication_id, group.pk)
+
     def test_replication_needs_the_primary_database_server(self) -> None:
         get_model("netbox_database", "DatabaseServer").objects.filter(virtual_machine=self.vm).delete()
         done = derive_mirror(self.policy, self.vm)
@@ -332,6 +382,20 @@ class DeriveHookTest(_Fleet):
             profile.onboot = False
             profile.save()
         self.assertFalse(get_model("netbox_guests", "GuestProfile").objects.get(virtual_machine=self.mirror()).onboot)
+
+    def test_the_profile_hook_connects_only_with_netbox_guests(self) -> None:
+        profile = get_model("netbox_guests", "GuestProfile")
+
+        def disconnect() -> bool:
+            return bool(post_save.disconnect(sender=profile, dispatch_uid="netbox_services_ha_profile"))
+
+        self.assertTrue(disconnect())
+        try:
+            with without_app("netbox_guests"):
+                connect_guest_profile()
+            self.assertFalse(disconnect())
+        finally:
+            connect_guest_profile()
 
 
 class MirrorAddressTest(TestCase):
@@ -398,6 +462,9 @@ class HAMirrorPolicyModelTest(TestCase):
     def test_mirror_must_differ_from_primary(self) -> None:
         with self.assertRaises(ValidationError):
             self.policy(target_cluster=self.a, mirror_name_prefix="prod-").full_clean()
+
+    def test_an_incomplete_mirror_row_is_left_to_the_field_checks(self) -> None:
+        HAMirror().clean()
 
 
 class CatalogConfigParamMirrorModeTest(TestCase):

@@ -302,6 +302,16 @@ class IntegrationParamModelTest(TestCase):
         self.assertIn("db_index", str(p))
         self.assertIn("/plugins/services/integration-catalog-params/", p.get_absolute_url())
 
+    def test_params_are_not_checked_before_the_edge_is_saved_or_without_a_type(self) -> None:
+        IntegrationCatalogParam.objects.create(
+            integration_catalog=self.icat, key="realm", value_type="string", required=True
+        )
+        with self.assertRaises(ValidationError):
+            self.edge.clean()
+        self.edge.type = ""
+        self.edge.clean()
+        Integration().clean()
+
     def test_catalog_param_unique_and_cascade(self) -> None:
         icat2 = IntegrationCatalog.objects.create(
             catalog=make_catalog("nextcloud"), type="s3", requires_service="minio"
