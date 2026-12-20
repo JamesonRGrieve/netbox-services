@@ -265,7 +265,7 @@ class ServiceInstanceSerializer(NetBoxModelSerializer):
     catalog_install_cores = serializers.IntegerField(source="catalog.install_cores", read_only=True, allow_null=True)
     parent_object_type = ContentTypeField(queryset=ContentType.objects.all(), required=False, allow_null=True)
     catalog_external = serializers.BooleanField(source="catalog.external", read_only=True)
-    parent = serializers.SerializerMethodField(read_only=True)
+    parent: Any = serializers.SerializerMethodField(read_only=True)
     listeners = SerializedPKRelatedField(
         queryset=Service.objects.all(), serializer=ServiceSerializer, nested=True, required=False, many=True
     )
