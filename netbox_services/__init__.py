@@ -13,14 +13,21 @@ every attribute is a real typed column or a child row, mirroring the sibling
 ``netbox-system-services`` / ``netbox-guests`` discipline.
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from netbox.plugins import PluginConfig
+
+if TYPE_CHECKING:
+    from django.utils.functional import Promise
 
 __version__ = "0.0.2"
 
 
 class NetBoxServicesConfig(PluginConfig):
     name = "netbox_services"
-    verbose_name = "NetBox Services"
+    verbose_name: str | Promise = "NetBox Services"
     description = "Native SoT for application install-data + service integrations (catalog, instances, edges, HA)"
     version = __version__
     author = "Jameson"

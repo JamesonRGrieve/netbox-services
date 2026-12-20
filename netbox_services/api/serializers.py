@@ -5,6 +5,8 @@ The ``ServiceInstance.parent`` GFK follows the core ``ipam.Service`` pattern: ``
 (a ``ContentTypeField``) + ``parent_object_id`` are the writable pair, ``parent`` is a read-only
 nested representation. ``listeners`` is a writable nested M2M to ``ipam.Service``."""
 
+from __future__ import annotations
+
 from typing import Any, ClassVar
 
 from dcim.api.serializers import DeviceSerializer
@@ -51,7 +53,7 @@ _META = ["tags", "custom_fields", "created", "last_updated"]
 
 
 class ServiceCatalogSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:servicecatalog-detail")
+    url: Any = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:servicecatalog-detail")
 
     class Meta:
         model = ServiceCatalog
@@ -87,42 +89,48 @@ class ServiceCatalogSerializer(NetBoxModelSerializer):
             "ingress_haproxy_backup",
             *_META,
         )
-        brief_fields = ("id", "url", "display", "name", "display_name")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "name", "display_name")
 
 
 class CatalogCredentialSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:catalogcredential-detail")
-    catalog = ServiceCatalogSerializer(nested=True)
+    url: Any = serializers.HyperlinkedIdentityField(
+        view_name="plugins-api:netbox_services-api:catalogcredential-detail"
+    )
+    catalog: ServiceCatalogSerializer = ServiceCatalogSerializer(nested=True)
 
     class Meta:
         model = CatalogCredential
         fields = ("id", "url", "display", "catalog", "cred_id", "length", "deploy_var", *_META)
-        brief_fields = ("id", "url", "display", "cred_id")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "cred_id")
 
 
 class CatalogTokenSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:catalogtoken-detail")
-    catalog = ServiceCatalogSerializer(nested=True)
+    url: Any = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:catalogtoken-detail")
+    catalog: ServiceCatalogSerializer = ServiceCatalogSerializer(nested=True)
 
     class Meta:
         model = CatalogToken
         fields = ("id", "url", "display", "catalog", "name", "output_var", *_META)
-        brief_fields = ("id", "url", "display", "name")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "name")
 
 
 class CatalogSecondaryPortSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:catalogsecondaryport-detail")
-    catalog = ServiceCatalogSerializer(nested=True)
+    url: Any = serializers.HyperlinkedIdentityField(
+        view_name="plugins-api:netbox_services-api:catalogsecondaryport-detail"
+    )
+    catalog: ServiceCatalogSerializer = ServiceCatalogSerializer(nested=True)
 
     class Meta:
         model = CatalogSecondaryPort
         fields = ("id", "url", "display", "catalog", "port", "protocol", "name", *_META)
-        brief_fields = ("id", "url", "display", "port", "protocol")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "port", "protocol")
 
 
 class IntegrationCatalogSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:integrationcatalog-detail")
-    catalog = ServiceCatalogSerializer(nested=True)
+    url: Any = serializers.HyperlinkedIdentityField(
+        view_name="plugins-api:netbox_services-api:integrationcatalog-detail"
+    )
+    catalog: ServiceCatalogSerializer = ServiceCatalogSerializer(nested=True)
 
     class Meta:
         model = IntegrationCatalog
@@ -140,14 +148,14 @@ class IntegrationCatalogSerializer(NetBoxModelSerializer):
             "consumer_max",
             *_META,
         )
-        brief_fields = ("id", "url", "display", "type", "requires_service")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "type", "requires_service")
 
 
 class IntegrationCatalogParamSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(
+    url: Any = serializers.HyperlinkedIdentityField(
         view_name="plugins-api:netbox_services-api:integrationcatalogparam-detail"
     )
-    integration_catalog = IntegrationCatalogSerializer(nested=True)
+    integration_catalog: IntegrationCatalogSerializer = IntegrationCatalogSerializer(nested=True)
 
     class Meta:
         model = IntegrationCatalogParam
@@ -164,12 +172,14 @@ class IntegrationCatalogParamSerializer(NetBoxModelSerializer):
             "description",
             *_META,
         )
-        brief_fields = ("id", "url", "display", "key", "value_type")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "key", "value_type")
 
 
 class CatalogConfigParamSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:catalogconfigparam-detail")
-    catalog = ServiceCatalogSerializer(nested=True)
+    url: Any = serializers.HyperlinkedIdentityField(
+        view_name="plugins-api:netbox_services-api:catalogconfigparam-detail"
+    )
+    catalog: ServiceCatalogSerializer = ServiceCatalogSerializer(nested=True)
 
     class Meta:
         model = CatalogConfigParam
@@ -189,12 +199,12 @@ class CatalogConfigParamSerializer(NetBoxModelSerializer):
             "mirror_value",
             *_META,
         )
-        brief_fields = ("id", "url", "display", "key", "value_type")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "key", "value_type")
 
 
 class CatalogExtensionSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:catalogextension-detail")
-    catalog = ServiceCatalogSerializer(nested=True)
+    url: Any = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:catalogextension-detail")
+    catalog: ServiceCatalogSerializer = ServiceCatalogSerializer(nested=True)
 
     class Meta:
         model = CatalogExtension
@@ -210,12 +220,12 @@ class CatalogExtensionSerializer(NetBoxModelSerializer):
             "description",
             *_META,
         )
-        brief_fields = ("id", "url", "display", "kind", "name")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "kind", "name")
 
 
 class CatalogTestStateSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:catalogteststate-detail")
-    catalog = ServiceCatalogSerializer(nested=True)
+    url: Any = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:catalogteststate-detail")
+    catalog: ServiceCatalogSerializer = ServiceCatalogSerializer(nested=True)
 
     class Meta:
         model = CatalogTestState
@@ -234,24 +244,24 @@ class CatalogTestStateSerializer(NetBoxModelSerializer):
             "install_duration_s",
             *_META,
         )
-        brief_fields = ("id", "url", "display", "distro")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "distro")
 
 
 class CatalogTestIntegrationSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(
+    url: Any = serializers.HyperlinkedIdentityField(
         view_name="plugins-api:netbox_services-api:catalogtestintegration-detail"
     )
-    test_state = CatalogTestStateSerializer(nested=True)
+    test_state: CatalogTestStateSerializer = CatalogTestStateSerializer(nested=True)
 
     class Meta:
         model = CatalogTestIntegration
         fields = ("id", "url", "display", "test_state", "provider_service", "passed", *_META)
-        brief_fields = ("id", "url", "display", "provider_service", "passed")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "provider_service", "passed")
 
 
 class ServiceInstanceSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:serviceinstance-detail")
-    catalog = ServiceCatalogSerializer(nested=True)
+    url: Any = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:serviceinstance-detail")
+    catalog: ServiceCatalogSerializer = ServiceCatalogSerializer(nested=True)
     # Catalog FK fields denormalized for the provider contract (the tofu-services
     # provider + hv/pve reader): resolved server-side via the FK so a single
     # instance fetch carries the type's install metadata — no separate catalog
@@ -294,7 +304,7 @@ class ServiceInstanceSerializer(NetBoxModelSerializer):
             "listeners",
             *_META,
         )
-        brief_fields = ("id", "url", "display", "catalog", "hostname", "status")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "catalog", "hostname", "status")
 
     @extend_schema_field(serializers.JSONField(allow_null=True))
     def get_parent(self, obj: Any) -> dict[str, Any] | None:
@@ -310,9 +320,11 @@ class ServiceInstanceSerializer(NetBoxModelSerializer):
 
 
 class InstanceOpenBaoPathSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:instanceopenbaopath-detail")
-    instance = ServiceInstanceSerializer(nested=True)
-    vault = ServiceInstanceSerializer(nested=True, required=False, allow_null=True)
+    url: Any = serializers.HyperlinkedIdentityField(
+        view_name="plugins-api:netbox_services-api:instanceopenbaopath-detail"
+    )
+    instance: Any = ServiceInstanceSerializer(nested=True)
+    vault: ServiceInstanceSerializer = ServiceInstanceSerializer(nested=True, required=False, allow_null=True)
     effective_vault = serializers.SerializerMethodField(read_only=True)
 
     class Meta:
@@ -330,7 +342,7 @@ class InstanceOpenBaoPathSerializer(NetBoxModelSerializer):
             "effective_vault",
             *_META,
         )
-        brief_fields = ("id", "url", "display", "key")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "key")
 
     @extend_schema_field(ServiceInstanceSerializer(nested=True, allow_null=True))
     def get_effective_vault(self, obj: Any) -> dict[str, Any] | None:
@@ -339,46 +351,46 @@ class InstanceOpenBaoPathSerializer(NetBoxModelSerializer):
 
 
 class IntegrationSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:integration-detail")
-    consumer = ServiceInstanceSerializer(nested=True)
-    provider = ServiceInstanceSerializer(nested=True)
+    url: Any = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:integration-detail")
+    consumer: ServiceInstanceSerializer = ServiceInstanceSerializer(nested=True)
+    provider: ServiceInstanceSerializer = ServiceInstanceSerializer(nested=True)
 
     class Meta:
         model = Integration
         fields = ("id", "url", "display", "consumer", "provider", "type", "requires_tokens", "description", *_META)
-        brief_fields = ("id", "url", "display", "type")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "type")
 
 
 class IntegrationParamSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:integrationparam-detail")
-    integration = IntegrationSerializer(nested=True)
+    url: Any = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:integrationparam-detail")
+    integration: IntegrationSerializer = IntegrationSerializer(nested=True)
 
     class Meta:
         model = IntegrationParam
         fields = ("id", "url", "display", "integration", "key", "value", *_META)
-        brief_fields = ("id", "url", "display", "key")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "key")
 
 
 class ServiceInstanceConfigValueSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(
+    url: Any = serializers.HyperlinkedIdentityField(
         view_name="plugins-api:netbox_services-api:serviceinstanceconfigvalue-detail"
     )
-    instance = ServiceInstanceSerializer(nested=True)
-    param = CatalogConfigParamSerializer(nested=True)
+    instance: Any = ServiceInstanceSerializer(nested=True)
+    param: CatalogConfigParamSerializer = CatalogConfigParamSerializer(nested=True)
 
     class Meta:
         model = ServiceInstanceConfigValue
         fields = ("id", "url", "display", "instance", "param", "value", *_META)
-        brief_fields = ("id", "url", "display", "param", "value")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "param", "value")
         # A value can be a whole config file, stored byte-for-byte (trailing newline included).
         extra_kwargs: ClassVar[Any] = {"value": {"trim_whitespace": False}}
 
 
 class ServiceInstanceExtensionSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(
+    url: Any = serializers.HyperlinkedIdentityField(
         view_name="plugins-api:netbox_services-api:serviceinstanceextension-detail"
     )
-    instance = ServiceInstanceSerializer(nested=True)
+    instance: Any = ServiceInstanceSerializer(nested=True)
 
     class Meta:
         model = ServiceInstanceExtension
@@ -399,13 +411,13 @@ class ServiceInstanceExtensionSerializer(NetBoxModelSerializer):
             "managed",
             *_META,
         )
-        brief_fields = ("id", "url", "display", "kind", "name")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "kind", "name")
 
 
 class HAMirrorSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:hamirror-detail")
-    mirror = ServiceInstanceSerializer(nested=True)
-    primary = ServiceInstanceSerializer(nested=True)
+    url: Any = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:hamirror-detail")
+    mirror: ServiceInstanceSerializer = ServiceInstanceSerializer(nested=True)
+    primary: ServiceInstanceSerializer = ServiceInstanceSerializer(nested=True)
 
     class Meta:
         model = HAMirror
@@ -421,16 +433,16 @@ class HAMirrorSerializer(NetBoxModelSerializer):
             "mirror_serves_web",
             *_META,
         )
-        brief_fields = ("id", "url", "display", "mirror", "primary")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "mirror", "primary")
 
 
 class HAMirrorPolicySerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:hamirrorpolicy-detail")
-    source_cluster = ClusterSerializer(nested=True)
-    target_cluster = ClusterSerializer(nested=True)
-    target_device = DeviceSerializer(nested=True, required=False, allow_null=True)
-    vlan = VLANSerializer(nested=True)
-    prefix = PrefixSerializer(nested=True)
+    url: Any = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:hamirrorpolicy-detail")
+    source_cluster: ClusterSerializer = ClusterSerializer(nested=True)
+    target_cluster: ClusterSerializer = ClusterSerializer(nested=True)
+    target_device: DeviceSerializer = DeviceSerializer(nested=True, required=False, allow_null=True)
+    vlan: VLANSerializer = VLANSerializer(nested=True)
+    prefix: PrefixSerializer = PrefixSerializer(nested=True)
     catalogs = SerializedPKRelatedField(
         queryset=ServiceCatalog.objects.all(),
         serializer=ServiceCatalogSerializer,
@@ -462,11 +474,11 @@ class HAMirrorPolicySerializer(NetBoxModelSerializer):
             "description",
             *_META,
         )
-        brief_fields = ("id", "url", "display", "name")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "name")
 
 
 class HostRoleSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:hostrole-detail")
+    url: Any = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:hostrole-detail")
 
     class Meta:
         model = HostRole
@@ -482,13 +494,13 @@ class HostRoleSerializer(NetBoxModelSerializer):
             "idempotent",
             *_META,
         )
-        brief_fields = ("id", "url", "display", "name", "display_name")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "name", "display_name")
 
 
 class RotationPolicySerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:rotationpolicy-detail")
-    instance = ServiceInstanceSerializer(nested=True)
-    host_role = HostRoleSerializer(nested=True, required=False, allow_null=True)
+    url: Any = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:rotationpolicy-detail")
+    instance: Any = ServiceInstanceSerializer(nested=True)
+    host_role: HostRoleSerializer = HostRoleSerializer(nested=True, required=False, allow_null=True)
     consumers = SerializedPKRelatedField(
         queryset=ServiceInstance.objects.all(),
         serializer=ServiceInstanceSerializer,
@@ -517,12 +529,12 @@ class RotationPolicySerializer(NetBoxModelSerializer):
             "enabled",
             *_META,
         )
-        brief_fields = ("id", "url", "display", "instance", "name", "secret_kind", "enabled")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "instance", "name", "secret_kind", "enabled")
 
 
 class HostRoleParamSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:hostroleparam-detail")
-    role = HostRoleSerializer(nested=True)
+    url: Any = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:hostroleparam-detail")
+    role: HostRoleSerializer = HostRoleSerializer(nested=True)
 
     class Meta:
         model = HostRoleParam
@@ -539,12 +551,14 @@ class HostRoleParamSerializer(NetBoxModelSerializer):
             "description",
             *_META,
         )
-        brief_fields = ("id", "url", "display", "key", "value_type")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "key", "value_type")
 
 
 class HostRoleAssignmentSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:hostroleassignment-detail")
-    role = HostRoleSerializer(nested=True)
+    url: Any = serializers.HyperlinkedIdentityField(
+        view_name="plugins-api:netbox_services-api:hostroleassignment-detail"
+    )
+    role: HostRoleSerializer = HostRoleSerializer(nested=True)
     target_object_type = ContentTypeField(queryset=ContentType.objects.all())
     target = serializers.SerializerMethodField(read_only=True)
 
@@ -562,7 +576,7 @@ class HostRoleAssignmentSerializer(NetBoxModelSerializer):
             "enabled",
             *_META,
         )
-        brief_fields = ("id", "url", "display", "role", "order", "enabled")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "role", "order", "enabled")
 
     @extend_schema_field(serializers.JSONField(allow_null=True))
     def get_target(self, obj: Any) -> dict[str, Any] | None:
@@ -578,19 +592,21 @@ class HostRoleAssignmentSerializer(NetBoxModelSerializer):
 
 
 class HostRoleAssignmentVarSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:hostroleassignmentvar-detail")
-    assignment = HostRoleAssignmentSerializer(nested=True)
-    param = HostRoleParamSerializer(nested=True)
+    url: Any = serializers.HyperlinkedIdentityField(
+        view_name="plugins-api:netbox_services-api:hostroleassignmentvar-detail"
+    )
+    assignment: HostRoleAssignmentSerializer = HostRoleAssignmentSerializer(nested=True)
+    param: HostRoleParamSerializer = HostRoleParamSerializer(nested=True)
 
     class Meta:
         model = HostRoleAssignmentVar
         fields = ("id", "url", "display", "assignment", "param", "value", *_META)
-        brief_fields = ("id", "url", "display", "param", "value")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "param", "value")
 
 
 class CatalogMcpServerSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:catalogmcpserver-detail")
-    catalog = ServiceCatalogSerializer(nested=True)
+    url: Any = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:catalogmcpserver-detail")
+    catalog: ServiceCatalogSerializer = ServiceCatalogSerializer(nested=True)
 
     class Meta:
         model = CatalogMcpServer
@@ -610,12 +626,14 @@ class CatalogMcpServerSerializer(NetBoxModelSerializer):
             "description",
             *_META,
         )
-        brief_fields = ("id", "url", "display", "name", "transport", "capability")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "name", "transport", "capability")
 
 
 class CatalogMcpServerParamSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:catalogmcpserverparam-detail")
-    catalog_mcp = CatalogMcpServerSerializer(nested=True)
+    url: Any = serializers.HyperlinkedIdentityField(
+        view_name="plugins-api:netbox_services-api:catalogmcpserverparam-detail"
+    )
+    catalog_mcp: CatalogMcpServerSerializer = CatalogMcpServerSerializer(nested=True)
 
     class Meta:
         model = CatalogMcpServerParam
@@ -632,13 +650,13 @@ class CatalogMcpServerParamSerializer(NetBoxModelSerializer):
             "description",
             *_META,
         )
-        brief_fields = ("id", "url", "display", "key", "value_type", "required")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "key", "value_type", "required")
 
 
 class McpServerSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:mcpserver-detail")
-    service_instance = ServiceInstanceSerializer(nested=True)
-    catalog_mcp = CatalogMcpServerSerializer(nested=True)
+    url: Any = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:mcpserver-detail")
+    service_instance: ServiceInstanceSerializer = ServiceInstanceSerializer(nested=True)
+    catalog_mcp: CatalogMcpServerSerializer = CatalogMcpServerSerializer(nested=True)
     listeners = SerializedPKRelatedField(
         queryset=Service.objects.all(),
         serializer=ServiceSerializer,
@@ -674,24 +692,24 @@ class McpServerSerializer(NetBoxModelSerializer):
             "managed",
             *_META,
         )
-        brief_fields = ("id", "url", "display", "catalog_mcp", "status", "capability")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "catalog_mcp", "status", "capability")
 
 
 class McpServerParamSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:mcpserverparam-detail")
-    mcp_server = McpServerSerializer(nested=True)
+    url: Any = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:mcpserverparam-detail")
+    mcp_server: McpServerSerializer = McpServerSerializer(nested=True)
 
     class Meta:
         model = McpServerParam
         fields = ("id", "url", "display", "mcp_server", "key", "value", *_META)
-        brief_fields = ("id", "url", "display", "key", "value")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "key", "value")
 
 
 from ..models import SecretReference
 
 
 class SecretReferenceSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:secretreference-detail")
+    url: Any = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:secretreference-detail")
     assigned_object_type = ContentTypeField(queryset=ContentType.objects.all())
     assigned_object = serializers.SerializerMethodField(read_only=True)
 
@@ -710,7 +728,7 @@ class SecretReferenceSerializer(NetBoxModelSerializer):
             "description",
             *_META,
         )
-        brief_fields = ("id", "url", "display", "key", "path")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "key", "path")
 
     @extend_schema_field(serializers.JSONField(allow_null=True))
     def get_assigned_object(self, obj: Any) -> dict[str, Any] | None:

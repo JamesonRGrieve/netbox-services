@@ -2,6 +2,8 @@
 """Forms. ``ServiceInstance`` exposes its ``parent`` GFK as two optional install-target fields
 (device | virtual_machine); ``clean`` enforces exactly one and assigns it to the GFK."""
 
+from __future__ import annotations
+
 from typing import Any
 
 from dcim.models import Device
@@ -66,7 +68,7 @@ from .models import (
 
 
 class ServiceCatalogForm(NetBoxModelForm):
-    fieldsets = (
+    fieldsets: Any = (
         FieldSet("name", "display_name", "description", "tier", "requires_gpu", "external", name="Identity"),
         FieldSet("repo", "docs", "license", name="Provenance"),
         FieldSet(
@@ -92,7 +94,7 @@ class ServiceCatalogForm(NetBoxModelForm):
 
     class Meta:
         model = ServiceCatalog
-        fields = (
+        fields: tuple[str, ...] = (
             "name",
             "display_name",
             "description",
@@ -124,35 +126,35 @@ class ServiceCatalogForm(NetBoxModelForm):
 
 
 class CatalogCredentialForm(NetBoxModelForm):
-    catalog = DynamicModelChoiceField(queryset=ServiceCatalog.objects.all())
-    fieldsets = (FieldSet("catalog", "cred_id", "length", "deploy_var", name="Credential"),)
+    catalog: DynamicModelChoiceField = DynamicModelChoiceField(queryset=ServiceCatalog.objects.all())
+    fieldsets: Any = (FieldSet("catalog", "cred_id", "length", "deploy_var", name="Credential"),)
 
     class Meta:
         model = CatalogCredential
-        fields = ("catalog", "cred_id", "length", "deploy_var", "tags")
+        fields: tuple[str, ...] = ("catalog", "cred_id", "length", "deploy_var", "tags")
 
 
 class CatalogTokenForm(NetBoxModelForm):
-    catalog = DynamicModelChoiceField(queryset=ServiceCatalog.objects.all())
-    fieldsets = (FieldSet("catalog", "name", "output_var", name="Token"),)
+    catalog: DynamicModelChoiceField = DynamicModelChoiceField(queryset=ServiceCatalog.objects.all())
+    fieldsets: Any = (FieldSet("catalog", "name", "output_var", name="Token"),)
 
     class Meta:
         model = CatalogToken
-        fields = ("catalog", "name", "output_var", "tags")
+        fields: tuple[str, ...] = ("catalog", "name", "output_var", "tags")
 
 
 class CatalogSecondaryPortForm(NetBoxModelForm):
-    catalog = DynamicModelChoiceField(queryset=ServiceCatalog.objects.all())
-    fieldsets = (FieldSet("catalog", "port", "protocol", "name", name="Secondary port"),)
+    catalog: DynamicModelChoiceField = DynamicModelChoiceField(queryset=ServiceCatalog.objects.all())
+    fieldsets: Any = (FieldSet("catalog", "port", "protocol", "name", name="Secondary port"),)
 
     class Meta:
         model = CatalogSecondaryPort
-        fields = ("catalog", "port", "protocol", "name", "tags")
+        fields: tuple[str, ...] = ("catalog", "port", "protocol", "name", "tags")
 
 
 class IntegrationCatalogForm(NetBoxModelForm):
-    catalog = DynamicModelChoiceField(queryset=ServiceCatalog.objects.all())
-    fieldsets = (
+    catalog: DynamicModelChoiceField = DynamicModelChoiceField(queryset=ServiceCatalog.objects.all())
+    fieldsets: Any = (
         FieldSet(
             "catalog", "type", "requires_service", "requires_tokens", "playbook", "description", name="Integration"
         ),
@@ -161,7 +163,7 @@ class IntegrationCatalogForm(NetBoxModelForm):
 
     class Meta:
         model = IntegrationCatalog
-        fields = (
+        fields: tuple[str, ...] = (
             "catalog",
             "type",
             "requires_service",
@@ -175,8 +177,8 @@ class IntegrationCatalogForm(NetBoxModelForm):
 
 
 class IntegrationCatalogParamForm(NetBoxModelForm):
-    integration_catalog = DynamicModelChoiceField(queryset=IntegrationCatalog.objects.all())
-    fieldsets = (
+    integration_catalog: DynamicModelChoiceField = DynamicModelChoiceField(queryset=IntegrationCatalog.objects.all())
+    fieldsets: Any = (
         FieldSet(
             "integration_catalog",
             "key",
@@ -191,21 +193,30 @@ class IntegrationCatalogParamForm(NetBoxModelForm):
 
     class Meta:
         model = IntegrationCatalogParam
-        fields = ("integration_catalog", "key", "value_type", "required", "default", "secret", "description", "tags")
+        fields: tuple[str, ...] = (
+            "integration_catalog",
+            "key",
+            "value_type",
+            "required",
+            "default",
+            "secret",
+            "description",
+            "tags",
+        )
 
 
 class IntegrationParamForm(NetBoxModelForm):
-    integration = DynamicModelChoiceField(queryset=Integration.objects.all())
-    fieldsets = (FieldSet("integration", "key", "value", name="Param value"),)
+    integration: DynamicModelChoiceField = DynamicModelChoiceField(queryset=Integration.objects.all())
+    fieldsets: Any = (FieldSet("integration", "key", "value", name="Param value"),)
 
     class Meta:
         model = IntegrationParam
-        fields = ("integration", "key", "value", "tags")
+        fields: tuple[str, ...] = ("integration", "key", "value", "tags")
 
 
 class CatalogConfigParamForm(NetBoxModelForm):
-    catalog = DynamicModelChoiceField(queryset=ServiceCatalog.objects.all())
-    fieldsets = (
+    catalog: DynamicModelChoiceField = DynamicModelChoiceField(queryset=ServiceCatalog.objects.all())
+    fieldsets: Any = (
         FieldSet(
             "catalog",
             "key",
@@ -222,7 +233,7 @@ class CatalogConfigParamForm(NetBoxModelForm):
 
     class Meta:
         model = CatalogConfigParam
-        fields = (
+        fields: tuple[str, ...] = (
             "catalog",
             "key",
             "value_type",
@@ -238,29 +249,31 @@ class CatalogConfigParamForm(NetBoxModelForm):
 
 
 class ServiceInstanceConfigValueForm(NetBoxModelForm):
-    instance = DynamicModelChoiceField(queryset=ServiceInstance.objects.all())
-    param = DynamicModelChoiceField(queryset=CatalogConfigParam.objects.all())
+    instance: Any = DynamicModelChoiceField(queryset=ServiceInstance.objects.all())
+    param: DynamicModelChoiceField = DynamicModelChoiceField(queryset=CatalogConfigParam.objects.all())
     # Unstripped so a whole config file saved from the UI keeps its exact bytes.
-    value = forms.CharField(widget=forms.Textarea, strip=False)
-    fieldsets = (FieldSet("instance", "param", "value", name="Config value"),)
+    value: forms.CharField = forms.CharField(widget=forms.Textarea, strip=False)
+    fieldsets: Any = (FieldSet("instance", "param", "value", name="Config value"),)
 
     class Meta:
         model = ServiceInstanceConfigValue
-        fields = ("instance", "param", "value", "tags")
+        fields: tuple[str, ...] = ("instance", "param", "value", "tags")
 
 
 class CatalogExtensionForm(NetBoxModelForm):
-    catalog = DynamicModelChoiceField(queryset=ServiceCatalog.objects.all())
-    fieldsets = (FieldSet("catalog", "kind", "name", "default_version", "required", "description", name="Extension"),)
+    catalog: DynamicModelChoiceField = DynamicModelChoiceField(queryset=ServiceCatalog.objects.all())
+    fieldsets: Any = (
+        FieldSet("catalog", "kind", "name", "default_version", "required", "description", name="Extension"),
+    )
 
     class Meta:
         model = CatalogExtension
-        fields = ("catalog", "kind", "name", "default_version", "required", "description", "tags")
+        fields: tuple[str, ...] = ("catalog", "kind", "name", "default_version", "required", "description", "tags")
 
 
 class ServiceInstanceExtensionForm(NetBoxModelForm):
-    instance = DynamicModelChoiceField(queryset=ServiceInstance.objects.all())
-    fieldsets = (
+    instance: Any = DynamicModelChoiceField(queryset=ServiceInstance.objects.all())
+    fieldsets: Any = (
         FieldSet("instance", "kind", "name", "version", "enabled", "managed", name="Installed extension"),
         FieldSet("source_url", "branch", name="Source"),
         FieldSet("module", "position", "install_tier", name="Loading"),
@@ -268,7 +281,7 @@ class ServiceInstanceExtensionForm(NetBoxModelForm):
 
     class Meta:
         model = ServiceInstanceExtension
-        fields = (
+        fields: tuple[str, ...] = (
             "instance",
             "kind",
             "name",
@@ -285,8 +298,8 @@ class ServiceInstanceExtensionForm(NetBoxModelForm):
 
 
 class CatalogTestStateForm(NetBoxModelForm):
-    catalog = DynamicModelChoiceField(queryset=ServiceCatalog.objects.all())
-    fieldsets = (
+    catalog: DynamicModelChoiceField = DynamicModelChoiceField(queryset=ServiceCatalog.objects.all())
+    fieldsets: Any = (
         FieldSet("catalog", "distro", name="Test"),
         FieldSet("install", "init", "customize", "unlock", name="Stages"),
         FieldSet("peak_memory_mb", "peak_cpu_load", "install_duration_s", name="Telemetry"),
@@ -294,7 +307,7 @@ class CatalogTestStateForm(NetBoxModelForm):
 
     class Meta:
         model = CatalogTestState
-        fields = (
+        fields: tuple[str, ...] = (
             "catalog",
             "distro",
             "install",
@@ -309,23 +322,27 @@ class CatalogTestStateForm(NetBoxModelForm):
 
 
 class CatalogTestIntegrationForm(NetBoxModelForm):
-    test_state = DynamicModelChoiceField(queryset=CatalogTestState.objects.all())
-    fieldsets = (FieldSet("test_state", "provider_service", "passed", name="Integration result"),)
+    test_state: DynamicModelChoiceField = DynamicModelChoiceField(queryset=CatalogTestState.objects.all())
+    fieldsets: Any = (FieldSet("test_state", "provider_service", "passed", name="Integration result"),)
 
     class Meta:
         model = CatalogTestIntegration
-        fields = ("test_state", "provider_service", "passed", "tags")
+        fields: tuple[str, ...] = ("test_state", "provider_service", "passed", "tags")
 
 
 class ServiceInstanceForm(NetBoxModelForm):
-    catalog = DynamicModelChoiceField(queryset=ServiceCatalog.objects.all())
-    device = DynamicModelChoiceField(queryset=Device.objects.all(), required=False, label="Device")
-    virtual_machine = DynamicModelChoiceField(
+    catalog: DynamicModelChoiceField = DynamicModelChoiceField(queryset=ServiceCatalog.objects.all())
+    device: DynamicModelChoiceField = DynamicModelChoiceField(
+        queryset=Device.objects.all(), required=False, label="Device"
+    )
+    virtual_machine: DynamicModelChoiceField = DynamicModelChoiceField(
         queryset=VirtualMachine.objects.all(), required=False, label="Virtual machine"
     )
-    listeners = DynamicModelMultipleChoiceField(queryset=Service.objects.all(), required=False)
+    listeners: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=Service.objects.all(), required=False
+    )
 
-    fieldsets = (
+    fieldsets: Any = (
         FieldSet("catalog", "hostname", "status", name="Instance"),
         FieldSet("device", "virtual_machine", name="Install target (exactly one; none for an external catalog)"),
         FieldSet("actual_memory", "actual_cores", "actual_disk", name="Resources"),
@@ -334,7 +351,16 @@ class ServiceInstanceForm(NetBoxModelForm):
 
     class Meta:
         model = ServiceInstance
-        fields = ("catalog", "hostname", "status", "actual_memory", "actual_cores", "actual_disk", "listeners", "tags")
+        fields: tuple[str, ...] = (
+            "catalog",
+            "hostname",
+            "status",
+            "actual_memory",
+            "actual_cores",
+            "actual_disk",
+            "listeners",
+            "tags",
+        )
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
@@ -362,49 +388,59 @@ class ServiceInstanceForm(NetBoxModelForm):
 
 
 class InstanceOpenBaoPathForm(NetBoxModelForm):
-    instance = DynamicModelChoiceField(queryset=ServiceInstance.objects.all())
-    vault = DynamicModelChoiceField(
+    instance: Any = DynamicModelChoiceField(queryset=ServiceInstance.objects.all())
+    vault: DynamicModelChoiceField = DynamicModelChoiceField(
         queryset=ServiceInstance.objects.filter(catalog__name=OPENBAO_CATALOG),
         required=False,
         query_params={"catalog": OPENBAO_CATALOG},
     )
-    fieldsets = (FieldSet("instance", "key", "path", "field", "generator", "vault", name="OpenBao reference"),)
+    fieldsets: Any = (FieldSet("instance", "key", "path", "field", "generator", "vault", name="OpenBao reference"),)
 
     class Meta:
         model = InstanceOpenBaoPath
-        fields = ("instance", "key", "path", "field", "generator", "vault", "tags")
+        fields: tuple[str, ...] = ("instance", "key", "path", "field", "generator", "vault", "tags")
 
 
 class IntegrationForm(NetBoxModelForm):
-    consumer = DynamicModelChoiceField(queryset=ServiceInstance.objects.all())
-    provider = DynamicModelChoiceField(queryset=ServiceInstance.objects.all())
-    fieldsets = (FieldSet("consumer", "type", "provider", "requires_tokens", "description", name="Integration edge"),)
+    consumer: DynamicModelChoiceField = DynamicModelChoiceField(queryset=ServiceInstance.objects.all())
+    provider: DynamicModelChoiceField = DynamicModelChoiceField(queryset=ServiceInstance.objects.all())
+    fieldsets: Any = (
+        FieldSet("consumer", "type", "provider", "requires_tokens", "description", name="Integration edge"),
+    )
 
     class Meta:
         model = Integration
-        fields = ("consumer", "provider", "type", "requires_tokens", "description", "tags")
+        fields: tuple[str, ...] = ("consumer", "provider", "type", "requires_tokens", "description", "tags")
 
 
 class HAMirrorForm(NetBoxModelForm):
-    mirror = DynamicModelChoiceField(queryset=ServiceInstance.objects.all())
-    primary = DynamicModelChoiceField(queryset=ServiceInstance.objects.all())
-    fieldsets = (
+    mirror: DynamicModelChoiceField = DynamicModelChoiceField(queryset=ServiceInstance.objects.all())
+    primary: DynamicModelChoiceField = DynamicModelChoiceField(queryset=ServiceInstance.objects.all())
+    fieldsets: Any = (
         FieldSet("mirror", "primary", "active_node", "cloudflare_lb", "seeded", "mirror_serves_web", name="HA pairing"),
     )
 
     class Meta:
         model = HAMirror
-        fields = ("mirror", "primary", "active_node", "cloudflare_lb", "seeded", "mirror_serves_web", "tags")
+        fields: tuple[str, ...] = (
+            "mirror",
+            "primary",
+            "active_node",
+            "cloudflare_lb",
+            "seeded",
+            "mirror_serves_web",
+            "tags",
+        )
 
 
 class HAMirrorPolicyForm(NetBoxModelForm):
-    source_cluster = DynamicModelChoiceField(queryset=Cluster.objects.all())
-    target_cluster = DynamicModelChoiceField(queryset=Cluster.objects.all())
-    target_device = DynamicModelChoiceField(queryset=Device.objects.all(), required=False)
-    vlan = DynamicModelChoiceField(queryset=VLAN.objects.all())
+    source_cluster: DynamicModelChoiceField = DynamicModelChoiceField(queryset=Cluster.objects.all())
+    target_cluster: DynamicModelChoiceField = DynamicModelChoiceField(queryset=Cluster.objects.all())
+    target_device: DynamicModelChoiceField = DynamicModelChoiceField(queryset=Device.objects.all(), required=False)
+    vlan: DynamicModelChoiceField = DynamicModelChoiceField(queryset=VLAN.objects.all())
     prefix: Any = DynamicModelChoiceField(queryset=Prefix.objects.all())
-    catalogs = DynamicModelMultipleChoiceField(queryset=ServiceCatalog.objects.all())
-    fieldsets = (
+    catalogs: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(queryset=ServiceCatalog.objects.all())
+    fieldsets: Any = (
         FieldSet("name", "enabled", "description", name="Policy"),
         FieldSet("source_cluster", "source_name_prefix", name="Primaries"),
         FieldSet("mirror_name_prefix", "vmid_offset", "target_cluster", "target_device", name="Mirror guest"),
@@ -414,7 +450,7 @@ class HAMirrorPolicyForm(NetBoxModelForm):
 
     class Meta:
         model = HAMirrorPolicy
-        fields = (
+        fields: tuple[str, ...] = (
             "name",
             "enabled",
             "source_cluster",
@@ -436,21 +472,31 @@ class HAMirrorPolicyForm(NetBoxModelForm):
 
 
 class HostRoleForm(NetBoxModelForm):
-    fieldsets = (
+    fieldsets: Any = (
         FieldSet("name", "display_name", "description", name="Identity"),
         FieldSet("playbook", "ansible_tags", "idempotent", name="Ansible"),
     )
 
     class Meta:
         model = HostRole
-        fields = ("name", "display_name", "description", "playbook", "ansible_tags", "idempotent", "tags")
+        fields: tuple[str, ...] = (
+            "name",
+            "display_name",
+            "description",
+            "playbook",
+            "ansible_tags",
+            "idempotent",
+            "tags",
+        )
 
 
 class RotationPolicyForm(NetBoxModelForm):
-    instance = DynamicModelChoiceField(queryset=ServiceInstance.objects.all())
-    host_role = DynamicModelChoiceField(queryset=HostRole.objects.all(), required=False)
-    consumers = DynamicModelMultipleChoiceField(queryset=ServiceInstance.objects.all(), required=False)
-    fieldsets = (
+    instance: Any = DynamicModelChoiceField(queryset=ServiceInstance.objects.all())
+    host_role: DynamicModelChoiceField = DynamicModelChoiceField(queryset=HostRole.objects.all(), required=False)
+    consumers: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=ServiceInstance.objects.all(), required=False
+    )
+    fieldsets: Any = (
         FieldSet("instance", "name", "secret_kind", "openbao_path", "enabled", name="Secret"),
         FieldSet("cadence_days", "last_rotated_at", "next_due_at", "trigger_version", name="Intent"),
         FieldSet("host_role", "consumers", "semaphore_schedule_ref", name="Orchestration"),
@@ -458,7 +504,7 @@ class RotationPolicyForm(NetBoxModelForm):
 
     class Meta:
         model = RotationPolicy
-        fields = (
+        fields: tuple[str, ...] = (
             "instance",
             "name",
             "secret_kind",
@@ -476,31 +522,33 @@ class RotationPolicyForm(NetBoxModelForm):
 
 
 class HostRoleParamForm(NetBoxModelForm):
-    role = DynamicModelChoiceField(queryset=HostRole.objects.all())
-    fieldsets = (
+    role: DynamicModelChoiceField = DynamicModelChoiceField(queryset=HostRole.objects.all())
+    fieldsets: Any = (
         FieldSet("role", "key", "value_type", "required", "default", "secret", "description", name="Role param"),
     )
 
     class Meta:
         model = HostRoleParam
-        fields = ("role", "key", "value_type", "required", "default", "secret", "description", "tags")
+        fields: tuple[str, ...] = ("role", "key", "value_type", "required", "default", "secret", "description", "tags")
 
 
 class HostRoleAssignmentForm(NetBoxModelForm):
-    role = DynamicModelChoiceField(queryset=HostRole.objects.all())
-    device = DynamicModelChoiceField(queryset=Device.objects.all(), required=False, label="Device")
-    virtual_machine = DynamicModelChoiceField(
+    role: DynamicModelChoiceField = DynamicModelChoiceField(queryset=HostRole.objects.all())
+    device: DynamicModelChoiceField = DynamicModelChoiceField(
+        queryset=Device.objects.all(), required=False, label="Device"
+    )
+    virtual_machine: DynamicModelChoiceField = DynamicModelChoiceField(
         queryset=VirtualMachine.objects.all(), required=False, label="Virtual machine"
     )
 
-    fieldsets = (
+    fieldsets: Any = (
         FieldSet("role", "order", "enabled", name="Assignment"),
         FieldSet("device", "virtual_machine", name="Target (set exactly one)"),
     )
 
     class Meta:
         model = HostRoleAssignment
-        fields = ("role", "order", "enabled", "tags")
+        fields: tuple[str, ...] = ("role", "order", "enabled", "tags")
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
@@ -521,18 +569,18 @@ class HostRoleAssignmentForm(NetBoxModelForm):
 
 
 class HostRoleAssignmentVarForm(NetBoxModelForm):
-    assignment = DynamicModelChoiceField(queryset=HostRoleAssignment.objects.all())
-    param = DynamicModelChoiceField(queryset=HostRoleParam.objects.all())
-    fieldsets = (FieldSet("assignment", "param", "value", name="Override value"),)
+    assignment: DynamicModelChoiceField = DynamicModelChoiceField(queryset=HostRoleAssignment.objects.all())
+    param: DynamicModelChoiceField = DynamicModelChoiceField(queryset=HostRoleParam.objects.all())
+    fieldsets: Any = (FieldSet("assignment", "param", "value", name="Override value"),)
 
     class Meta:
         model = HostRoleAssignmentVar
-        fields = ("assignment", "param", "value", "tags")
+        fields: tuple[str, ...] = ("assignment", "param", "value", "tags")
 
 
 class CatalogMcpServerForm(NetBoxModelForm):
-    catalog = DynamicModelChoiceField(queryset=ServiceCatalog.objects.all())
-    fieldsets = (
+    catalog: DynamicModelChoiceField = DynamicModelChoiceField(queryset=ServiceCatalog.objects.all())
+    fieldsets: Any = (
         FieldSet("catalog", "name", "description", "upstream_url", name="Companion"),
         FieldSet("source_type", "source", "default_version", name="Source"),
         FieldSet("transport", "default_port", "capability", name="Transport & trust"),
@@ -540,7 +588,7 @@ class CatalogMcpServerForm(NetBoxModelForm):
 
     class Meta:
         model = CatalogMcpServer
-        fields = (
+        fields: tuple[str, ...] = (
             "catalog",
             "name",
             "source_type",
@@ -556,15 +604,15 @@ class CatalogMcpServerForm(NetBoxModelForm):
 
 
 class CatalogMcpServerParamForm(NetBoxModelForm):
-    catalog_mcp = DynamicModelChoiceField(queryset=CatalogMcpServer.objects.all())
-    fieldsets = (
+    catalog_mcp: DynamicModelChoiceField = DynamicModelChoiceField(queryset=CatalogMcpServer.objects.all())
+    fieldsets: Any = (
         FieldSet("catalog_mcp", "key", "value_type", name="Param"),
         FieldSet("required", "default", "secret", "description", name="Contract"),
     )
 
     class Meta:
         model = CatalogMcpServerParam
-        fields = (
+        fields: tuple[str, ...] = (
             "catalog_mcp",
             "key",
             "value_type",
@@ -577,10 +625,12 @@ class CatalogMcpServerParamForm(NetBoxModelForm):
 
 
 class McpServerForm(NetBoxModelForm):
-    service_instance = DynamicModelChoiceField(queryset=ServiceInstance.objects.all())
-    catalog_mcp = DynamicModelChoiceField(queryset=CatalogMcpServer.objects.all())
-    listeners = DynamicModelMultipleChoiceField(queryset=Service.objects.all(), required=False)
-    fieldsets = (
+    service_instance: DynamicModelChoiceField = DynamicModelChoiceField(queryset=ServiceInstance.objects.all())
+    catalog_mcp: DynamicModelChoiceField = DynamicModelChoiceField(queryset=CatalogMcpServer.objects.all())
+    listeners: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=Service.objects.all(), required=False
+    )
+    fieldsets: Any = (
         FieldSet("service_instance", "catalog_mcp", "version", "status", name="Companion"),
         FieldSet("transport", "bind_address", "listeners", name="Listener"),
         FieldSet("token_key", "auth_token_key", name="Credential references (OpenBao keys)"),
@@ -589,7 +639,7 @@ class McpServerForm(NetBoxModelForm):
 
     class Meta:
         model = McpServer
-        fields = (
+        fields: tuple[str, ...] = (
             "service_instance",
             "catalog_mcp",
             "version",
@@ -606,12 +656,12 @@ class McpServerForm(NetBoxModelForm):
 
 
 class McpServerParamForm(NetBoxModelForm):
-    mcp_server = DynamicModelChoiceField(queryset=McpServer.objects.all())
-    fieldsets = (FieldSet("mcp_server", "key", "value", name="Override value"),)
+    mcp_server: DynamicModelChoiceField = DynamicModelChoiceField(queryset=McpServer.objects.all())
+    fieldsets: Any = (FieldSet("mcp_server", "key", "value", name="Override value"),)
 
     class Meta:
         model = McpServerParam
-        fields = ("mcp_server", "key", "value", "tags")
+        fields: tuple[str, ...] = ("mcp_server", "key", "value", "tags")
 
 
 # --------------------------------------------------------------------------- filter forms
@@ -619,258 +669,306 @@ class McpServerParamForm(NetBoxModelForm):
 
 class ServiceCatalogFilterForm(NetBoxModelFilterSetForm):
     model = ServiceCatalog
-    database_type = forms.MultipleChoiceField(choices=DatabaseTypeChoices, required=False)
-    ha_strategy = forms.MultipleChoiceField(choices=HAStrategyChoices, required=False)
-    requires_gpu = forms.NullBooleanField(required=False)
-    external = forms.NullBooleanField(required=False)
-    tag = TagFilterField(ServiceCatalog)
+    database_type: forms.MultipleChoiceField = forms.MultipleChoiceField(choices=DatabaseTypeChoices, required=False)
+    ha_strategy: forms.MultipleChoiceField = forms.MultipleChoiceField(choices=HAStrategyChoices, required=False)
+    requires_gpu: forms.NullBooleanField = forms.NullBooleanField(required=False)
+    external: forms.NullBooleanField = forms.NullBooleanField(required=False)
+    tag: TagFilterField = TagFilterField(ServiceCatalog)
 
 
 class CatalogCredentialFilterForm(NetBoxModelFilterSetForm):
     model = CatalogCredential
-    catalog_id = DynamicModelMultipleChoiceField(queryset=ServiceCatalog.objects.all(), required=False, label="Catalog")
-    tag = TagFilterField(CatalogCredential)
+    catalog_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=ServiceCatalog.objects.all(), required=False, label="Catalog"
+    )
+    tag: TagFilterField = TagFilterField(CatalogCredential)
 
 
 class CatalogTokenFilterForm(NetBoxModelFilterSetForm):
     model = CatalogToken
-    catalog_id = DynamicModelMultipleChoiceField(queryset=ServiceCatalog.objects.all(), required=False, label="Catalog")
-    tag = TagFilterField(CatalogToken)
+    catalog_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=ServiceCatalog.objects.all(), required=False, label="Catalog"
+    )
+    tag: TagFilterField = TagFilterField(CatalogToken)
 
 
 class CatalogSecondaryPortFilterForm(NetBoxModelFilterSetForm):
     model = CatalogSecondaryPort
-    catalog_id = DynamicModelMultipleChoiceField(queryset=ServiceCatalog.objects.all(), required=False, label="Catalog")
-    tag = TagFilterField(CatalogSecondaryPort)
+    catalog_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=ServiceCatalog.objects.all(), required=False, label="Catalog"
+    )
+    tag: TagFilterField = TagFilterField(CatalogSecondaryPort)
 
 
 class IntegrationCatalogFilterForm(NetBoxModelFilterSetForm):
     model = IntegrationCatalog
-    catalog_id = DynamicModelMultipleChoiceField(queryset=ServiceCatalog.objects.all(), required=False, label="Catalog")
-    provider_scope = forms.MultipleChoiceField(choices=ProviderScopeChoices, required=False)
-    tag = TagFilterField(IntegrationCatalog)
+    catalog_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=ServiceCatalog.objects.all(), required=False, label="Catalog"
+    )
+    provider_scope: forms.MultipleChoiceField = forms.MultipleChoiceField(choices=ProviderScopeChoices, required=False)
+    tag: TagFilterField = TagFilterField(IntegrationCatalog)
 
 
 class IntegrationCatalogParamFilterForm(NetBoxModelFilterSetForm):
     model = IntegrationCatalogParam
-    integration_catalog_id = DynamicModelMultipleChoiceField(
+    integration_catalog_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
         queryset=IntegrationCatalog.objects.all(), required=False, label="Integration Catalog"
     )
-    value_type = forms.MultipleChoiceField(choices=IntegrationParamValueTypeChoices, required=False)
-    required = forms.NullBooleanField(required=False)
-    secret = forms.NullBooleanField(required=False)
-    tag = TagFilterField(IntegrationCatalogParam)
+    value_type: forms.MultipleChoiceField = forms.MultipleChoiceField(
+        choices=IntegrationParamValueTypeChoices, required=False
+    )
+    required: forms.NullBooleanField = forms.NullBooleanField(required=False)
+    secret: forms.NullBooleanField = forms.NullBooleanField(required=False)
+    tag: TagFilterField = TagFilterField(IntegrationCatalogParam)
 
 
 class IntegrationParamFilterForm(NetBoxModelFilterSetForm):
     model = IntegrationParam
-    integration_id = DynamicModelMultipleChoiceField(
+    integration_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
         queryset=Integration.objects.all(), required=False, label="Integration"
     )
-    tag = TagFilterField(IntegrationParam)
+    tag: TagFilterField = TagFilterField(IntegrationParam)
 
 
 class CatalogConfigParamFilterForm(NetBoxModelFilterSetForm):
     model = CatalogConfigParam
-    catalog_id = DynamicModelMultipleChoiceField(queryset=ServiceCatalog.objects.all(), required=False, label="Catalog")
-    value_type = forms.MultipleChoiceField(choices=IntegrationParamValueTypeChoices, required=False)
-    required = forms.NullBooleanField(required=False)
-    secret = forms.NullBooleanField(required=False)
-    mirror_mode = forms.MultipleChoiceField(choices=MirrorModeChoices, required=False)
-    tag = TagFilterField(CatalogConfigParam)
+    catalog_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=ServiceCatalog.objects.all(), required=False, label="Catalog"
+    )
+    value_type: forms.MultipleChoiceField = forms.MultipleChoiceField(
+        choices=IntegrationParamValueTypeChoices, required=False
+    )
+    required: forms.NullBooleanField = forms.NullBooleanField(required=False)
+    secret: forms.NullBooleanField = forms.NullBooleanField(required=False)
+    mirror_mode: forms.MultipleChoiceField = forms.MultipleChoiceField(choices=MirrorModeChoices, required=False)
+    tag: TagFilterField = TagFilterField(CatalogConfigParam)
 
 
 class ServiceInstanceConfigValueFilterForm(NetBoxModelFilterSetForm):
     model = ServiceInstanceConfigValue
-    instance_id = DynamicModelMultipleChoiceField(
+    instance_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
         queryset=ServiceInstance.objects.all(), required=False, label="Instance"
     )
-    param_id = DynamicModelMultipleChoiceField(
+    param_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
         queryset=CatalogConfigParam.objects.all(), required=False, label="Config Param"
     )
-    tag = TagFilterField(ServiceInstanceConfigValue)
+    tag: TagFilterField = TagFilterField(ServiceInstanceConfigValue)
 
 
 class CatalogExtensionFilterForm(NetBoxModelFilterSetForm):
     model = CatalogExtension
-    catalog_id = DynamicModelMultipleChoiceField(queryset=ServiceCatalog.objects.all(), required=False, label="Catalog")
-    kind = forms.MultipleChoiceField(choices=ExtensionKindChoices, required=False)
-    required = forms.NullBooleanField(required=False)
-    tag = TagFilterField(CatalogExtension)
+    catalog_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=ServiceCatalog.objects.all(), required=False, label="Catalog"
+    )
+    kind: forms.MultipleChoiceField = forms.MultipleChoiceField(choices=ExtensionKindChoices, required=False)
+    required: forms.NullBooleanField = forms.NullBooleanField(required=False)
+    tag: TagFilterField = TagFilterField(CatalogExtension)
 
 
 class ServiceInstanceExtensionFilterForm(NetBoxModelFilterSetForm):
     model = ServiceInstanceExtension
-    instance_id = DynamicModelMultipleChoiceField(
+    instance_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
         queryset=ServiceInstance.objects.all(), required=False, label="Instance"
     )
-    kind = forms.MultipleChoiceField(choices=ExtensionKindChoices, required=False)
-    install_tier = forms.MultipleChoiceField(choices=ExtensionInstallTierChoices, required=False)
-    enabled = forms.NullBooleanField(required=False)
-    managed = forms.NullBooleanField(required=False)
-    tag = TagFilterField(ServiceInstanceExtension)
+    kind: forms.MultipleChoiceField = forms.MultipleChoiceField(choices=ExtensionKindChoices, required=False)
+    install_tier: forms.MultipleChoiceField = forms.MultipleChoiceField(
+        choices=ExtensionInstallTierChoices, required=False
+    )
+    enabled: forms.NullBooleanField = forms.NullBooleanField(required=False)
+    managed: forms.NullBooleanField = forms.NullBooleanField(required=False)
+    tag: TagFilterField = TagFilterField(ServiceInstanceExtension)
 
 
 class CatalogTestStateFilterForm(NetBoxModelFilterSetForm):
     model = CatalogTestState
-    catalog_id = DynamicModelMultipleChoiceField(queryset=ServiceCatalog.objects.all(), required=False, label="Catalog")
-    distro = forms.MultipleChoiceField(choices=DistroChoices, required=False)
-    tag = TagFilterField(CatalogTestState)
+    catalog_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=ServiceCatalog.objects.all(), required=False, label="Catalog"
+    )
+    distro: forms.MultipleChoiceField = forms.MultipleChoiceField(choices=DistroChoices, required=False)
+    tag: TagFilterField = TagFilterField(CatalogTestState)
 
 
 class CatalogTestIntegrationFilterForm(NetBoxModelFilterSetForm):
     model = CatalogTestIntegration
-    test_state_id = DynamicModelMultipleChoiceField(
+    test_state_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
         queryset=CatalogTestState.objects.all(), required=False, label="Test State"
     )
-    passed = forms.NullBooleanField(required=False)
-    tag = TagFilterField(CatalogTestIntegration)
+    passed: forms.NullBooleanField = forms.NullBooleanField(required=False)
+    tag: TagFilterField = TagFilterField(CatalogTestIntegration)
 
 
 class ServiceInstanceFilterForm(NetBoxModelFilterSetForm):
     model = ServiceInstance
-    catalog_id = DynamicModelMultipleChoiceField(queryset=ServiceCatalog.objects.all(), required=False, label="Catalog")
-    status = forms.MultipleChoiceField(choices=ServiceInstanceStatusChoices, required=False)
-    tag = TagFilterField(ServiceInstance)
+    catalog_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=ServiceCatalog.objects.all(), required=False, label="Catalog"
+    )
+    status: forms.MultipleChoiceField = forms.MultipleChoiceField(choices=ServiceInstanceStatusChoices, required=False)
+    tag: TagFilterField = TagFilterField(ServiceInstance)
 
 
 class InstanceOpenBaoPathFilterForm(NetBoxModelFilterSetForm):
     model = InstanceOpenBaoPath
-    instance_id = DynamicModelMultipleChoiceField(
+    instance_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
         queryset=ServiceInstance.objects.all(), required=False, label="Instance"
     )
-    vault_id = DynamicModelMultipleChoiceField(
+    vault_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
         queryset=ServiceInstance.objects.filter(catalog__name=OPENBAO_CATALOG),
         required=False,
         label="Vault",
         query_params={"catalog": OPENBAO_CATALOG},
     )
-    generator = forms.MultipleChoiceField(choices=InstanceOpenBaoPathGeneratorChoices, required=False)
-    tag = TagFilterField(InstanceOpenBaoPath)
+    generator: forms.MultipleChoiceField = forms.MultipleChoiceField(
+        choices=InstanceOpenBaoPathGeneratorChoices, required=False
+    )
+    tag: TagFilterField = TagFilterField(InstanceOpenBaoPath)
 
 
 class IntegrationFilterForm(NetBoxModelFilterSetForm):
     model = Integration
-    consumer_id = DynamicModelMultipleChoiceField(
+    consumer_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
         queryset=ServiceInstance.objects.all(), required=False, label="Consumer"
     )
-    provider_id = DynamicModelMultipleChoiceField(
+    provider_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
         queryset=ServiceInstance.objects.all(), required=False, label="Provider"
     )
-    tag = TagFilterField(Integration)
+    tag: TagFilterField = TagFilterField(Integration)
 
 
 class HAMirrorFilterForm(NetBoxModelFilterSetForm):
     model = HAMirror
-    mirror_id = DynamicModelMultipleChoiceField(queryset=ServiceInstance.objects.all(), required=False, label="Mirror")
-    primary_id = DynamicModelMultipleChoiceField(
+    mirror_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=ServiceInstance.objects.all(), required=False, label="Mirror"
+    )
+    primary_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
         queryset=ServiceInstance.objects.all(), required=False, label="Primary"
     )
-    active_node = forms.MultipleChoiceField(choices=HAActiveNodeChoices, required=False)
-    cloudflare_lb = forms.NullBooleanField(required=False, widget=forms.Select(choices=BOOLEAN_WITH_BLANK_CHOICES))
-    seeded = forms.NullBooleanField(required=False, widget=forms.Select(choices=BOOLEAN_WITH_BLANK_CHOICES))
-    mirror_serves_web = forms.NullBooleanField(required=False, widget=forms.Select(choices=BOOLEAN_WITH_BLANK_CHOICES))
-    tag = TagFilterField(HAMirror)
+    active_node: forms.MultipleChoiceField = forms.MultipleChoiceField(choices=HAActiveNodeChoices, required=False)
+    cloudflare_lb: forms.NullBooleanField = forms.NullBooleanField(
+        required=False, widget=forms.Select(choices=BOOLEAN_WITH_BLANK_CHOICES)
+    )
+    seeded: forms.NullBooleanField = forms.NullBooleanField(
+        required=False, widget=forms.Select(choices=BOOLEAN_WITH_BLANK_CHOICES)
+    )
+    mirror_serves_web: forms.NullBooleanField = forms.NullBooleanField(
+        required=False, widget=forms.Select(choices=BOOLEAN_WITH_BLANK_CHOICES)
+    )
+    tag: TagFilterField = TagFilterField(HAMirror)
 
 
 class HAMirrorPolicyFilterForm(NetBoxModelFilterSetForm):
     model = HAMirrorPolicy
-    source_cluster_id = DynamicModelMultipleChoiceField(
+    source_cluster_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
         queryset=Cluster.objects.all(), required=False, label="Source cluster"
     )
-    target_cluster_id = DynamicModelMultipleChoiceField(
+    target_cluster_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
         queryset=Cluster.objects.all(), required=False, label="Target cluster"
     )
-    enabled = forms.NullBooleanField(required=False, widget=forms.Select(choices=BOOLEAN_WITH_BLANK_CHOICES))
-    tag = TagFilterField(HAMirrorPolicy)
+    enabled: forms.NullBooleanField = forms.NullBooleanField(
+        required=False, widget=forms.Select(choices=BOOLEAN_WITH_BLANK_CHOICES)
+    )
+    tag: TagFilterField = TagFilterField(HAMirrorPolicy)
 
 
 class HostRoleFilterForm(NetBoxModelFilterSetForm):
     model = HostRole
-    idempotent = forms.NullBooleanField(required=False)
-    tag = TagFilterField(HostRole)
+    idempotent: forms.NullBooleanField = forms.NullBooleanField(required=False)
+    tag: TagFilterField = TagFilterField(HostRole)
 
 
 class RotationPolicyFilterForm(NetBoxModelFilterSetForm):
     model = RotationPolicy
-    instance_id = DynamicModelMultipleChoiceField(
+    instance_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
         queryset=ServiceInstance.objects.all(), required=False, label="Instance"
     )
-    host_role_id = DynamicModelMultipleChoiceField(queryset=HostRole.objects.all(), required=False, label="Host Role")
-    consumer_id = DynamicModelMultipleChoiceField(
+    host_role_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=HostRole.objects.all(), required=False, label="Host Role"
+    )
+    consumer_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
         queryset=ServiceInstance.objects.all(), required=False, label="Consumer"
     )
-    enabled = forms.NullBooleanField(required=False)
-    tag = TagFilterField(RotationPolicy)
+    enabled: forms.NullBooleanField = forms.NullBooleanField(required=False)
+    tag: TagFilterField = TagFilterField(RotationPolicy)
 
 
 class HostRoleParamFilterForm(NetBoxModelFilterSetForm):
     model = HostRoleParam
-    role_id = DynamicModelMultipleChoiceField(queryset=HostRole.objects.all(), required=False, label="Host Role")
-    value_type = forms.MultipleChoiceField(choices=IntegrationParamValueTypeChoices, required=False)
-    required = forms.NullBooleanField(required=False)
-    secret = forms.NullBooleanField(required=False)
-    tag = TagFilterField(HostRoleParam)
+    role_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=HostRole.objects.all(), required=False, label="Host Role"
+    )
+    value_type: forms.MultipleChoiceField = forms.MultipleChoiceField(
+        choices=IntegrationParamValueTypeChoices, required=False
+    )
+    required: forms.NullBooleanField = forms.NullBooleanField(required=False)
+    secret: forms.NullBooleanField = forms.NullBooleanField(required=False)
+    tag: TagFilterField = TagFilterField(HostRoleParam)
 
 
 class HostRoleAssignmentFilterForm(NetBoxModelFilterSetForm):
     model = HostRoleAssignment
-    role_id = DynamicModelMultipleChoiceField(queryset=HostRole.objects.all(), required=False, label="Host Role")
-    enabled = forms.NullBooleanField(required=False)
-    tag = TagFilterField(HostRoleAssignment)
+    role_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=HostRole.objects.all(), required=False, label="Host Role"
+    )
+    enabled: forms.NullBooleanField = forms.NullBooleanField(required=False)
+    tag: TagFilterField = TagFilterField(HostRoleAssignment)
 
 
 class HostRoleAssignmentVarFilterForm(NetBoxModelFilterSetForm):
     model = HostRoleAssignmentVar
-    assignment_id = DynamicModelMultipleChoiceField(
+    assignment_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
         queryset=HostRoleAssignment.objects.all(), required=False, label="Assignment"
     )
-    param_id = DynamicModelMultipleChoiceField(queryset=HostRoleParam.objects.all(), required=False, label="Param")
-    tag = TagFilterField(HostRoleAssignmentVar)
+    param_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=HostRoleParam.objects.all(), required=False, label="Param"
+    )
+    tag: TagFilterField = TagFilterField(HostRoleAssignmentVar)
 
 
 class CatalogMcpServerFilterForm(NetBoxModelFilterSetForm):
     model = CatalogMcpServer
-    catalog_id = DynamicModelMultipleChoiceField(queryset=ServiceCatalog.objects.all(), required=False, label="Catalog")
-    transport = forms.MultipleChoiceField(choices=McpTransportChoices, required=False)
-    capability = forms.MultipleChoiceField(choices=McpCapabilityChoices, required=False)
-    source_type = forms.MultipleChoiceField(choices=McpSourceTypeChoices, required=False)
-    tag = TagFilterField(CatalogMcpServer)
+    catalog_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=ServiceCatalog.objects.all(), required=False, label="Catalog"
+    )
+    transport: forms.MultipleChoiceField = forms.MultipleChoiceField(choices=McpTransportChoices, required=False)
+    capability: forms.MultipleChoiceField = forms.MultipleChoiceField(choices=McpCapabilityChoices, required=False)
+    source_type: forms.MultipleChoiceField = forms.MultipleChoiceField(choices=McpSourceTypeChoices, required=False)
+    tag: TagFilterField = TagFilterField(CatalogMcpServer)
 
 
 class CatalogMcpServerParamFilterForm(NetBoxModelFilterSetForm):
     model = CatalogMcpServerParam
-    catalog_mcp_id = DynamicModelMultipleChoiceField(
+    catalog_mcp_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
         queryset=CatalogMcpServer.objects.all(), required=False, label="Catalog MCP Server"
     )
-    value_type = forms.MultipleChoiceField(choices=IntegrationParamValueTypeChoices, required=False)
-    required = forms.NullBooleanField(required=False)
-    secret = forms.NullBooleanField(required=False)
-    tag = TagFilterField(CatalogMcpServerParam)
+    value_type: forms.MultipleChoiceField = forms.MultipleChoiceField(
+        choices=IntegrationParamValueTypeChoices, required=False
+    )
+    required: forms.NullBooleanField = forms.NullBooleanField(required=False)
+    secret: forms.NullBooleanField = forms.NullBooleanField(required=False)
+    tag: TagFilterField = TagFilterField(CatalogMcpServerParam)
 
 
 class McpServerFilterForm(NetBoxModelFilterSetForm):
     model = McpServer
-    service_instance_id = DynamicModelMultipleChoiceField(
+    service_instance_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
         queryset=ServiceInstance.objects.all(), required=False, label="Service Instance"
     )
-    catalog_mcp_id = DynamicModelMultipleChoiceField(
+    catalog_mcp_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
         queryset=CatalogMcpServer.objects.all(), required=False, label="Catalog MCP Server"
     )
-    status = forms.MultipleChoiceField(choices=ServiceInstanceStatusChoices, required=False)
-    transport = forms.MultipleChoiceField(choices=McpTransportChoices, required=False)
-    capability = forms.MultipleChoiceField(choices=McpCapabilityChoices, required=False)
-    autostart = forms.NullBooleanField(required=False)
-    managed = forms.NullBooleanField(required=False)
-    tag = TagFilterField(McpServer)
+    status: forms.MultipleChoiceField = forms.MultipleChoiceField(choices=ServiceInstanceStatusChoices, required=False)
+    transport: forms.MultipleChoiceField = forms.MultipleChoiceField(choices=McpTransportChoices, required=False)
+    capability: forms.MultipleChoiceField = forms.MultipleChoiceField(choices=McpCapabilityChoices, required=False)
+    autostart: forms.NullBooleanField = forms.NullBooleanField(required=False)
+    managed: forms.NullBooleanField = forms.NullBooleanField(required=False)
+    tag: TagFilterField = TagFilterField(McpServer)
 
 
 class McpServerParamFilterForm(NetBoxModelFilterSetForm):
     model = McpServerParam
-    mcp_server_id = DynamicModelMultipleChoiceField(
+    mcp_server_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
         queryset=McpServer.objects.all(), required=False, label="MCP Server"
     )
-    tag = TagFilterField(McpServerParam)
+    tag: TagFilterField = TagFilterField(McpServerParam)
 
 
 from tenancy.models import Tenant
@@ -881,23 +979,27 @@ _SECRET_TARGETS = ("device", "virtual_machine", "tenant", "service_instance")
 
 
 class SecretReferenceForm(NetBoxModelForm):
-    device = DynamicModelChoiceField(queryset=Device.objects.all(), required=False, label="Device")
-    virtual_machine = DynamicModelChoiceField(
+    device: DynamicModelChoiceField = DynamicModelChoiceField(
+        queryset=Device.objects.all(), required=False, label="Device"
+    )
+    virtual_machine: DynamicModelChoiceField = DynamicModelChoiceField(
         queryset=VirtualMachine.objects.all(), required=False, label="Virtual machine"
     )
-    tenant = DynamicModelChoiceField(queryset=Tenant.objects.all(), required=False, label="Tenant")
-    service_instance = DynamicModelChoiceField(
+    tenant: DynamicModelChoiceField = DynamicModelChoiceField(
+        queryset=Tenant.objects.all(), required=False, label="Tenant"
+    )
+    service_instance: DynamicModelChoiceField = DynamicModelChoiceField(
         queryset=ServiceInstance.objects.all(), required=False, label="Service instance"
     )
 
-    fieldsets = (
+    fieldsets: Any = (
         FieldSet(*_SECRET_TARGETS, name="Object (set exactly one)"),
         FieldSet("key", "path", "field", "description", name="Secret reference"),
     )
 
     class Meta:
         model = SecretReference
-        fields = ("key", "path", "field", "description", "tags")
+        fields: tuple[str, ...] = ("key", "path", "field", "description", "tags")
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
@@ -921,10 +1023,14 @@ class SecretReferenceForm(NetBoxModelForm):
 
 class SecretReferenceFilterForm(NetBoxModelFilterSetForm):
     model = SecretReference
-    device_id = DynamicModelMultipleChoiceField(queryset=Device.objects.all(), required=False, label="Device")
-    virtual_machine_id = DynamicModelMultipleChoiceField(
+    device_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=Device.objects.all(), required=False, label="Device"
+    )
+    virtual_machine_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
         queryset=VirtualMachine.objects.all(), required=False, label="Virtual machine"
     )
-    tenant_id = DynamicModelMultipleChoiceField(queryset=Tenant.objects.all(), required=False, label="Tenant")
-    key = forms.CharField(required=False)
-    tag = TagFilterField(SecretReference)
+    tenant_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=Tenant.objects.all(), required=False, label="Tenant"
+    )
+    key: forms.CharField = forms.CharField(required=False)
+    tag: TagFilterField = TagFilterField(SecretReference)

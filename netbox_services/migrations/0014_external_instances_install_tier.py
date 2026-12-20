@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Hand-authored migration (NetBox disables makemigrations in production). Verify with:
 #   python manage.py makemigrations netbox_services --check --dry-run   (on a dev/ephemeral NetBox)
@@ -12,7 +14,7 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-    dependencies = [
+    dependencies: list[tuple[str, str]] = [
         ("contenttypes", "0002_remove_content_type_name"),
         ("netbox_services", "0013_instanceopenbaopath_vault"),
     ]

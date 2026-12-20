@@ -36,7 +36,7 @@ def _routes(
     ]
 
 
-urlpatterns = [
+urlpatterns: list[URLPattern] = [
     *_routes(
         "service-catalog",
         "servicecatalog",

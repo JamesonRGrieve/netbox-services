@@ -9,6 +9,8 @@ This module imports no concrete model, so importing it never needs netbox_servic
 stubs here, so the ``*_id`` attributes Django adds at runtime and ``_meta`` are read through ``getattr`` and typed once.
 """
 
+from __future__ import annotations
+
 from typing import Any
 
 from django.core.exceptions import ValidationError
@@ -72,14 +74,14 @@ def host_constraints(prefix: str, label: str, *fields: str) -> list[models.BaseC
 class HostScopedModel(NetBoxModel):
     """Exactly one of ``device`` / ``virtual_machine`` names the host the row is declared on."""
 
-    device = models.ForeignKey(
+    device: models.ForeignKey[Any | None] = models.ForeignKey(
         "dcim.Device",
         on_delete=models.CASCADE,
         null=True,
         blank=True,
         related_name="+",
     )
-    virtual_machine = models.ForeignKey(
+    virtual_machine: models.ForeignKey[Any | None] = models.ForeignKey(
         "virtualization.VirtualMachine",
         on_delete=models.CASCADE,
         null=True,

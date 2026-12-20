@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Hand-authored additive migration (NetBox disables makemigrations in production). Verify with:
 #   python manage.py makemigrations netbox_services --check --dry-run   (on a dev/ephemeral NetBox)
@@ -29,7 +31,7 @@ _TARGET_CT_LIMIT = models.Q(
 
 
 class Migration(migrations.Migration):
-    dependencies = [
+    dependencies: list[tuple[str, str]] = [
         ("contenttypes", "0001_initial"),
         ("extras", "__first__"),
         # NetBox 4.6 squashes core app migrations, so pin to __first__ rather than a nonexistent
