@@ -20,3 +20,10 @@ def manager(model: type) -> Any:
 def all_of(model: type) -> Any:
     """``model.objects.all()``, for a form field's or a filter's ``queryset``."""
     return manager(model).all()
+
+
+def get_model(app_label: str, model_name: str) -> Any:
+    """``django.apps.apps.get_model(app_label, model_name)``, for a model of a plugin that may not be installed."""
+    from django.apps import apps
+
+    return apps.get_model(app_label, model_name)

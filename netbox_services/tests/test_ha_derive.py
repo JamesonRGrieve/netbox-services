@@ -7,6 +7,7 @@ with config values, and a netbox-database server on the mariadb instance. Needs 
 netbox-database installed (the gate's configuration lists both)."""
 
 import unittest
+from typing import Any
 
 from dcim.models import Site
 from django.apps import apps
@@ -25,9 +26,11 @@ from ..models import (
     CatalogConfigParam,
     HAMirror,
     HAMirrorPolicy,
+    ServiceCatalog,
     ServiceInstance,
     ServiceInstanceConfigValue,
 )
+from ..orm import get_model
 from .utils import make_catalog
 
 NEEDS = unittest.skipUnless(
@@ -36,7 +39,7 @@ NEEDS = unittest.skipUnless(
 )
 
 
-def _cluster(name, site):
+def _cluster(name: str, site: Site) -> Cluster:
     ctype, _ = ClusterType.objects.get_or_create(name="PVE", slug="pve")
     return Cluster.objects.create(name=name, type=ctype, scope=site)
 
@@ -44,8 +47,8 @@ def _cluster(name, site):
 class _Fleet(TestCase):
     @classmethod
     def setUpTestData(cls):
-        GuestProfile = apps.get_model("netbox_guests", "GuestProfile")
-        DatabaseServer = apps.get_model("netbox_database", "DatabaseServer")
+        GuestProfile = get_model("netbox_guests", "GuestProfile")
+        DatabaseServer = get_model("netbox_database", "DatabaseServer")
         omg = Site.objects.create(name="OMG", slug="omg")
         house = Site.objects.create(name="House", slug="house")
         cls.source = _cluster("omg-proxmox", omg)
@@ -137,10 +140,10 @@ class _Fleet(TestCase):
             service_instance=cls.si_db,
         )
 
-    def mirror(self):
+    def mirror(self) -> VirtualMachine:
         return VirtualMachine.objects.get(name="mirror-wp-chinook")
 
-    def mirror_instance(self, catalog):
+    def mirror_instance(self, catalog: ServiceCatalog) -> ServiceInstance:
         return ServiceInstance.objects.get(catalog=catalog, parent_object_id=self.mirror().pk)
 
 
@@ -150,6 +153,7 @@ class DeriveMirrorTest(_Fleet):
         done = derive_mirror(self.policy, self.vm)
         self.assertTrue(done)
         m = self.mirror()
+        assert m.site is not None
         self.assertEqual((m.cluster, m.site.slug, m.device, m.status), (self.target, "house", self.host, "staged"))
         self.assertEqual((m.vcpus, m.memory, m.disk, m.tenant), (2, 4096, 10, self.tenant))
         self.assertEqual(list(m.tags.all()), [self.tag])
@@ -160,15 +164,16 @@ class DeriveMirrorTest(_Fleet):
             {k: m.custom_field_data.get(k) for k in required}, {k: self.vm.custom_field_data.get(k) for k in required}
         )
 
-        profile = apps.get_model("netbox_guests", "GuestProfile").objects.get(virtual_machine=m)
+        profile = get_model("netbox_guests", "GuestProfile").objects.get(virtual_machine=m)
         self.assertEqual(
             (profile.vmid, profile.features, profile.manage_journald, profile.onboot), (11020, ["nesting"], False, True)
         )
 
         iface = VMInterface.objects.get(virtual_machine=m)
         self.assertEqual((iface.name, iface.mode, iface.untagged_vlan), ("eth0", "access", self.vlan))
-        gic = apps.get_model("netbox_guests", "GuestInterfaceConfig").objects.get(interface=iface)
+        gic = get_model("netbox_guests", "GuestInterfaceConfig").objects.get(interface=iface)
         self.assertEqual(str(gic.gateway), "198.18.0.254")
+        assert m.primary_ip4 is not None
         self.assertEqual(str(m.primary_ip4.address), "198.18.0.20/24")
         self.assertEqual(m.primary_ip4.assigned_object, iface)
 
@@ -188,13 +193,13 @@ class DeriveMirrorTest(_Fleet):
         self.assertFalse(HAMirror.objects.filter(primary__catalog=self.kv).exists())
         self.assertTrue(self.mirror_instance(self.kv))
 
-        Server = apps.get_model("netbox_database", "DatabaseServer")
+        Server = get_model("netbox_database", "DatabaseServer")
         mserver = Server.objects.get(service_instance=self.mirror_instance(self.db))
         self.assertEqual(
             (mserver.name, mserver.version, mserver.listen_address, mserver.virtual_machine),
             ("mirror-wp-chinook-mariadb", "11.8.6", "0.0.0.0", m),
         )
-        group = apps.get_model("netbox_database", "MariaDBReplication").objects.get(name="wp-chinook-replication")
+        group = get_model("netbox_database", "MariaDBReplication").objects.get(name="wp-chinook-replication")
         self.assertEqual((group.topology, group.sync_mode, group.gtid), ("master-master", "semi-sync", True))
         nodes = {n.server.name: (n.mariadb_server_id, n.role, n.read_only) for n in group.nodes.all()}
         self.assertEqual(
@@ -235,7 +240,9 @@ class DeriveMirrorTest(_Fleet):
         m.primary_ip4 = ip
         m.save()
         derive_mirror(self.policy, self.vm)
-        self.assertEqual(str(self.mirror().primary_ip4.address), "198.18.0.99/24")
+        mirror_ip = self.mirror().primary_ip4
+        assert mirror_ip is not None
+        self.assertEqual(str(mirror_ip.address), "198.18.0.99/24")
 
     def test_address_taken_by_another_guest_rolls_back(self):
         other = VirtualMachine.objects.create(name="other", cluster=self.target)
@@ -261,10 +268,10 @@ class DeriveMirrorTest(_Fleet):
         self.assertFalse(VirtualMachine.objects.filter(cluster=self.target, name__startswith="mirror-").exists())
 
     def test_replication_needs_the_primary_database_server(self):
-        apps.get_model("netbox_database", "DatabaseServer").objects.filter(virtual_machine=self.vm).delete()
+        get_model("netbox_database", "DatabaseServer").objects.filter(virtual_machine=self.vm).delete()
         done = derive_mirror(self.policy, self.vm)
         self.assertIn(f"skipped replication for {self.si_db}: it has no database server", done)
-        self.assertFalse(apps.get_model("netbox_database", "MariaDBReplication").objects.exists())
+        self.assertFalse(get_model("netbox_database", "MariaDBReplication").objects.exists())
 
     def test_derive_for_vm_runs_matching_policies_only(self):
         self.assertTrue(derive_for_vm(self.vm.pk))
@@ -288,13 +295,11 @@ class DeriveHookTest(_Fleet):
 
     def test_a_profile_change_derives_the_mirror(self):
         derive_mirror(self.policy, self.vm)
-        profile = apps.get_model("netbox_guests", "GuestProfile").objects.get(virtual_machine=self.vm)
+        profile = get_model("netbox_guests", "GuestProfile").objects.get(virtual_machine=self.vm)
         with self.captureOnCommitCallbacks(execute=True):
             profile.onboot = False
             profile.save()
-        self.assertFalse(
-            apps.get_model("netbox_guests", "GuestProfile").objects.get(virtual_machine=self.mirror()).onboot
-        )
+        self.assertFalse(get_model("netbox_guests", "GuestProfile").objects.get(virtual_machine=self.mirror()).onboot)
 
 
 class MirrorAddressTest(TestCase):
@@ -319,8 +324,8 @@ class HAMirrorPolicyModelTest(TestCase):
         cls.vlan = VLAN.objects.create(vid=11, name="HA")
         cls.prefix = Prefix.objects.create(prefix=IPNetwork("198.18.0.0/24"), vlan=cls.vlan)
 
-    def policy(self, **kw):
-        fields = {
+    def policy(self, **kw: Any) -> HAMirrorPolicy:
+        fields: dict[str, Any] = {
             "name": "p",
             "source_cluster": self.a,
             "source_name_prefix": "prod-",

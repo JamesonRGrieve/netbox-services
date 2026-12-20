@@ -25,6 +25,10 @@ IPv4, is skipped. ``derive_for_vm`` runs every enabled policy that matches a gue
 (``signals.py``) call it after each commit that changes a primary.
 """
 
+from __future__ import annotations
+
+from typing import Any
+
 from django.apps import apps
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ValidationError
@@ -44,6 +48,7 @@ from .models import (
     ServiceInstance,
     ServiceInstanceConfigValue,
 )
+from .orm import get_model
 
 DERIVE_STATUSES = (VirtualMachineStatusChoices.STATUS_STAGED, VirtualMachineStatusChoices.STATUS_ACTIVE)
 # Kept equal to the primary (operator 2026-09-08: each mirror matches its primary) / set once at create.
@@ -73,7 +78,7 @@ PROFILE_FIELDS = (
 )
 
 
-def _create(model, done, **fields):
+def _create(model: Any, done: list[str], **fields: Any) -> Any:
     obj = model(**fields)
     obj.full_clean()
     obj.save()
@@ -81,7 +86,7 @@ def _create(model, done, **fields):
     return obj
 
 
-def _sync(obj, done, **fields):
+def _sync(obj: Any, done: list[str], **fields: Any) -> Any:
     changed = {k: v for k, v in fields.items() if getattr(obj, k) != v}
     if changed:
         obj.snapshot()
@@ -93,11 +98,11 @@ def _sync(obj, done, **fields):
     return obj
 
 
-def _vm_ct():
+def _vm_ct() -> ContentType:
     return ContentType.objects.get_for_model(VirtualMachine)
 
 
-def mirror_address(policy, primary_ip):
+def mirror_address(policy: HAMirrorPolicy, primary_ip: object) -> IPNetwork:
     """The primary's host offset inside the policy prefix: 203.0.113.20/25 → 198.18.0.20/24."""
     source = IPNetwork(str(primary_ip))
     offset = int(source.ip) - int(source.network)
@@ -107,7 +112,7 @@ def mirror_address(policy, primary_ip):
     return IPNetwork(f"{NetIP(int(target.network) + offset)}/{target.prefixlen}")
 
 
-def _mirror_vm(policy, vm, done):
+def _mirror_vm(policy: HAMirrorPolicy, vm: VirtualMachine, done: list[str]) -> VirtualMachine:
     fields = {k: getattr(vm, k) for k in VM_SYNC}
     fields.update(site=getattr(policy.target_cluster, "_site", None), device=policy.target_device)
     mirror = VirtualMachine.objects.filter(name=policy.mirror_name(vm), cluster=policy.target_cluster).first()
@@ -137,7 +142,7 @@ def _mirror_vm(policy, vm, done):
     return mirror
 
 
-def _mirror_profile(policy, profile, mirror, done):
+def _mirror_profile(policy: HAMirrorPolicy, profile: Any, mirror: VirtualMachine, done: list[str]) -> Any:
     GuestProfile = type(profile)
     names = {f.name for f in GuestProfile._meta.fields}
     fields = {k: getattr(profile, k) for k in PROFILE_FIELDS if k in names}
@@ -149,8 +154,8 @@ def _mirror_profile(policy, profile, mirror, done):
     return _sync(mprofile, done, **fields)
 
 
-def _mirror_interface(policy, vm, mirror, done):
-    GuestInterfaceConfig = apps.get_model("netbox_guests", "GuestInterfaceConfig")
+def _mirror_interface(policy: HAMirrorPolicy, vm: VirtualMachine, mirror: VirtualMachine, done: list[str]) -> None:
+    GuestInterfaceConfig = get_model("netbox_guests", "GuestInterfaceConfig")
     iface = VMInterface.objects.filter(virtual_machine=mirror, name=policy.interface_name).first()
     if iface is None:
         iface = _create(
@@ -170,7 +175,10 @@ def _mirror_interface(policy, vm, mirror, done):
         _sync(config, done, gateway=policy.gateway)
     if mirror.primary_ip4_id is not None:
         return
-    address = mirror_address(policy, vm.primary_ip4.address)
+    primary_ip = vm.primary_ip4
+    if primary_ip is None:
+        return
+    address = mirror_address(policy, primary_ip.address)
     ip = IPAddress.objects.filter(address=address, vrf=policy.prefix.vrf).first()
     if ip is None:
         ip = _create(IPAddress, done, address=address, vrf=policy.prefix.vrf, tenant=vm.tenant, assigned_object=iface)
@@ -181,9 +189,9 @@ def _mirror_interface(policy, vm, mirror, done):
     _sync(mirror, done, primary_ip4=ip)
 
 
-def _mirror_config(primary, mirror, done):
+def _mirror_config(primary: ServiceInstance, mirror: ServiceInstance, done: list[str]) -> None:
     stored = {cv.param_id: cv.value for cv in primary.config_values.all()}
-    want = {}
+    want: dict[int, tuple[CatalogConfigParam, object]] = {}
     for param in CatalogConfigParam.objects.filter(catalog=primary.catalog):
         if param.mirror_mode == MirrorModeChoices.FIXED:
             want[param.pk] = (param, param.mirror_value)
@@ -202,9 +210,11 @@ def _mirror_config(primary, mirror, done):
             done.append(f"deleted service instance config value {cv}")
 
 
-def _mirror_instances(policy, vm, mirror, done):
+def _mirror_instances(
+    policy: HAMirrorPolicy, vm: VirtualMachine, mirror: VirtualMachine, done: list[str]
+) -> list[tuple[ServiceInstance, ServiceInstance]]:
     ct = _vm_ct()
-    pairs = []
+    pairs: list[tuple[ServiceInstance, ServiceInstance]] = []
     primaries = ServiceInstance.objects.filter(
         parent_object_type=ct, parent_object_id=vm.pk, catalog__in=policy.catalogs.all()
     ).select_related("catalog")
@@ -230,12 +240,20 @@ def _mirror_instances(policy, vm, mirror, done):
     return pairs
 
 
-def _mirror_database(policy, vm, mirror, profile, mprofile, pairs, done):
+def _mirror_database(
+    policy: HAMirrorPolicy,
+    vm: VirtualMachine,
+    mirror: VirtualMachine,
+    profile: Any,
+    mprofile: Any,
+    pairs: list[tuple[ServiceInstance, ServiceInstance]],
+    done: list[str],
+) -> None:
     if not apps.is_installed("netbox_database"):
         return
-    DatabaseServer = apps.get_model("netbox_database", "DatabaseServer")
-    Replication = apps.get_model("netbox_database", "MariaDBReplication")
-    Node = apps.get_model("netbox_database", "MariaDBReplicationNode")
+    DatabaseServer = get_model("netbox_database", "DatabaseServer")
+    Replication = get_model("netbox_database", "MariaDBReplication")
+    Node = get_model("netbox_database", "MariaDBReplicationNode")
     for primary, instance in pairs:
         if primary.catalog.ha_strategy != HAStrategyChoices.MARIADB_MASTER_MASTER:
             continue
@@ -287,14 +305,14 @@ def _mirror_database(policy, vm, mirror, profile, mprofile, pairs, done):
                 done.append(f"skipped node for {node_server}: it is already in {node.replication}")
 
 
-def derive_mirror(policy, vm):
+def derive_mirror(policy: HAMirrorPolicy, vm: VirtualMachine) -> list[str]:
     """Create or sync ``vm``'s mirror under ``policy``; returns one line per write."""
     if not (policy.matches(vm) and vm.status in DERIVE_STATUSES and apps.is_installed("netbox_guests")):
         return []
-    profile = apps.get_model("netbox_guests", "GuestProfile").objects.filter(virtual_machine=vm).first()
+    profile = get_model("netbox_guests", "GuestProfile").objects.filter(virtual_machine=vm).first()
     if profile is None or vm.primary_ip4_id is None:
         return []
-    done = []
+    done: list[str] = []
     with transaction.atomic():
         mirror = _mirror_vm(policy, vm, done)
         mprofile = _mirror_profile(policy, profile, mirror, done)
@@ -304,7 +322,7 @@ def derive_mirror(policy, vm):
     return done
 
 
-def derive_for_vm(vm_id):
+def derive_for_vm(vm_id: int) -> list[str]:
     """Run every enabled policy that matches guest ``vm_id`` (a no-op for any other guest)."""
     vm = VirtualMachine.objects.filter(pk=vm_id).first()
     if vm is None:

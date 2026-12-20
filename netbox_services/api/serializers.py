@@ -297,7 +297,7 @@ class ServiceInstanceSerializer(NetBoxModelSerializer):
         brief_fields = ("id", "url", "display", "catalog", "hostname", "status")
 
     @extend_schema_field(serializers.JSONField(allow_null=True))
-    def get_parent(self, obj):
+    def get_parent(self, obj: Any) -> dict[str, Any] | None:
         if obj.parent is None:
             return None
         request = self.context.get("request")
@@ -333,7 +333,7 @@ class InstanceOpenBaoPathSerializer(NetBoxModelSerializer):
         brief_fields = ("id", "url", "display", "key")
 
     @extend_schema_field(ServiceInstanceSerializer(nested=True, allow_null=True))
-    def get_effective_vault(self, obj):
+    def get_effective_vault(self, obj: Any) -> dict[str, Any] | None:
         vault = obj.effective_vault
         return ServiceInstanceSerializer(vault, nested=True, context=self.context).data if vault else None
 
@@ -565,7 +565,7 @@ class HostRoleAssignmentSerializer(NetBoxModelSerializer):
         brief_fields = ("id", "url", "display", "role", "order", "enabled")
 
     @extend_schema_field(serializers.JSONField(allow_null=True))
-    def get_target(self, obj):
+    def get_target(self, obj: Any) -> dict[str, Any] | None:
         if obj.target is None:
             return None
         request = self.context.get("request")
@@ -713,7 +713,7 @@ class SecretReferenceSerializer(NetBoxModelSerializer):
         brief_fields = ("id", "url", "display", "key", "path")
 
     @extend_schema_field(serializers.JSONField(allow_null=True))
-    def get_assigned_object(self, obj):
+    def get_assigned_object(self, obj: Any) -> dict[str, Any] | None:
         target = obj.assigned_object
         if target is None:
             return None

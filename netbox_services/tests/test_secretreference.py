@@ -14,7 +14,7 @@ from utilities.testing import create_test_device
 from ..filtersets import SecretReferenceFilterSet
 from ..models import SecretReference
 from ..validators import validate_openbao_ref
-from .test_api import _CRUD
+from .test_api import CRUDTestBase
 from .utils import make_vm
 
 
@@ -58,7 +58,7 @@ class SecretReferenceModelTest(TestCase):
             SecretReference.objects.create(assigned_object=self.device, key="ssh", path="dev/sr/other")
 
 
-class SecretReferenceAPITest(_CRUD):
+class SecretReferenceAPITest(CRUDTestBase):
     model = SecretReference
     brief_fields: ClassVar[Any] = ["display", "id", "key", "path", "url"]
     bulk_update_data: ClassVar[Any] = {"description": "bulk"}
@@ -111,7 +111,7 @@ class SecretReferenceFilterSetTest(TestCase):
             assigned_object=cls.tenant, key="api", path="tenant/srf/api", description="billing"
         )
 
-    def _keys(self, params):
+    def _keys(self, params: dict[str, Any]) -> set[str]:
         return set(SecretReferenceFilterSet(params, SecretReference.objects.all()).qs.values_list("key", flat=True))
 
     def test_filters(self):

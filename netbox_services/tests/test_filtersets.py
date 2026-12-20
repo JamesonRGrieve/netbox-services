@@ -556,7 +556,9 @@ class InstanceOpenBaoPathFilterTest(TestCase):
         )
 
     def test_generator(self):
-        keys = lambda params: sorted(self.filterset(params, self.queryset).qs.values_list("key", flat=True))
+        def keys(params: dict[str, Any]) -> list[str]:
+            return sorted(self.filterset(params, self.queryset).qs.values_list("key", flat=True))
+
         self.assertEqual(keys({"generator": ["alnum32"]}), ["app"])
         self.assertEqual(keys({"generator": ["alnum32", "policy32"]}), ["app", "root"])
         self.assertEqual(keys({"generator__n": ["alnum32", "policy32"]}), ["boden_oauth", "db"])

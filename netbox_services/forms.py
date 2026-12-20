@@ -2,6 +2,8 @@
 """Forms. ``ServiceInstance`` exposes its ``parent`` GFK as two optional install-target fields
 (device | virtual_machine); ``clean`` enforces exactly one and assigns it to the GFK."""
 
+from typing import Any
+
 from dcim.models import Device
 from django import forms
 from ipam.models import VLAN, Prefix, Service
@@ -334,7 +336,7 @@ class ServiceInstanceForm(NetBoxModelForm):
         model = ServiceInstance
         fields = ("catalog", "hostname", "status", "actual_memory", "actual_cores", "actual_disk", "listeners", "tags")
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         parent = getattr(self.instance, "parent", None)
         if isinstance(parent, Device):
@@ -500,7 +502,7 @@ class HostRoleAssignmentForm(NetBoxModelForm):
         model = HostRoleAssignment
         fields = ("role", "order", "enabled", "tags")
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         target = getattr(self.instance, "target", None)
         if isinstance(target, Device):
@@ -897,7 +899,7 @@ class SecretReferenceForm(NetBoxModelForm):
         model = SecretReference
         fields = ("key", "path", "field", "description", "tags")
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         target = getattr(self.instance, "assigned_object", None)
         for name in _SECRET_TARGETS:

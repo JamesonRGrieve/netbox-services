@@ -1,11 +1,24 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from django.urls import path
+from __future__ import annotations
+
+from django.db.models import Model
+from django.urls import URLPattern, path
+from django.views import View
 from netbox.views.generic import ObjectChangeLogView, ObjectJournalView
 
 from . import models, views
 
 
-def _routes(slug, name, model, list_view, edit_view, detail_view, delete_view, bulk_delete_view):
+def _routes(
+    slug: str,
+    name: str,
+    model: type[Model],
+    list_view: type[View],
+    edit_view: type[View],
+    detail_view: type[View],
+    delete_view: type[View],
+    bulk_delete_view: type[View],
+) -> list[URLPattern]:
     return [
         path(f"{slug}/", list_view.as_view(), name=f"{name}_list"),
         path(f"{slug}/add/", edit_view.as_view(), name=f"{name}_add"),

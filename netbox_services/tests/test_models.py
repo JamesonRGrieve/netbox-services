@@ -3,6 +3,10 @@
 listeners, and — the load-bearing logic — Integration cardinality (clean() + the pre_save backstop)
 and the HAMirror same-type / no-self-mirror rules."""
 
+from __future__ import annotations
+
+from typing import Any
+
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import ProtectedError as models_ProtectedError
@@ -11,6 +15,7 @@ from django.test import TestCase
 from ipam.models import Service
 from tenancy.models import Tenant
 from utilities.testing import create_test_device
+from virtualization.models import VirtualMachine
 
 from ..choices import (
     ExtensionInstallTierChoices,
@@ -783,13 +788,13 @@ class InstanceOpenBaoPathVaultTest(TestCase):
             cls.ob, make_vm("prod-openbao"), hostname="prod-openbao", status=ServiceInstanceStatusChoices.ACTIVE
         )
 
-    def vm(self, name, tenant=None):
+    def vm(self, name: str, tenant: Tenant | None = None) -> VirtualMachine:
         v = make_vm(name)
         v.tenant = tenant
         v.save()
         return v
 
-    def pointer(self, host, **kwargs):
+    def pointer(self, host: VirtualMachine, **kwargs: Any) -> InstanceOpenBaoPath:
         inst = make_instance(self.app, host, hostname=host.name)
         return InstanceOpenBaoPath.objects.create(instance=inst, key="db", path="prod/x/db", **kwargs)
 
@@ -954,7 +959,14 @@ class InstanceOpenBaoPathGeneratorTest(TestCase):
         cls.a = make_instance(cls.app, hostname="prod-wp-livex")
         cls.b = make_instance(cls.app, hostname="prod-wp-livex-mirror")
 
-    def pointer(self, instance, generator, key="db", field="", path="prod/omg/guest/livex/svc/db"):
+    def pointer(
+        self,
+        instance: ServiceInstance,
+        generator: str,
+        key: str = "db",
+        field: str = "",
+        path: str = "prod/omg/guest/livex/svc/db",
+    ) -> InstanceOpenBaoPath:
         p = InstanceOpenBaoPath(instance=instance, key=key, path=path, field=field, generator=generator)
         p.full_clean()
         p.save()
@@ -1017,7 +1029,9 @@ class InstanceOpenBaoPathGeneratorKindsTest(TestCase):
             provider_attr="",
         )
 
-    def pointer(self, generator, key, path, instance=None, field=""):
+    def pointer(
+        self, generator: str, key: str, path: str, instance: ServiceInstance | None = None, field: str = ""
+    ) -> InstanceOpenBaoPath:
         p = InstanceOpenBaoPath(instance=instance or self.inst, key=key, path=path, field=field, generator=generator)
         p.full_clean()
         p.save()

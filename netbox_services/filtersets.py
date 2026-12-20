@@ -3,8 +3,12 @@
 declared explicitly (django-filter does not derive ``<fk>_id`` from a bare FK): ``<fk>_id`` by PK,
 ``<fk>`` by natural key."""
 
+from __future__ import annotations
+
+from typing import Any
+
 import django_filters
-from django.db.models import Q
+from django.db.models import Q, QuerySet
 from netbox.filtersets import NetBoxModelFilterSet
 from virtualization.models import Cluster
 
@@ -121,7 +125,7 @@ class ServiceCatalogFilterSet(NetBoxModelFilterSet):
             "requires_cache",
         )
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(
             Q(name__icontains=value) | Q(display_name__icontains=value) | Q(description__icontains=value)
         )
@@ -132,7 +136,7 @@ class CatalogCredentialFilterSet(_CatalogChildFilterMixin):
         model = CatalogCredential
         fields = ("id", "cred_id", "deploy_var")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(cred_id__icontains=value) | Q(deploy_var__icontains=value))
 
 
@@ -141,7 +145,7 @@ class CatalogTokenFilterSet(_CatalogChildFilterMixin):
         model = CatalogToken
         fields = ("id", "name", "output_var")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(name__icontains=value) | Q(output_var__icontains=value))
 
 
@@ -150,7 +154,7 @@ class CatalogSecondaryPortFilterSet(_CatalogChildFilterMixin):
         model = CatalogSecondaryPort
         fields = ("id", "port", "protocol", "name")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(name__icontains=value))
 
 
@@ -161,7 +165,7 @@ class IntegrationCatalogFilterSet(_CatalogChildFilterMixin):
         model = IntegrationCatalog
         fields = ("id", "type", "requires_service", "consumer_max")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(type__icontains=value) | Q(requires_service__icontains=value))
 
 
@@ -177,7 +181,7 @@ class IntegrationCatalogParamFilterSet(NetBoxModelFilterSet):
         model = IntegrationCatalogParam
         fields = ("id", "key", "value_type", "required", "secret")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(key__icontains=value) | Q(description__icontains=value))
 
 
@@ -189,7 +193,7 @@ class CatalogConfigParamFilterSet(_CatalogChildFilterMixin):
         model = CatalogConfigParam
         fields = ("id", "key", "value_type", "required", "secret", "provider_attr", "mirror_mode")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(
             Q(key__icontains=value) | Q(description__icontains=value) | Q(provider_attr__icontains=value)
         )
@@ -202,7 +206,7 @@ class CatalogExtensionFilterSet(_CatalogChildFilterMixin):
         model = CatalogExtension
         fields = ("id", "kind", "name", "default_version", "required")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(name__icontains=value) | Q(description__icontains=value))
 
 
@@ -213,7 +217,7 @@ class CatalogTestStateFilterSet(_CatalogChildFilterMixin):
         model = CatalogTestState
         fields = ("id", "install", "init", "customize", "unlock")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(catalog__name__icontains=value))
 
 
@@ -226,7 +230,7 @@ class CatalogTestIntegrationFilterSet(NetBoxModelFilterSet):
         model = CatalogTestIntegration
         fields = ("id", "provider_service", "passed")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(provider_service__icontains=value))
 
 
@@ -246,7 +250,7 @@ class ServiceInstanceFilterSet(NetBoxModelFilterSet):
         model = ServiceInstance
         fields = ("id", "hostname", "parent_object_id")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(hostname__icontains=value) | Q(catalog__name__icontains=value))
 
 
@@ -260,7 +264,7 @@ class InstanceOpenBaoPathFilterSet(_InstanceChildFilterMixin):
         model = InstanceOpenBaoPath
         fields = ("id", "key", "path", "field", "generator")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(key__icontains=value) | Q(path__icontains=value))
 
 
@@ -276,7 +280,7 @@ class IntegrationFilterSet(NetBoxModelFilterSet):
         model = Integration
         fields = ("id", "type")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(type__icontains=value))
 
 
@@ -289,7 +293,7 @@ class IntegrationParamFilterSet(NetBoxModelFilterSet):
         model = IntegrationParam
         fields = ("id", "key", "value")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(key__icontains=value) | Q(value__icontains=value))
 
 
@@ -302,7 +306,7 @@ class ServiceInstanceConfigValueFilterSet(_InstanceChildFilterMixin):
         model = ServiceInstanceConfigValue
         fields = ("id", "value")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(value__icontains=value) | Q(param__key__icontains=value))
 
 
@@ -326,7 +330,7 @@ class ServiceInstanceExtensionFilterSet(_InstanceChildFilterMixin):
             "managed",
         )
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(name__icontains=value) | Q(version__icontains=value) | Q(source_url__icontains=value))
 
 
@@ -343,7 +347,7 @@ class HAMirrorFilterSet(NetBoxModelFilterSet):
         model = HAMirror
         fields = ("id", "active_node", "cloudflare_lb", "seeded", "mirror_serves_web")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(mirror__hostname__icontains=value) | Q(primary__hostname__icontains=value))
 
 
@@ -359,7 +363,7 @@ class HAMirrorPolicyFilterSet(NetBoxModelFilterSet):
         model = HAMirrorPolicy
         fields = ("id", "name", "enabled", "source_name_prefix", "mirror_name_prefix")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(name__icontains=value) | Q(description__icontains=value))
 
 
@@ -368,7 +372,7 @@ class HostRoleFilterSet(NetBoxModelFilterSet):
         model = HostRole
         fields = ("id", "name", "display_name", "idempotent")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(
             Q(name__icontains=value) | Q(display_name__icontains=value) | Q(description__icontains=value)
         )
@@ -386,7 +390,7 @@ class RotationPolicyFilterSet(_InstanceChildFilterMixin):
         model = RotationPolicy
         fields = ("id", "name", "secret_kind", "enabled")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(
             Q(name__icontains=value) | Q(secret_kind__icontains=value) | Q(openbao_path__icontains=value)
         ).distinct()
@@ -399,7 +403,7 @@ class HostRoleParamFilterSet(_RoleChildFilterMixin):
         model = HostRoleParam
         fields = ("id", "key", "value_type", "required", "secret")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(key__icontains=value) | Q(description__icontains=value))
 
 
@@ -408,7 +412,7 @@ class HostRoleAssignmentFilterSet(_RoleChildFilterMixin):
         model = HostRoleAssignment
         fields = ("id", "target_object_id", "order", "enabled")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(role__name__icontains=value))
 
 
@@ -421,7 +425,7 @@ class HostRoleAssignmentVarFilterSet(_AssignmentChildFilterMixin):
         model = HostRoleAssignmentVar
         fields = ("id", "value")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(value__icontains=value) | Q(param__key__icontains=value))
 
 
@@ -434,7 +438,7 @@ class CatalogMcpServerFilterSet(_CatalogChildFilterMixin):
         model = CatalogMcpServer
         fields = ("id", "name", "transport", "capability", "source_type", "default_version")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(name__icontains=value) | Q(source__icontains=value) | Q(description__icontains=value))
 
 
@@ -454,7 +458,7 @@ class CatalogMcpServerParamFilterSet(_CatalogMcpChildFilterMixin):
         model = CatalogMcpServerParam
         fields = ("id", "key", "value_type", "required", "secret")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(key__icontains=value) | Q(description__icontains=value))
 
 
@@ -474,7 +478,7 @@ class McpServerFilterSet(_CatalogMcpChildFilterMixin):
         model = McpServer
         fields = ("id", "version", "status", "transport", "bind_address", "autostart", "managed")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(
             Q(catalog_mcp__name__icontains=value) | Q(bind_address__icontains=value) | Q(version__icontains=value)
         ).distinct()
@@ -489,7 +493,7 @@ class McpServerParamFilterSet(NetBoxModelFilterSet):
         model = McpServerParam
         fields = ("id", "key", "value")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(key__icontains=value) | Q(value__icontains=value))
 
 
@@ -517,7 +521,7 @@ class SecretReferenceFilterSet(NetBoxModelFilterSet):
         model = SecretReference
         fields = ("id", "assigned_object_id", "key", "path", "field")
 
-    def _filter_object(self, queryset, name, value):
+    def _filter_object(self, queryset: QuerySet[Any], name: str, value: list[Any]) -> QuerySet[Any]:
         if not value:
             return queryset
         from django.contrib.contenttypes.models import ContentType
@@ -525,5 +529,5 @@ class SecretReferenceFilterSet(NetBoxModelFilterSet):
         ct = ContentType.objects.get_for_model(value[0])
         return queryset.filter(assigned_object_type=ct, assigned_object_id__in=[o.pk for o in value])
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(key__icontains=value) | Q(path__icontains=value) | Q(description__icontains=value))
