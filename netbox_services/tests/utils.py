@@ -4,6 +4,11 @@ idempotent ClusterType/Cluster (the same pattern as netbox-guests); ``make_catal
 ``make_instance`` build the plugin's own rows. A ``dcim.Device`` parent uses the framework's
 ``create_test_device``. ``make_role`` / ``make_assignment`` build the host-role layer."""
 
+from __future__ import annotations
+
+from typing import Any
+
+from django.db.models import Model
 from virtualization.models import Cluster, ClusterType, VirtualMachine
 
 from ..models import (
@@ -16,14 +21,14 @@ from ..models import (
 )
 
 
-def make_vm(name, cluster_name="core"):
+def make_vm(name: str, cluster_name: str = "core") -> VirtualMachine:
     ctype, _ = ClusterType.objects.get_or_create(name="PVE", slug="pve")
     cluster, _ = Cluster.objects.get_or_create(name=cluster_name, type=ctype)
     return VirtualMachine.objects.create(name=name, cluster=cluster)
 
 
-def make_catalog(name, **kwargs):
-    defaults = {
+def make_catalog(name: str, **kwargs: Any) -> ServiceCatalog:
+    defaults: dict[str, Any] = {
         "display_name": name.title(),
         "default_port": 3000,
         "playbook": f"baremetal/install_{name}.yml",
@@ -32,24 +37,26 @@ def make_catalog(name, **kwargs):
     return ServiceCatalog.objects.create(name=name, **defaults)
 
 
-def make_instance(catalog, parent=None, hostname="host", **kwargs):
+def make_instance(
+    catalog: ServiceCatalog, parent: Model | None = None, hostname: str = "host", **kwargs: Any
+) -> ServiceInstance:
     parent = parent or make_vm(f"vm-{hostname}")
     return ServiceInstance.objects.create(catalog=catalog, parent=parent, hostname=hostname, **kwargs)
 
 
-def make_role(name, **kwargs):
-    defaults = {"display_name": name.replace("_", " ").title()}
+def make_role(name: str, **kwargs: Any) -> HostRole:
+    defaults: dict[str, Any] = {"display_name": name.replace("_", " ").title()}
     defaults.update(kwargs)
     return HostRole.objects.create(name=name, **defaults)
 
 
-def make_assignment(role, target=None, **kwargs):
+def make_assignment(role: HostRole, target: Model | None = None, **kwargs: Any) -> HostRoleAssignment:
     target = target or make_vm(f"vm-{role.name}")
     return HostRoleAssignment.objects.create(role=role, target=target, **kwargs)
 
 
-def make_catalog_mcp(catalog, name="netbox-mcp-server", **kwargs):
-    defaults = {
+def make_catalog_mcp(catalog: ServiceCatalog, name: str = "netbox-mcp-server", **kwargs: Any) -> CatalogMcpServer:
+    defaults: dict[str, Any] = {
         "source_type": "git",
         "source": "https://github.com/netboxlabs/netbox-mcp-server.git",
         "transport": "http",
@@ -59,6 +66,6 @@ def make_catalog_mcp(catalog, name="netbox-mcp-server", **kwargs):
     return CatalogMcpServer.objects.create(catalog=catalog, name=name, **defaults)
 
 
-def make_mcp_server(instance, catalog_mcp=None, **kwargs):
+def make_mcp_server(instance: ServiceInstance, catalog_mcp: CatalogMcpServer | None = None, **kwargs: Any) -> McpServer:
     catalog_mcp = catalog_mcp or make_catalog_mcp(instance.catalog)
     return McpServer.objects.create(service_instance=instance, catalog_mcp=catalog_mcp, **kwargs)

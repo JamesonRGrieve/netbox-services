@@ -24,8 +24,10 @@ Every attribute is a real typed column or a child row — **no config_context, n
 data-blob**. Secret *values* never live here; only OpenBao path references.
 """
 
+from __future__ import annotations
+
 from math import isfinite
-from typing import ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar
 from urllib.parse import urlparse
 
 from django.contrib.contenttypes.fields import GenericForeignKey
@@ -55,6 +57,11 @@ from .choices import (
     ServiceInstanceStatusChoices,
 )
 from .validators import validate_openbao_ref
+
+if TYPE_CHECKING:
+    from django.db.models import QuerySet
+    from django.db.models.manager import RelatedManager
+    from virtualization.models import VirtualMachine
 
 # The catalog name of an OpenBao vault instance (InstanceOpenBaoPath.vault / effective_vault).
 OPENBAO_CATALOG = "openbao"
@@ -211,6 +218,7 @@ class IntegrationCatalog(NetBoxModel):
     ``type`` is the integration name; ``requires_service`` is the provider type. ``provider_scope`` /
     ``consumer_max`` bound the realized :class:`Integration` edges (validated, not DB-enforced)."""
 
+    params: RelatedManager[IntegrationCatalogParam, QuerySet[IntegrationCatalogParam]]
     catalog = models.ForeignKey(ServiceCatalog, on_delete=models.CASCADE, related_name="integration_catalog")
     type = models.CharField(max_length=100, help_text="Integration name (e.g. openbao).")
     requires_service = models.CharField(max_length=100, help_text="Provider catalog name.")
@@ -291,6 +299,7 @@ class CatalogConfigParam(NetBoxModel):
     param onto. ``value_type`` reuses :class:`IntegrationParamValueTypeChoices` — the same
     typed-value domain (string / int / bool / url / list / map / float / secret)."""
 
+    catalog_id: int
     catalog = models.ForeignKey(ServiceCatalog, on_delete=models.CASCADE, related_name="config_params")
     key = models.CharField(max_length=100, help_text="Config attribute key (e.g. listen_addr, workers, admin_email).")
     value_type = models.CharField(max_length=16, choices=IntegrationParamValueTypeChoices)
@@ -447,7 +456,12 @@ class ServiceInstance(NetBoxModel):
     ``parent`` is the install target (GFK → ``virtualization.virtualmachine`` | ``dcim.device``);
     ports are native ``ipam.Service`` rows linked via ``listeners`` (no port column here)."""
 
+    catalog_id: int | None
+    config_values: RelatedManager[ServiceInstanceConfigValue, QuerySet[ServiceInstanceConfigValue]]
+    openbao_paths: RelatedManager[InstanceOpenBaoPath, QuerySet[InstanceOpenBaoPath]]
+    vault_paths: RelatedManager[InstanceOpenBaoPath, QuerySet[InstanceOpenBaoPath]]
     catalog = models.ForeignKey(ServiceCatalog, on_delete=models.PROTECT, related_name="instances")
+    parent_object_type_id: int | None
     parent_object_type = models.ForeignKey(
         "contenttypes.ContentType",
         on_delete=models.PROTECT,
@@ -513,6 +527,7 @@ class InstanceOpenBaoPath(NetBoxModel):
     that secret when it differs from ``key`` (a grammar leaf such as ``…/svc/<service>/admin`` holds
     ``password``, while the consumer reads it as ``admin_password``); blank means ``key``."""
 
+    instance_id: int
     instance = models.ForeignKey(ServiceInstance, on_delete=models.CASCADE, related_name="openbao_paths")
     key = models.CharField(max_length=100, help_text="Logical credential/token name.")
     path = models.CharField(max_length=255, help_text="OpenBao path (reference, never the secret).")
@@ -521,6 +536,7 @@ class InstanceOpenBaoPath(NetBoxModel):
         blank=True,
         help_text="Key inside the secret at path, when it differs from key (blank = key).",
     )
+    vault_id: int | None
     vault = models.ForeignKey(
         ServiceInstance,
         on_delete=models.PROTECT,
@@ -558,7 +574,8 @@ class InstanceOpenBaoPath(NetBoxModel):
 
     def clean(self):
         super().clean()
-        if self.vault_id and self.vault.catalog.name != OPENBAO_CATALOG:
+        vault = self.vault
+        if vault is not None and vault.catalog.name != OPENBAO_CATALOG:
             raise ValidationError({"vault": f"{self.vault} is not an {OPENBAO_CATALOG} instance."})
         if self.generator:
             field = self.effective_field
@@ -604,7 +621,7 @@ class InstanceOpenBaoPath(NetBoxModel):
         return self.field or self.key
 
     @property
-    def effective_vault(self):
+    def effective_vault(self) -> ServiceInstance | None:
         """The vault that holds ``path``: ``vault`` when set, else the active openbao instance whose
         host has the same tenant as this instance's host, else the active one on an untenanted host
         (the operator's own vault). None when the rule finds no single vault. A client vault takes
@@ -612,11 +629,11 @@ class InstanceOpenBaoPath(NetBoxModel):
         return self.vault or tenant_vault(host_tenant_id(self.instance.parent))
 
 
-def host_tenant_id(host):
+def host_tenant_id(host: object) -> int | None:
     return getattr(host, "tenant_id", None)
 
 
-def tenant_vault(tenant_id):
+def tenant_vault(tenant_id: int | None) -> ServiceInstance | None:
     """The single active openbao instance for ``tenant_id`` (falling back to the untenanted one)."""
     vaults = [
         v
@@ -631,7 +648,7 @@ def tenant_vault(tenant_id):
     return None
 
 
-def validate_integration_cardinality(integration):
+def validate_integration_cardinality(integration: Integration) -> None:
     """Shared cardinality + consistency check for an :class:`Integration`. Called by both
     ``Integration.clean()`` (form/serializer path) and the ``pre_save`` signal (the ORM/seeder/
     migration backstop). ``consumer_max`` is a count check and cannot be a DB constraint, so this
@@ -677,7 +694,7 @@ def validate_integration_cardinality(integration):
             )
 
 
-def _integration_catalog_entry(integration):
+def _integration_catalog_entry(integration: Integration) -> IntegrationCatalog | None:
     """Resolve the consumer catalog's :class:`IntegrationCatalog` row for an edge's type (or None).
     An :class:`IntegrationParam` is validated against that entry's :class:`IntegrationCatalogParam`
     schema — the params an integration *type* accepts."""
@@ -686,7 +703,7 @@ def _integration_catalog_entry(integration):
     return IntegrationCatalog.objects.filter(catalog=integration.consumer.catalog, type=integration.type).first()
 
 
-def validate_integration_params(integration):
+def validate_integration_params(integration: Integration) -> None:
     """Completeness backstop: every required catalog param **without a default** must have an
     instance :class:`IntegrationParam` row on the edge. Guarded on ``pk`` — params can only exist
     once the edge does, so this validates on update (or an explicit re-clean), never blocking the
@@ -706,7 +723,10 @@ class Integration(NetBoxModel):
     """A realized consumer→provider binding (the instance edge the catalog lacks). ``type`` matches
     the consumer catalog's :class:`IntegrationCatalog` entry, against which cardinality is checked."""
 
+    consumer_id: int
+    params: RelatedManager[IntegrationParam, QuerySet[IntegrationParam]]
     consumer = models.ForeignKey(ServiceInstance, on_delete=models.CASCADE, related_name="integrations_out")
+    provider_id: int
     provider = models.ForeignKey(ServiceInstance, on_delete=models.CASCADE, related_name="integrations_in")
     type = models.CharField(max_length=100, help_text="Integration name (matches the consumer's IntegrationCatalog).")
     requires_tokens = ArrayField(models.CharField(max_length=100), default=list, blank=True)
@@ -731,7 +751,7 @@ class Integration(NetBoxModel):
         validate_integration_params(self)
 
 
-def validate_integration_param_value(catalog_param, value):
+def validate_integration_param_value(catalog_param: Any, value: str) -> None:
     """Parse-check an :class:`IntegrationParam.value` against its :class:`IntegrationCatalogParam`.
     A ``secret`` param (or legacy ``secret_ref`` type) must be an OpenBao **path reference** — it must
     contain ``/`` and must not look like an inline literal (a URL ``://`` or an email ``@``); an
@@ -782,7 +802,7 @@ def validate_integration_param_value(catalog_param, value):
             raise ValidationError(f"Param '{catalog_param.key}' map keys must be unique, got '{value}'.")
 
 
-def validate_integration_param(param):
+def validate_integration_param(param: IntegrationParam) -> None:
     """Every :class:`IntegrationParam` key must be a declared :class:`IntegrationCatalogParam` for
     the edge's integration type (resolved via the consumer catalog's :class:`IntegrationCatalog`),
     and its ``value`` must satisfy :func:`validate_integration_param_value`."""
@@ -808,6 +828,7 @@ class IntegrationParam(NetBoxModel):
     preserved; ``map`` = newline-delimited ``key=value``; ``secret`` = OpenBao path reference,
     never the secret value)."""
 
+    integration_id: int
     integration = models.ForeignKey(Integration, on_delete=models.CASCADE, related_name="params")
     key = models.CharField(max_length=100, help_text="Matches an IntegrationCatalogParam.key for the edge's type.")
     value = models.CharField(
@@ -835,7 +856,7 @@ class IntegrationParam(NetBoxModel):
         validate_integration_param(self)
 
 
-def validate_service_instance_config_value(config_value):
+def validate_service_instance_config_value(config_value: ServiceInstanceConfigValue) -> None:
     """Validate a :class:`ServiceInstanceConfigValue`. The referenced :class:`CatalogConfigParam`
     must belong to the **instance's own service type** (an instance may only override config params
     declared on its catalog), and its ``value`` must satisfy the param's typed contract via
@@ -862,7 +883,9 @@ class ServiceInstanceConfigValue(NetBoxModel):
     a ``secret`` param = OpenBao path reference, never the secret value). This is the service-config
     analogue of :class:`IntegrationParam` (the per-edge override)."""
 
+    instance_id: int
     instance = models.ForeignKey(ServiceInstance, on_delete=models.CASCADE, related_name="config_values")
+    param_id: int
     param = models.ForeignKey(CatalogConfigParam, on_delete=models.CASCADE, related_name="instance_values")
     value = models.TextField(
         help_text="Rendered per value_type (list = newline-delimited; secret = OpenBao path). Unbounded, so a "
@@ -958,7 +981,9 @@ class HAMirror(NetBoxModel):
     WordPress). The reconciler reads ``mirror.catalog.ha_strategy`` to pick the mechanism; both
     instances must be the same catalog type."""
 
+    mirror_id: int
     mirror = models.ForeignKey(ServiceInstance, on_delete=models.CASCADE, related_name="ha_mirror_of")
+    primary_id: int
     primary = models.ForeignKey(ServiceInstance, on_delete=models.CASCADE, related_name="ha_mirrors")
     active_node = models.CharField(
         max_length=16,
@@ -1015,12 +1040,14 @@ class HAMirrorPolicy(NetBoxModel):
 
     name = models.CharField(max_length=100, unique=True)
     enabled = models.BooleanField(default=True)
+    source_cluster_id: int
     source_cluster = models.ForeignKey(
         "virtualization.Cluster", on_delete=models.PROTECT, related_name="+", help_text="Where primaries run."
     )
     source_name_prefix = models.CharField(max_length=64, help_text="Primary guest name prefix, e.g. prod-wp-.")
     mirror_name_prefix = models.CharField(max_length=64, help_text="Mirror guest name prefix, e.g. mirror-wp-.")
     vmid_offset = models.PositiveIntegerField(help_text="Mirror VMID = primary VMID + this (320 + 10700 = 11020).")
+    target_cluster_id: int
     target_cluster = models.ForeignKey(
         "virtualization.Cluster", on_delete=models.PROTECT, related_name="+", help_text="Where mirrors run."
     )
@@ -1033,7 +1060,9 @@ class HAMirrorPolicy(NetBoxModel):
         help_text="The mirror guest's host device in the target cluster.",
     )
     interface_name = models.CharField(max_length=64, default="eth0")
+    vlan_id: int
     vlan = models.ForeignKey("ipam.VLAN", on_delete=models.PROTECT, related_name="+")
+    prefix_id: int
     prefix = models.ForeignKey("ipam.Prefix", on_delete=models.PROTECT, related_name="+")
     gateway = models.GenericIPAddressField(protocol="IPv4", help_text="Set explicitly on every mirror interface.")
     catalogs = models.ManyToManyField(ServiceCatalog, related_name="+", help_text="Services the mirror carries.")
@@ -1065,11 +1094,11 @@ class HAMirrorPolicy(NetBoxModel):
         if self.prefix_id and self.vlan_id and self.prefix.vlan_id not in (None, self.vlan_id):
             raise ValidationError({"prefix": f"{self.prefix.prefix} is on another VLAN than {self.vlan}."})
 
-    def matches(self, vm):
+    def matches(self, vm: VirtualMachine) -> bool:
         """True when ``vm`` is a primary this policy mirrors."""
         return self.enabled and vm.cluster_id == self.source_cluster_id and vm.name.startswith(self.source_name_prefix)
 
-    def mirror_name(self, vm):
+    def mirror_name(self, vm: VirtualMachine) -> str:
         return self.mirror_name_prefix + vm.name[len(self.source_name_prefix) :]
 
 
@@ -1193,6 +1222,7 @@ class HostRoleParam(NetBoxModel):
     :class:`HostRoleAssignmentVar` row **only when it overrides** this (or for a required param with
     no default). ``secret`` ⇒ the value is a ``secret_ref`` (OpenBao path), never inline."""
 
+    role_id: int
     role = models.ForeignKey(HostRole, on_delete=models.CASCADE, related_name="params")
     key = models.CharField(max_length=100, help_text="Var key (e.g. wordpress_php_disable_functions).")
     value_type = models.CharField(max_length=16, choices=IntegrationParamValueTypeChoices)
@@ -1231,6 +1261,7 @@ class HostRoleAssignment(NetBoxModel):
     the shared :data:`PARENT_CT_LIMIT`); a role is unrelated to any particular :class:`ServiceInstance`
     on the same target — it applies at the host/OS level regardless of which app(s) run there."""
 
+    role_id: int
     role = models.ForeignKey(HostRole, on_delete=models.PROTECT, related_name="assignments")
     target_object_type = models.ForeignKey(
         "contenttypes.ContentType",
@@ -1263,7 +1294,7 @@ class HostRoleAssignment(NetBoxModel):
         return reverse("plugins:netbox_services:hostroleassignment", args=[self.pk])
 
 
-def validate_host_role_assignment_var(assignment_var):
+def validate_host_role_assignment_var(assignment_var: HostRoleAssignmentVar) -> None:
     """Validate a :class:`HostRoleAssignmentVar`. The referenced :class:`HostRoleParam` must belong
     to the assignment's **own role** (an assignment may only override params declared on its role),
     and its ``value`` must satisfy the param's typed contract via
@@ -1287,7 +1318,9 @@ class HostRoleAssignmentVar(NetBoxModel):
     ``secret`` param = OpenBao path reference, never the secret value). This is the host-role
     analogue of :class:`ServiceInstanceConfigValue`."""
 
+    assignment_id: int
     assignment = models.ForeignKey(HostRoleAssignment, on_delete=models.CASCADE, related_name="vars")
+    param_id: int
     param = models.ForeignKey(HostRoleParam, on_delete=models.CASCADE, related_name="assignment_values")
     value = models.CharField(
         max_length=255, help_text="Rendered per value_type (list = newline-delimited; secret = OpenBao path)."
@@ -1331,6 +1364,7 @@ class CatalogMcpServer(NetBoxModel):
 
     ``source`` is a *reference* (repo URL / package name / image), never vendored content."""
 
+    catalog_id: int
     catalog = models.ForeignKey(ServiceCatalog, on_delete=models.CASCADE, related_name="mcp_servers")
     name = models.CharField(max_length=200, help_text="Companion name (e.g. netbox-mcp-server).")
     source_type = models.CharField(max_length=16, choices=McpSourceTypeChoices)
@@ -1426,7 +1460,7 @@ class CatalogMcpServerParam(NetBoxModel):
         return IntegrationParamValueTypeChoices.colors.get(self.value_type)
 
 
-def validate_mcp_server(mcp_server):
+def validate_mcp_server(mcp_server: McpServer) -> None:
     """Validate an :class:`McpServer`. The companion's catalog entry must belong to the **fronted
     instance's own service type** (you cannot bolt Semaphore's companion onto NetBox), and an
     ``http`` companion must reference a token key that exists on the fronted instance so the unit
@@ -1465,12 +1499,14 @@ class McpServer(NetBoxModel):
     and ``auth_token_key`` name :class:`InstanceOpenBaoPath` keys on the fronted instance, so the
     companion reuses the service's existing credential records instead of duplicating them."""
 
+    service_instance_id: int
     service_instance = models.ForeignKey(
         ServiceInstance,
         on_delete=models.CASCADE,
         related_name="mcp_servers",
         help_text="The instance this companion fronts; the companion is meaningless without it.",
     )
+    catalog_mcp_id: int
     catalog_mcp = models.ForeignKey(CatalogMcpServer, on_delete=models.PROTECT, related_name="instances")
     version = models.CharField(max_length=100, blank=True, help_text="Pinned version (blank = catalog default).")
     transport = models.CharField(
@@ -1546,7 +1582,7 @@ class McpServer(NetBoxModel):
         validate_mcp_server(self)
 
 
-def validate_mcp_server_param(param):
+def validate_mcp_server_param(param: McpServerParam) -> None:
     """Every :class:`McpServerParam` key must be a declared :class:`CatalogMcpServerParam` on the
     companion's catalog entry, and its ``value`` must satisfy the shared typed-value contract in
     :func:`validate_integration_param_value` (so ``secret`` params are rejected unless they are
@@ -1568,6 +1604,7 @@ class McpServerParam(NetBoxModel):
     :class:`CatalogMcpServerParam` default (or for a required param with no default); the provider
     merges catalog defaults with these rows for the effective environment."""
 
+    mcp_server_id: int
     mcp_server = models.ForeignKey(McpServer, on_delete=models.CASCADE, related_name="params")
     key = models.CharField(max_length=100, help_text="Matches a CatalogMcpServerParam.key.")
     value = models.CharField(
@@ -1600,6 +1637,7 @@ class SecretReference(NetBoxModel):
     ``path`` the OpenBao KV path and ``field`` the key inside that secret (blank = ``key``). Never the secret.
     Typed home of the retired ``bao_secret_path`` device and tenant custom field."""
 
+    assigned_object_type_id: int
     assigned_object_type = models.ForeignKey("contenttypes.ContentType", on_delete=models.PROTECT, related_name="+")
     assigned_object_id = models.PositiveBigIntegerField()
     assigned_object = GenericForeignKey("assigned_object_type", "assigned_object_id")
