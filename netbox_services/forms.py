@@ -402,7 +402,7 @@ class HAMirrorPolicyForm(NetBoxModelForm):
     target_cluster = DynamicModelChoiceField(queryset=Cluster.objects.all())
     target_device = DynamicModelChoiceField(queryset=Device.objects.all(), required=False)
     vlan = DynamicModelChoiceField(queryset=VLAN.objects.all())
-    prefix = DynamicModelChoiceField(queryset=Prefix.objects.all())
+    prefix: Any = DynamicModelChoiceField(queryset=Prefix.objects.all())
     catalogs = DynamicModelMultipleChoiceField(queryset=ServiceCatalog.objects.all())
     fieldsets = (
         FieldSet("name", "enabled", "description", name="Policy"),

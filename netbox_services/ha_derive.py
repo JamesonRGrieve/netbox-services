@@ -143,7 +143,7 @@ def _mirror_vm(policy: HAMirrorPolicy, vm: VirtualMachine, done: list[str]) -> V
 
 
 def _mirror_profile(policy: HAMirrorPolicy, profile: Any, mirror: VirtualMachine, done: list[str]) -> Any:
-    GuestProfile = type(profile)
+    GuestProfile = get_model("netbox_guests", "GuestProfile")
     names = {f.name for f in GuestProfile._meta.fields}
     fields = {k: getattr(profile, k) for k in PROFILE_FIELDS if k in names}
     fields["vmid"] = profile.vmid + policy.vmid_offset
