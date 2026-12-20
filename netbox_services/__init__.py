@@ -15,19 +15,14 @@ every attribute is a real typed column or a child row, mirroring the sibling
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
 from netbox.plugins import PluginConfig
-
-if TYPE_CHECKING:
-    from django.utils.functional import _StrOrPromise
 
 __version__ = "0.0.2"
 
 
 class NetBoxServicesConfig(PluginConfig):
     name = "netbox_services"
-    verbose_name: _StrOrPromise = "NetBox Services"
+    verbose_name = "NetBox Services"
     description = "Native SoT for application install-data + service integrations (catalog, instances, edges, HA)"
     version = __version__
     author = "Jameson"
