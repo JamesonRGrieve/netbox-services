@@ -160,7 +160,7 @@ class ColourTest(SimpleTestCase):
                 self.assertEqual(colour, dict(choices.colors)[value])
 
 
-class IncompleteRowTest(SimpleTestCase):
+class IncompleteRowTest(TestCase):
     """A row that is not filled in yet validates clean: its checks wait for the links they need."""
 
     def test_service_instance_without_a_catalog_is_not_checked(self) -> None:
@@ -182,7 +182,7 @@ class SerializerTargetTest(SimpleTestCase):
         self.assertIsNone(SecretReferenceSerializer().get_assigned_object(SecretReference()))
 
 
-class RotationPolicyDatesTest(SimpleTestCase):
+class RotationPolicyDatesTest(TestCase):
     def test_next_due_must_be_later_than_last_rotated(self) -> None:
         now = timezone.now()
         policy = RotationPolicy(
@@ -240,6 +240,5 @@ class SecretReferenceTargetTest(TestCase):
         tenant = Tenant.objects.create(name="Example Tenant", slug="example-tenant")
         ref = SecretReference(assigned_object=tenant, key="api", path="tenant/example/api")
         ref.assigned_object_id = 999999
-        with self.assertRaises(ValidationError) as caught:
+        with self.assertRaisesMessage(ValidationError, "Related object not found using the provided value: 999999."):
             ref.clean()
-        self.assertEqual(caught.exception.message_dict, {"assigned_object_id": ["No such object."]})

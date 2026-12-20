@@ -1813,8 +1813,3 @@ class SecretReference(NetBoxModel):
 
     def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_services:secretreference", args=[self.pk])
-
-    def clean(self) -> None:
-        super().clean()
-        if self.assigned_object_type_id and self.assigned_object_id and self.assigned_object is None:
-            raise ValidationError({"assigned_object_id": "No such object."})

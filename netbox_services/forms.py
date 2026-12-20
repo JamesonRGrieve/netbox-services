@@ -8,6 +8,7 @@ from typing import Any
 
 from dcim.models import Device
 from django import forms
+from django.core.exceptions import NON_FIELD_ERRORS
 from ipam.models import VLAN, Prefix, Service
 from netbox.forms import NetBoxModelFilterSetForm, NetBoxModelForm
 from utilities.forms import BOOLEAN_WITH_BLANK_CHOICES
@@ -385,6 +386,17 @@ class ServiceInstanceForm(NetBoxModelForm):
             raise forms.ValidationError("Set exactly one install target: a device or a virtual machine.")
         self.instance.parent = device or vm
         return self.cleaned_data
+
+    def add_error(self, field: str | None, error: Any) -> None:
+        """The model reports a missing or unwanted target on ``parent_object_type``, which this form shows as device
+        and virtual machine. Django raises ValueError for an error on a field the form lacks, so it goes form-level."""
+        errors: dict[str, Any] = dict(getattr(error, "error_dict", {}))
+        if field is None and "parent_object_type" in errors:
+            target_errors = errors.pop("parent_object_type")
+            error = forms.ValidationError(
+                {**errors, NON_FIELD_ERRORS: [*errors.get(NON_FIELD_ERRORS, []), *target_errors]}
+            )
+        super().add_error(field, error)
 
 
 class InstanceOpenBaoPathForm(NetBoxModelForm):
