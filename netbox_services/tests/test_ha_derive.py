@@ -7,6 +7,7 @@ with config values, and a netbox-database server on the mariadb instance. Needs 
 netbox-database installed (the gate's configuration lists both)."""
 
 import unittest
+from decimal import Decimal
 from typing import Any
 
 from dcim.models import Site
@@ -220,7 +221,7 @@ class DeriveMirrorTest(_Fleet):
         m = self.mirror()
         m.status = "active"
         m.save()
-        self.vm.vcpus = 4
+        self.vm.vcpus = Decimal(4)
         self.vm.save()
         ServiceInstanceConfigValue.objects.filter(instance=self.si_wp, param=self.p_mem).update(value="768M")
         ServiceInstanceConfigValue.objects.filter(instance=self.si_wp, param=self.p_root).delete()
@@ -283,7 +284,7 @@ class DeriveMirrorTest(_Fleet):
 class DeriveHookTest(_Fleet):
     def test_a_committed_primary_change_derives_the_mirror(self):
         with self.captureOnCommitCallbacks(execute=True):
-            self.vm.vcpus = 3
+            self.vm.vcpus = Decimal(3)
             self.vm.save()
         self.assertEqual(self.mirror().vcpus, 3)
         with self.captureOnCommitCallbacks(execute=True):
