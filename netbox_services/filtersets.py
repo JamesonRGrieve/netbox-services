@@ -61,10 +61,10 @@ from .orm import all_of
 
 
 class _CatalogChildFilterMixin(NetBoxModelFilterSet):
-    catalog_id = django_filters.ModelMultipleChoiceFilter(
+    catalog_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="catalog", queryset=all_of(ServiceCatalog), label="Catalog (ID)"
     )
-    catalog = django_filters.ModelMultipleChoiceFilter(
+    catalog: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="catalog__name",
         to_field_name="name",
         queryset=all_of(ServiceCatalog),
@@ -73,16 +73,16 @@ class _CatalogChildFilterMixin(NetBoxModelFilterSet):
 
 
 class _InstanceChildFilterMixin(NetBoxModelFilterSet):
-    instance_id = django_filters.ModelMultipleChoiceFilter(
+    instance_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="instance", queryset=all_of(ServiceInstance), label="Instance (ID)"
     )
 
 
 class _RoleChildFilterMixin(NetBoxModelFilterSet):
-    role_id = django_filters.ModelMultipleChoiceFilter(
+    role_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="role", queryset=all_of(HostRole), label="Host Role (ID)"
     )
-    role = django_filters.ModelMultipleChoiceFilter(
+    role: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="role__name",
         to_field_name="name",
         queryset=all_of(HostRole),
@@ -91,18 +91,20 @@ class _RoleChildFilterMixin(NetBoxModelFilterSet):
 
 
 class _AssignmentChildFilterMixin(NetBoxModelFilterSet):
-    assignment_id = django_filters.ModelMultipleChoiceFilter(
+    assignment_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="assignment", queryset=all_of(HostRoleAssignment), label="Assignment (ID)"
     )
 
 
 class ServiceCatalogFilterSet(NetBoxModelFilterSet):
-    database_type = django_filters.MultipleChoiceFilter(choices=DatabaseTypeChoices)
-    ha_strategy = django_filters.MultipleChoiceFilter(choices=HAStrategyChoices)
+    database_type: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(
+        choices=DatabaseTypeChoices
+    )
+    ha_strategy: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(choices=HAStrategyChoices)
 
     class Meta:
         model = ServiceCatalog
-        fields = (
+        fields: tuple[str, ...] = (
             "id",
             "name",
             "display_name",
@@ -122,7 +124,7 @@ class ServiceCatalogFilterSet(NetBoxModelFilterSet):
 class CatalogCredentialFilterSet(_CatalogChildFilterMixin):
     class Meta:
         model = CatalogCredential
-        fields = ("id", "cred_id", "deploy_var")
+        fields: tuple[str, ...] = ("id", "cred_id", "deploy_var")
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(cred_id__icontains=value) | Q(deploy_var__icontains=value))
@@ -131,7 +133,7 @@ class CatalogCredentialFilterSet(_CatalogChildFilterMixin):
 class CatalogTokenFilterSet(_CatalogChildFilterMixin):
     class Meta:
         model = CatalogToken
-        fields = ("id", "name", "output_var")
+        fields: tuple[str, ...] = ("id", "name", "output_var")
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(name__icontains=value) | Q(output_var__icontains=value))
@@ -140,46 +142,52 @@ class CatalogTokenFilterSet(_CatalogChildFilterMixin):
 class CatalogSecondaryPortFilterSet(_CatalogChildFilterMixin):
     class Meta:
         model = CatalogSecondaryPort
-        fields = ("id", "port", "protocol", "name")
+        fields: tuple[str, ...] = ("id", "port", "protocol", "name")
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(name__icontains=value))
 
 
 class IntegrationCatalogFilterSet(_CatalogChildFilterMixin):
-    provider_scope = django_filters.MultipleChoiceFilter(choices=ProviderScopeChoices)
+    provider_scope: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(
+        choices=ProviderScopeChoices
+    )
 
     class Meta:
         model = IntegrationCatalog
-        fields = ("id", "type", "requires_service", "consumer_max")
+        fields: tuple[str, ...] = ("id", "type", "requires_service", "consumer_max")
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(type__icontains=value) | Q(requires_service__icontains=value))
 
 
 class IntegrationCatalogParamFilterSet(NetBoxModelFilterSet):
-    integration_catalog_id = django_filters.ModelMultipleChoiceFilter(
+    integration_catalog_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="integration_catalog",
         queryset=all_of(IntegrationCatalog),
         label="Integration Catalog (ID)",
     )
-    value_type = django_filters.MultipleChoiceFilter(choices=IntegrationParamValueTypeChoices)
+    value_type: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(
+        choices=IntegrationParamValueTypeChoices
+    )
 
     class Meta:
         model = IntegrationCatalogParam
-        fields = ("id", "key", "value_type", "required", "secret")
+        fields: tuple[str, ...] = ("id", "key", "value_type", "required", "secret")
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(key__icontains=value) | Q(description__icontains=value))
 
 
 class CatalogConfigParamFilterSet(_CatalogChildFilterMixin):
-    value_type = django_filters.MultipleChoiceFilter(choices=IntegrationParamValueTypeChoices)
-    mirror_mode = django_filters.MultipleChoiceFilter(choices=MirrorModeChoices)
+    value_type: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(
+        choices=IntegrationParamValueTypeChoices
+    )
+    mirror_mode: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(choices=MirrorModeChoices)
 
     class Meta:
         model = CatalogConfigParam
-        fields = ("id", "key", "value_type", "required", "secret", "provider_attr", "mirror_mode")
+        fields: tuple[str, ...] = ("id", "key", "value_type", "required", "secret", "provider_attr", "mirror_mode")
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(
@@ -188,123 +196,129 @@ class CatalogConfigParamFilterSet(_CatalogChildFilterMixin):
 
 
 class CatalogExtensionFilterSet(_CatalogChildFilterMixin):
-    kind = django_filters.MultipleChoiceFilter(choices=ExtensionKindChoices)
+    kind: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(choices=ExtensionKindChoices)
 
     class Meta:
         model = CatalogExtension
-        fields = ("id", "kind", "name", "default_version", "required")
+        fields: tuple[str, ...] = ("id", "kind", "name", "default_version", "required")
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(name__icontains=value) | Q(description__icontains=value))
 
 
 class CatalogTestStateFilterSet(_CatalogChildFilterMixin):
-    distro = django_filters.MultipleChoiceFilter(choices=DistroChoices)
+    distro: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(choices=DistroChoices)
 
     class Meta:
         model = CatalogTestState
-        fields = ("id", "install", "init", "customize", "unlock")
+        fields: tuple[str, ...] = ("id", "install", "init", "customize", "unlock")
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(catalog__name__icontains=value))
 
 
 class CatalogTestIntegrationFilterSet(NetBoxModelFilterSet):
-    test_state_id = django_filters.ModelMultipleChoiceFilter(
+    test_state_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="test_state", queryset=all_of(CatalogTestState), label="Test State (ID)"
     )
 
     class Meta:
         model = CatalogTestIntegration
-        fields = ("id", "provider_service", "passed")
+        fields: tuple[str, ...] = ("id", "provider_service", "passed")
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(provider_service__icontains=value))
 
 
 class ServiceInstanceFilterSet(NetBoxModelFilterSet):
-    catalog_id = django_filters.ModelMultipleChoiceFilter(
+    catalog_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="catalog", queryset=all_of(ServiceCatalog), label="Catalog (ID)"
     )
-    catalog = django_filters.ModelMultipleChoiceFilter(
+    catalog: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="catalog__name",
         to_field_name="name",
         queryset=all_of(ServiceCatalog),
         label="Catalog (name)",
     )
-    status = django_filters.MultipleChoiceFilter(choices=ServiceInstanceStatusChoices)
+    status: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(
+        choices=ServiceInstanceStatusChoices
+    )
 
     class Meta:
         model = ServiceInstance
-        fields = ("id", "hostname", "parent_object_id")
+        fields: tuple[str, ...] = ("id", "hostname", "parent_object_id")
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(hostname__icontains=value) | Q(catalog__name__icontains=value))
 
 
 class InstanceOpenBaoPathFilterSet(_InstanceChildFilterMixin):
-    vault_id = django_filters.ModelMultipleChoiceFilter(
+    vault_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="vault", queryset=all_of(ServiceInstance), label="Vault (ID)"
     )
-    generator = django_filters.MultipleChoiceFilter(choices=InstanceOpenBaoPathGeneratorChoices)
+    generator: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(
+        choices=InstanceOpenBaoPathGeneratorChoices
+    )
 
     class Meta:
         model = InstanceOpenBaoPath
-        fields = ("id", "key", "path", "field", "generator")
+        fields: tuple[str, ...] = ("id", "key", "path", "field", "generator")
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(key__icontains=value) | Q(path__icontains=value))
 
 
 class IntegrationFilterSet(NetBoxModelFilterSet):
-    consumer_id = django_filters.ModelMultipleChoiceFilter(
+    consumer_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="consumer", queryset=all_of(ServiceInstance), label="Consumer (ID)"
     )
-    provider_id = django_filters.ModelMultipleChoiceFilter(
+    provider_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="provider", queryset=all_of(ServiceInstance), label="Provider (ID)"
     )
 
     class Meta:
         model = Integration
-        fields = ("id", "type")
+        fields: tuple[str, ...] = ("id", "type")
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(type__icontains=value))
 
 
 class IntegrationParamFilterSet(NetBoxModelFilterSet):
-    integration_id = django_filters.ModelMultipleChoiceFilter(
+    integration_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="integration", queryset=all_of(Integration), label="Integration (ID)"
     )
 
     class Meta:
         model = IntegrationParam
-        fields = ("id", "key", "value")
+        fields: tuple[str, ...] = ("id", "key", "value")
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(key__icontains=value) | Q(value__icontains=value))
 
 
 class ServiceInstanceConfigValueFilterSet(_InstanceChildFilterMixin):
-    param_id = django_filters.ModelMultipleChoiceFilter(
+    param_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="param", queryset=all_of(CatalogConfigParam), label="Config Param (ID)"
     )
 
     class Meta:
         model = ServiceInstanceConfigValue
-        fields = ("id", "value")
+        fields: tuple[str, ...] = ("id", "value")
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(value__icontains=value) | Q(param__key__icontains=value))
 
 
 class ServiceInstanceExtensionFilterSet(_InstanceChildFilterMixin):
-    kind = django_filters.MultipleChoiceFilter(choices=ExtensionKindChoices)
-    install_tier = django_filters.MultipleChoiceFilter(choices=ExtensionInstallTierChoices)
+    kind: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(choices=ExtensionKindChoices)
+    install_tier: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(
+        choices=ExtensionInstallTierChoices
+    )
 
     class Meta:
         model = ServiceInstanceExtension
-        fields = (
+        fields: tuple[str, ...] = (
             "id",
             "kind",
             "name",
@@ -323,33 +337,33 @@ class ServiceInstanceExtensionFilterSet(_InstanceChildFilterMixin):
 
 
 class HAMirrorFilterSet(NetBoxModelFilterSet):
-    mirror_id = django_filters.ModelMultipleChoiceFilter(
+    mirror_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="mirror", queryset=all_of(ServiceInstance), label="Mirror (ID)"
     )
-    primary_id = django_filters.ModelMultipleChoiceFilter(
+    primary_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="primary", queryset=all_of(ServiceInstance), label="Primary (ID)"
     )
-    active_node = django_filters.MultipleChoiceFilter(choices=HAActiveNodeChoices)
+    active_node: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(choices=HAActiveNodeChoices)
 
     class Meta:
         model = HAMirror
-        fields = ("id", "active_node", "cloudflare_lb", "seeded", "mirror_serves_web")
+        fields: tuple[str, ...] = ("id", "active_node", "cloudflare_lb", "seeded", "mirror_serves_web")
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(mirror__hostname__icontains=value) | Q(primary__hostname__icontains=value))
 
 
 class HAMirrorPolicyFilterSet(NetBoxModelFilterSet):
-    source_cluster_id = django_filters.ModelMultipleChoiceFilter(
+    source_cluster_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="source_cluster", queryset=all_of(Cluster), label="Source cluster (ID)"
     )
-    target_cluster_id = django_filters.ModelMultipleChoiceFilter(
+    target_cluster_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="target_cluster", queryset=all_of(Cluster), label="Target cluster (ID)"
     )
 
     class Meta:
         model = HAMirrorPolicy
-        fields = ("id", "name", "enabled", "source_name_prefix", "mirror_name_prefix")
+        fields: tuple[str, ...] = ("id", "name", "enabled", "source_name_prefix", "mirror_name_prefix")
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(name__icontains=value) | Q(description__icontains=value))
@@ -358,7 +372,7 @@ class HAMirrorPolicyFilterSet(NetBoxModelFilterSet):
 class HostRoleFilterSet(NetBoxModelFilterSet):
     class Meta:
         model = HostRole
-        fields = ("id", "name", "display_name", "idempotent")
+        fields: tuple[str, ...] = ("id", "name", "display_name", "idempotent")
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(
@@ -367,16 +381,16 @@ class HostRoleFilterSet(NetBoxModelFilterSet):
 
 
 class RotationPolicyFilterSet(_InstanceChildFilterMixin):
-    host_role_id = django_filters.ModelMultipleChoiceFilter(
+    host_role_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="host_role", queryset=all_of(HostRole), label="Host Role (ID)"
     )
-    consumer_id = django_filters.ModelMultipleChoiceFilter(
+    consumer_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="consumers", queryset=all_of(ServiceInstance), label="Consumer (ID)"
     )
 
     class Meta:
         model = RotationPolicy
-        fields = ("id", "name", "secret_kind", "enabled")
+        fields: tuple[str, ...] = ("id", "name", "secret_kind", "enabled")
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(
@@ -385,11 +399,13 @@ class RotationPolicyFilterSet(_InstanceChildFilterMixin):
 
 
 class HostRoleParamFilterSet(_RoleChildFilterMixin):
-    value_type = django_filters.MultipleChoiceFilter(choices=IntegrationParamValueTypeChoices)
+    value_type: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(
+        choices=IntegrationParamValueTypeChoices
+    )
 
     class Meta:
         model = HostRoleParam
-        fields = ("id", "key", "value_type", "required", "secret")
+        fields: tuple[str, ...] = ("id", "key", "value_type", "required", "secret")
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(key__icontains=value) | Q(description__icontains=value))
@@ -398,70 +414,74 @@ class HostRoleParamFilterSet(_RoleChildFilterMixin):
 class HostRoleAssignmentFilterSet(_RoleChildFilterMixin):
     class Meta:
         model = HostRoleAssignment
-        fields = ("id", "target_object_id", "order", "enabled")
+        fields: tuple[str, ...] = ("id", "target_object_id", "order", "enabled")
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(role__name__icontains=value))
 
 
 class HostRoleAssignmentVarFilterSet(_AssignmentChildFilterMixin):
-    param_id = django_filters.ModelMultipleChoiceFilter(
+    param_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="param", queryset=all_of(HostRoleParam), label="Param (ID)"
     )
 
     class Meta:
         model = HostRoleAssignmentVar
-        fields = ("id", "value")
+        fields: tuple[str, ...] = ("id", "value")
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(value__icontains=value) | Q(param__key__icontains=value))
 
 
 class CatalogMcpServerFilterSet(_CatalogChildFilterMixin):
-    transport = django_filters.MultipleChoiceFilter(choices=McpTransportChoices)
-    capability = django_filters.MultipleChoiceFilter(choices=McpCapabilityChoices)
-    source_type = django_filters.MultipleChoiceFilter(choices=McpSourceTypeChoices)
+    transport: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(choices=McpTransportChoices)
+    capability: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(choices=McpCapabilityChoices)
+    source_type: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(choices=McpSourceTypeChoices)
 
     class Meta:
         model = CatalogMcpServer
-        fields = ("id", "name", "transport", "capability", "source_type", "default_version")
+        fields: tuple[str, ...] = ("id", "name", "transport", "capability", "source_type", "default_version")
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(name__icontains=value) | Q(source__icontains=value) | Q(description__icontains=value))
 
 
 class _CatalogMcpChildFilterMixin(NetBoxModelFilterSet):
-    catalog_mcp_id = django_filters.ModelMultipleChoiceFilter(
+    catalog_mcp_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="catalog_mcp", queryset=all_of(CatalogMcpServer), label="Catalog MCP Server (ID)"
     )
 
 
 class CatalogMcpServerParamFilterSet(_CatalogMcpChildFilterMixin):
-    value_type = django_filters.MultipleChoiceFilter(choices=IntegrationParamValueTypeChoices)
+    value_type: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(
+        choices=IntegrationParamValueTypeChoices
+    )
 
     class Meta:
         model = CatalogMcpServerParam
-        fields = ("id", "key", "value_type", "required", "secret")
+        fields: tuple[str, ...] = ("id", "key", "value_type", "required", "secret")
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(key__icontains=value) | Q(description__icontains=value))
 
 
 class McpServerFilterSet(_CatalogMcpChildFilterMixin):
-    service_instance_id = django_filters.ModelMultipleChoiceFilter(
+    service_instance_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="service_instance", queryset=all_of(ServiceInstance), label="Service Instance (ID)"
     )
-    status = django_filters.MultipleChoiceFilter(choices=ServiceInstanceStatusChoices)
-    transport = django_filters.MultipleChoiceFilter(choices=McpTransportChoices)
+    status: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(
+        choices=ServiceInstanceStatusChoices
+    )
+    transport: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(choices=McpTransportChoices)
     # Trust level lives on the catalog row; expose it here so "show me every read_write companion"
     # is one query rather than a join the caller has to know to make.
-    capability = django_filters.MultipleChoiceFilter(
+    capability: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(
         field_name="catalog_mcp__capability", choices=McpCapabilityChoices, label="Capability"
     )
 
     class Meta:
         model = McpServer
-        fields = ("id", "version", "status", "transport", "bind_address", "autostart", "managed")
+        fields: tuple[str, ...] = ("id", "version", "status", "transport", "bind_address", "autostart", "managed")
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(
@@ -470,13 +490,13 @@ class McpServerFilterSet(_CatalogMcpChildFilterMixin):
 
 
 class McpServerParamFilterSet(NetBoxModelFilterSet):
-    mcp_server_id = django_filters.ModelMultipleChoiceFilter(
+    mcp_server_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="mcp_server", queryset=all_of(McpServer), label="MCP Server (ID)"
     )
 
     class Meta:
         model = McpServerParam
-        fields = ("id", "key", "value")
+        fields: tuple[str, ...] = ("id", "key", "value")
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(key__icontains=value) | Q(value__icontains=value))
@@ -491,20 +511,20 @@ from .models import SecretReference
 
 
 class SecretReferenceFilterSet(NetBoxModelFilterSet):
-    assigned_object_type = ContentTypeFilter()
-    device_id = django_filters.ModelMultipleChoiceFilter(
+    assigned_object_type: ContentTypeFilter = ContentTypeFilter()
+    device_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         method="_filter_object", queryset=all_of(Device), label="Device (ID)"
     )
-    virtual_machine_id = django_filters.ModelMultipleChoiceFilter(
+    virtual_machine_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         method="_filter_object", queryset=all_of(VirtualMachine), label="Virtual machine (ID)"
     )
-    tenant_id = django_filters.ModelMultipleChoiceFilter(
+    tenant_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         method="_filter_object", queryset=all_of(Tenant), label="Tenant (ID)"
     )
 
     class Meta:
         model = SecretReference
-        fields = ("id", "assigned_object_id", "key", "path", "field")
+        fields: tuple[str, ...] = ("id", "assigned_object_id", "key", "path", "field")
 
     def _filter_object(self, queryset: QuerySet[Any], name: str, value: list[Any]) -> QuerySet[Any]:
         if not value:

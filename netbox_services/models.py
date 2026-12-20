@@ -79,50 +79,64 @@ class ServiceCatalog(NetBoxModel):
     """A service *type* (the about.json catalog row). NetBox is the SoT; about.json is generated
     from this. ``name`` is the stable catalog key (the playbook directory name)."""
 
-    name = models.SlugField(max_length=100, unique=True, help_text="Catalog key (app directory name).")
-    display_name = models.CharField(max_length=200)
-    description = models.CharField(max_length=500, blank=True)
-    repo = models.URLField(blank=True)
-    docs = models.URLField(blank=True)
-    license = models.CharField(max_length=100, blank=True)
-    tier = models.PositiveSmallIntegerField(default=1, help_text="Test tier (distro breadth).")
-    requires_gpu = models.BooleanField(default=False)
-    external = models.BooleanField(
+    name: models.SlugField[str] = models.SlugField(
+        max_length=100, unique=True, help_text="Catalog key (app directory name)."
+    )
+    display_name: models.CharField[str] = models.CharField(max_length=200)
+    description: models.CharField[str] = models.CharField(max_length=500, blank=True)
+    repo: models.URLField[str] = models.URLField(blank=True)
+    docs: models.URLField[str] = models.URLField(blank=True)
+    license: models.CharField[str] = models.CharField(max_length=100, blank=True)
+    tier: models.PositiveSmallIntegerField[int] = models.PositiveSmallIntegerField(
+        default=1, help_text="Test tier (distro breadth)."
+    )
+    requires_gpu: models.BooleanField[bool] = models.BooleanField(default=False)
+    external: models.BooleanField[bool] = models.BooleanField(
         default=False,
         help_text="An outside service (SaaS) with no host of ours, e.g. a payment provider: its instances are "
         "accounts with no parent, named by hostname.",
     )
 
     # Resources (flat columns, not a blob): install vs runtime, in MiB / cores / GiB.
-    default_port = models.PositiveIntegerField(null=True, blank=True)
-    install_memory = models.PositiveIntegerField(null=True, blank=True, help_text="MiB.")
-    install_cores = models.PositiveSmallIntegerField(null=True, blank=True)
-    runtime_memory = models.PositiveIntegerField(null=True, blank=True, help_text="MiB.")
-    runtime_cores = models.PositiveSmallIntegerField(null=True, blank=True)
-    disk = models.PositiveIntegerField(null=True, blank=True, help_text="GiB.")
+    default_port: models.PositiveIntegerField[int | None] = models.PositiveIntegerField(null=True, blank=True)
+    install_memory: models.PositiveIntegerField[int | None] = models.PositiveIntegerField(
+        null=True, blank=True, help_text="MiB."
+    )
+    install_cores: models.PositiveSmallIntegerField[int | None] = models.PositiveSmallIntegerField(
+        null=True, blank=True
+    )
+    runtime_memory: models.PositiveIntegerField[int | None] = models.PositiveIntegerField(
+        null=True, blank=True, help_text="MiB."
+    )
+    runtime_cores: models.PositiveSmallIntegerField[int | None] = models.PositiveSmallIntegerField(
+        null=True, blank=True
+    )
+    disk: models.PositiveIntegerField[int | None] = models.PositiveIntegerField(null=True, blank=True, help_text="GiB.")
 
     # Lifecycle playbooks (paths relative to the ansible repo's application dir).
-    playbook = models.CharField(max_length=255, blank=True)
-    init_playbook = models.CharField(max_length=255, blank=True)
-    customize_playbook = models.CharField(max_length=255, blank=True)
-    unlock_playbook = models.CharField(max_length=255, blank=True)
+    playbook: models.CharField[str] = models.CharField(max_length=255, blank=True)
+    init_playbook: models.CharField[str] = models.CharField(max_length=255, blank=True)
+    customize_playbook: models.CharField[str] = models.CharField(max_length=255, blank=True)
+    unlock_playbook: models.CharField[str] = models.CharField(max_length=255, blank=True)
 
     # Verification (about.json verification{}).
-    health_endpoint = models.CharField(max_length=255, blank=True)
-    health_status_codes = ArrayField(
+    health_endpoint: models.CharField[str] = models.CharField(max_length=255, blank=True)
+    health_status_codes: ArrayField[list[int]] = ArrayField(
         models.PositiveSmallIntegerField(),
         default=list,
         blank=True,
         help_text="HTTP status codes treated as healthy.",
     )
-    requires_database = models.BooleanField(default=False)
-    database_type = models.CharField(max_length=16, choices=DatabaseTypeChoices, blank=True)
-    requires_cache = models.BooleanField(default=False)
+    requires_database: models.BooleanField[bool] = models.BooleanField(default=False)
+    database_type: models.CharField[str] = models.CharField(max_length=16, choices=DatabaseTypeChoices, blank=True)
+    requires_cache: models.BooleanField[bool] = models.BooleanField(default=False)
 
     # HA (about.json/§7): the data-sync strategy + whether the type is fronted by an HAProxy
     # backup. Mirrors materialize these per HAMirror edge.
-    ha_strategy = models.CharField(max_length=32, choices=HAStrategyChoices, default=HAStrategyChoices.NONE)
-    ingress_haproxy_backup = models.BooleanField(
+    ha_strategy: models.CharField[str] = models.CharField(
+        max_length=32, choices=HAStrategyChoices, default=HAStrategyChoices.NONE
+    )
+    ingress_haproxy_backup: models.BooleanField[bool] = models.BooleanField(
         default=False, help_text="Register the mirror's edge as an HAProxy backup in the primary's pool."
     )
 
@@ -145,15 +159,21 @@ class CatalogCredential(NetBoxModel):
     """A credential the type provisions at install (about.json ``credentials[]``). ``deploy_var`` is
     the ansible var the generated password is passed as; the value lives in OpenBao, never here."""
 
-    catalog = models.ForeignKey(ServiceCatalog, on_delete=models.CASCADE, related_name="credentials")
-    cred_id = models.CharField(max_length=100, help_text="Credential id (e.g. admin_pass).")
-    length = models.PositiveSmallIntegerField(default=24, help_text="Generated length.")
-    deploy_var = models.CharField(max_length=200, help_text="Ansible deploy var the value is passed as.")
+    catalog: models.ForeignKey[ServiceCatalog] = models.ForeignKey(
+        ServiceCatalog, on_delete=models.CASCADE, related_name="credentials"
+    )
+    cred_id: models.CharField[str] = models.CharField(max_length=100, help_text="Credential id (e.g. admin_pass).")
+    length: models.PositiveSmallIntegerField[int] = models.PositiveSmallIntegerField(
+        default=24, help_text="Generated length."
+    )
+    deploy_var: models.CharField[str] = models.CharField(
+        max_length=200, help_text="Ansible deploy var the value is passed as."
+    )
 
     class Meta:
         ordering: ClassVar[list[str]] = ["catalog", "cred_id"]
         verbose_name = "Catalog Credential"
-        constraints = (
+        constraints: tuple[models.UniqueConstraint, ...] = (
             models.UniqueConstraint(fields=["catalog", "cred_id"], name="netbox_services_catalogcredential_unique"),
         )
 
@@ -168,14 +188,20 @@ class CatalogToken(NetBoxModel):
     """A token the type publishes after init (about.json ``provides_tokens``): ``name`` → the output
     var/file the init playbook writes. Consumers wire these in via ``Integration.requires_tokens``."""
 
-    catalog = models.ForeignKey(ServiceCatalog, on_delete=models.CASCADE, related_name="tokens")
-    name = models.CharField(max_length=100, help_text="Token name (e.g. authentik_api_token).")
-    output_var = models.CharField(max_length=200, help_text="Init output var/file (or _ct_url sentinel).")
+    catalog: models.ForeignKey[ServiceCatalog] = models.ForeignKey(
+        ServiceCatalog, on_delete=models.CASCADE, related_name="tokens"
+    )
+    name: models.CharField[str] = models.CharField(max_length=100, help_text="Token name (e.g. authentik_api_token).")
+    output_var: models.CharField[str] = models.CharField(
+        max_length=200, help_text="Init output var/file (or _ct_url sentinel)."
+    )
 
     class Meta:
         ordering: ClassVar[list[str]] = ["catalog", "name"]
         verbose_name = "Catalog Token"
-        constraints = (models.UniqueConstraint(fields=["catalog", "name"], name="netbox_services_catalogtoken_unique"),)
+        constraints: tuple[models.UniqueConstraint, ...] = (
+            models.UniqueConstraint(fields=["catalog", "name"], name="netbox_services_catalogtoken_unique"),
+        )
 
     def __str__(self) -> str:
         return f"{self.catalog.name}: {self.name}"
@@ -189,17 +215,19 @@ class CatalogSecondaryPort(NetBoxModel):
     ``verification.secondary_ports[]``). Realized per deployment as ``ipam.Service`` rows linked to
     the instance; this is the *type-level default*."""
 
-    catalog = models.ForeignKey(ServiceCatalog, on_delete=models.CASCADE, related_name="secondary_ports")
-    port = models.PositiveIntegerField()
-    protocol = models.CharField(
+    catalog: models.ForeignKey[ServiceCatalog] = models.ForeignKey(
+        ServiceCatalog, on_delete=models.CASCADE, related_name="secondary_ports"
+    )
+    port: models.PositiveIntegerField[int] = models.PositiveIntegerField()
+    protocol: models.CharField[str] = models.CharField(
         max_length=8, choices=ServiceProtocolChoices, default=ServiceProtocolChoices.PROTOCOL_TCP
     )
-    name = models.CharField(max_length=100, blank=True)
+    name: models.CharField[str] = models.CharField(max_length=100, blank=True)
 
     class Meta:
         ordering: ClassVar[list[str]] = ["catalog", "port"]
         verbose_name = "Catalog Secondary Port"
-        constraints = (
+        constraints: tuple[models.UniqueConstraint, ...] = (
             models.UniqueConstraint(
                 fields=["catalog", "port", "protocol"],
                 name="netbox_services_catalogsecondaryport_unique",
@@ -219,14 +247,18 @@ class IntegrationCatalog(NetBoxModel):
     ``consumer_max`` bound the realized :class:`Integration` edges (validated, not DB-enforced)."""
 
     params: RelatedManager[IntegrationCatalogParam, QuerySet[IntegrationCatalogParam]]
-    catalog = models.ForeignKey(ServiceCatalog, on_delete=models.CASCADE, related_name="integration_catalog")
-    type = models.CharField(max_length=100, help_text="Integration name (e.g. openbao).")
-    requires_service = models.CharField(max_length=100, help_text="Provider catalog name.")
-    requires_tokens = ArrayField(models.CharField(max_length=100), default=list, blank=True)
-    playbook = models.CharField(max_length=255, blank=True)
-    description = models.CharField(max_length=255, blank=True)
-    provider_scope = models.CharField(max_length=16, choices=ProviderScopeChoices, default=ProviderScopeChoices.SHARED)
-    consumer_max = models.PositiveSmallIntegerField(
+    catalog: models.ForeignKey[ServiceCatalog] = models.ForeignKey(
+        ServiceCatalog, on_delete=models.CASCADE, related_name="integration_catalog"
+    )
+    type: models.CharField[str] = models.CharField(max_length=100, help_text="Integration name (e.g. openbao).")
+    requires_service: models.CharField[str] = models.CharField(max_length=100, help_text="Provider catalog name.")
+    requires_tokens: ArrayField[list[str]] = ArrayField(models.CharField(max_length=100), default=list, blank=True)
+    playbook: models.CharField[str] = models.CharField(max_length=255, blank=True)
+    description: models.CharField[str] = models.CharField(max_length=255, blank=True)
+    provider_scope: models.CharField[str] = models.CharField(
+        max_length=16, choices=ProviderScopeChoices, default=ProviderScopeChoices.SHARED
+    )
+    consumer_max: models.PositiveSmallIntegerField[int | None] = models.PositiveSmallIntegerField(
         null=True, blank=True, help_text="Max provider instances of this type a consumer may bind (null = unbounded)."
     )
 
@@ -234,7 +266,7 @@ class IntegrationCatalog(NetBoxModel):
         ordering: ClassVar[list[str]] = ["catalog", "type"]
         verbose_name = "Integration Catalog"
         verbose_name_plural = "Integration Catalog"
-        constraints = (
+        constraints: tuple[models.UniqueConstraint, ...] = (
             models.UniqueConstraint(fields=["catalog", "type"], name="netbox_services_integrationcatalog_unique"),
         )
 
@@ -255,22 +287,26 @@ class IntegrationCatalogParam(NetBoxModel):
     :class:`IntegrationParam` row **only when it overrides** this (or for a required param with no
     default). ``secret`` ⇒ the value is an OpenBao path, never an inline value."""
 
-    integration_catalog = models.ForeignKey(IntegrationCatalog, on_delete=models.CASCADE, related_name="params")
-    key = models.CharField(max_length=100, help_text="Param key (e.g. redirect_uris, db_index, bucket).")
-    value_type = models.CharField(max_length=16, choices=IntegrationParamValueTypeChoices)
-    required = models.BooleanField(default=False)
-    default = models.CharField(
+    integration_catalog: models.ForeignKey[IntegrationCatalog] = models.ForeignKey(
+        IntegrationCatalog, on_delete=models.CASCADE, related_name="params"
+    )
+    key: models.CharField[str] = models.CharField(
+        max_length=100, help_text="Param key (e.g. redirect_uris, db_index, bucket)."
+    )
+    value_type: models.CharField[str] = models.CharField(max_length=16, choices=IntegrationParamValueTypeChoices)
+    required: models.BooleanField[bool] = models.BooleanField(default=False)
+    default: models.CharField[str] = models.CharField(
         max_length=255, blank=True, help_text="Catalog default; an edge stores a row only when it overrides this."
     )
-    secret = models.BooleanField(
+    secret: models.BooleanField[bool] = models.BooleanField(
         default=False, help_text="When set, the value is an OpenBao path, never an inline value."
     )
-    description = models.CharField(max_length=255, blank=True)
+    description: models.CharField[str] = models.CharField(max_length=255, blank=True)
 
     class Meta:
         ordering: ClassVar[list[str]] = ["integration_catalog", "key"]
         verbose_name = "Integration Catalog Param"
-        constraints = (
+        constraints: tuple[models.UniqueConstraint, ...] = (
             models.UniqueConstraint(
                 fields=["integration_catalog", "key"],
                 name="netbox_services_integrationcatalogparam_unique_catalog_key",
@@ -300,37 +336,43 @@ class CatalogConfigParam(NetBoxModel):
     typed-value domain (string / int / bool / url / list / map / float / secret)."""
 
     catalog_id: int
-    catalog = models.ForeignKey(ServiceCatalog, on_delete=models.CASCADE, related_name="config_params")
-    key = models.CharField(max_length=100, help_text="Config attribute key (e.g. listen_addr, workers, admin_email).")
-    value_type = models.CharField(max_length=16, choices=IntegrationParamValueTypeChoices)
-    required = models.BooleanField(default=False)
-    default = models.CharField(
+    catalog: models.ForeignKey[ServiceCatalog] = models.ForeignKey(
+        ServiceCatalog, on_delete=models.CASCADE, related_name="config_params"
+    )
+    key: models.CharField[str] = models.CharField(
+        max_length=100, help_text="Config attribute key (e.g. listen_addr, workers, admin_email)."
+    )
+    value_type: models.CharField[str] = models.CharField(max_length=16, choices=IntegrationParamValueTypeChoices)
+    required: models.BooleanField[bool] = models.BooleanField(default=False)
+    default: models.CharField[str] = models.CharField(
         max_length=255,
         blank=True,
         help_text="Catalog default; an instance stores a row only when it overrides this.",
     )
-    secret = models.BooleanField(
+    secret: models.BooleanField[bool] = models.BooleanField(
         default=False, help_text="When set, the value is an OpenBao path, never an inline value."
     )
-    provider_attr = models.CharField(
+    provider_attr: models.CharField[str] = models.CharField(
         max_length=200,
         blank=True,
         help_text="The resource.attribute the tofu-services provider maps this param onto.",
     )
-    description = models.CharField(max_length=255, blank=True)
-    mirror_mode = models.CharField(
+    description: models.CharField[str] = models.CharField(max_length=255, blank=True)
+    mirror_mode: models.CharField[str] = models.CharField(
         max_length=8,
         choices=MirrorModeChoices,
         default=MirrorModeChoices.COPY,
         help_text="What an HA mirror instance stores for this param: the primary's value (copy), nothing (omit), "
         "or mirror_value (fixed).",
     )
-    mirror_value = models.TextField(blank=True, help_text="The mirror's value when mirror_mode is fixed.")
+    mirror_value: models.TextField[str] = models.TextField(
+        blank=True, help_text="The mirror's value when mirror_mode is fixed."
+    )
 
     class Meta:
         ordering: ClassVar[list[str]] = ["catalog", "key"]
         verbose_name = "Catalog Config Param"
-        constraints = (
+        constraints: tuple[models.UniqueConstraint, ...] = (
             models.UniqueConstraint(
                 fields=["catalog", "key"],
                 name="netbox_services_catalogconfigparam_unique_catalog_key",
@@ -366,19 +408,25 @@ class CatalogExtension(NetBoxModel):
     is only the *known* set — an instance may still declare arbitrary extensions beyond it (see
     :class:`ServiceInstanceExtension`)."""
 
-    catalog = models.ForeignKey(ServiceCatalog, on_delete=models.CASCADE, related_name="extensions")
-    kind = models.CharField(max_length=16, choices=ExtensionKindChoices)
-    name = models.CharField(max_length=200, help_text="Extension name (e.g. akismet, twentytwentyfour).")
-    default_version = models.CharField(
+    catalog: models.ForeignKey[ServiceCatalog] = models.ForeignKey(
+        ServiceCatalog, on_delete=models.CASCADE, related_name="extensions"
+    )
+    kind: models.CharField[str] = models.CharField(max_length=16, choices=ExtensionKindChoices)
+    name: models.CharField[str] = models.CharField(
+        max_length=200, help_text="Extension name (e.g. akismet, twentytwentyfour)."
+    )
+    default_version: models.CharField[str] = models.CharField(
         max_length=100, blank=True, help_text="Version the type ships/pins by default (blank = latest)."
     )
-    required = models.BooleanField(default=False, help_text="The type mandates this extension.")
-    description = models.CharField(max_length=255, blank=True)
+    required: models.BooleanField[bool] = models.BooleanField(
+        default=False, help_text="The type mandates this extension."
+    )
+    description: models.CharField[str] = models.CharField(max_length=255, blank=True)
 
     class Meta:
         ordering: ClassVar[list[str]] = ["catalog", "kind", "name"]
         verbose_name = "Catalog Extension"
-        constraints = (
+        constraints: tuple[models.UniqueConstraint, ...] = (
             models.UniqueConstraint(
                 fields=["catalog", "kind", "name"],
                 name="netbox_services_catalogextension_unique_catalog_kind_name",
@@ -400,20 +448,22 @@ class CatalogTestState(NetBoxModel):
     harness (a Semaphore job) writes this back; it is the home of today's about.json ``state{}``."""
 
     integrations: RelatedManager[CatalogTestIntegration, QuerySet[CatalogTestIntegration]]
-    catalog = models.ForeignKey(ServiceCatalog, on_delete=models.CASCADE, related_name="test_states")
-    distro = models.CharField(max_length=16, choices=DistroChoices)
-    install = models.BooleanField(default=False)
-    init = models.BooleanField(default=False)
-    customize = models.BooleanField(default=False)
-    unlock = models.BooleanField(default=False)
-    peak_memory_mb = models.PositiveIntegerField(null=True, blank=True)
-    peak_cpu_load = models.FloatField(null=True, blank=True)
-    install_duration_s = models.PositiveIntegerField(null=True, blank=True)
+    catalog: models.ForeignKey[ServiceCatalog] = models.ForeignKey(
+        ServiceCatalog, on_delete=models.CASCADE, related_name="test_states"
+    )
+    distro: models.CharField[str] = models.CharField(max_length=16, choices=DistroChoices)
+    install: models.BooleanField[bool] = models.BooleanField(default=False)
+    init: models.BooleanField[bool] = models.BooleanField(default=False)
+    customize: models.BooleanField[bool] = models.BooleanField(default=False)
+    unlock: models.BooleanField[bool] = models.BooleanField(default=False)
+    peak_memory_mb: models.PositiveIntegerField[int | None] = models.PositiveIntegerField(null=True, blank=True)
+    peak_cpu_load: models.FloatField[float | None] = models.FloatField(null=True, blank=True)
+    install_duration_s: models.PositiveIntegerField[int | None] = models.PositiveIntegerField(null=True, blank=True)
 
     class Meta:
         ordering: ClassVar[list[str]] = ["catalog", "distro"]
         verbose_name = "Catalog Test State"
-        constraints = (
+        constraints: tuple[models.UniqueConstraint, ...] = (
             models.UniqueConstraint(fields=["catalog", "distro"], name="netbox_services_catalogteststate_unique"),
         )
 
@@ -428,14 +478,16 @@ class CatalogTestIntegration(NetBoxModel):
     """Per-provider integration test result within a :class:`CatalogTestState` (about.json
     ``state.{distro}.integrate.{provider}``)."""
 
-    test_state = models.ForeignKey(CatalogTestState, on_delete=models.CASCADE, related_name="integrations")
-    provider_service = models.CharField(max_length=100)
-    passed = models.BooleanField(default=False)
+    test_state: models.ForeignKey[CatalogTestState] = models.ForeignKey(
+        CatalogTestState, on_delete=models.CASCADE, related_name="integrations"
+    )
+    provider_service: models.CharField[str] = models.CharField(max_length=100)
+    passed: models.BooleanField[bool] = models.BooleanField(default=False)
 
     class Meta:
         ordering: ClassVar[list[str]] = ["test_state", "provider_service"]
         verbose_name = "Catalog Test Integration"
-        constraints = (
+        constraints: tuple[models.UniqueConstraint, ...] = (
             models.UniqueConstraint(
                 fields=["test_state", "provider_service"],
                 name="netbox_services_catalogtestintegration_unique",
@@ -461,9 +513,11 @@ class ServiceInstance(NetBoxModel):
     config_values: RelatedManager[ServiceInstanceConfigValue, QuerySet[ServiceInstanceConfigValue]]
     openbao_paths: RelatedManager[InstanceOpenBaoPath, QuerySet[InstanceOpenBaoPath]]
     vault_paths: RelatedManager[InstanceOpenBaoPath, QuerySet[InstanceOpenBaoPath]]
-    catalog = models.ForeignKey(ServiceCatalog, on_delete=models.PROTECT, related_name="instances")
+    catalog: models.ForeignKey[ServiceCatalog] = models.ForeignKey(
+        ServiceCatalog, on_delete=models.PROTECT, related_name="instances"
+    )
     parent_object_type_id: int | None
-    parent_object_type = models.ForeignKey(
+    parent_object_type: models.ForeignKey[Any | None] = models.ForeignKey(
         "contenttypes.ContentType",
         on_delete=models.PROTECT,
         related_name="+",
@@ -471,16 +525,20 @@ class ServiceInstance(NetBoxModel):
         null=True,
         blank=True,
     )
-    parent_object_id = models.PositiveBigIntegerField(null=True, blank=True)
-    parent = GenericForeignKey("parent_object_type", "parent_object_id")
-    hostname = models.CharField(max_length=255, blank=True)
-    status = models.CharField(
+    parent_object_id: models.PositiveBigIntegerField[int | None] = models.PositiveBigIntegerField(null=True, blank=True)
+    parent: GenericForeignKey = GenericForeignKey("parent_object_type", "parent_object_id")
+    hostname: models.CharField[str] = models.CharField(max_length=255, blank=True)
+    status: models.CharField[str] = models.CharField(
         max_length=20, choices=ServiceInstanceStatusChoices, default=ServiceInstanceStatusChoices.STAGED
     )
-    actual_memory = models.PositiveIntegerField(null=True, blank=True, help_text="MiB.")
-    actual_cores = models.PositiveSmallIntegerField(null=True, blank=True)
-    actual_disk = models.PositiveIntegerField(null=True, blank=True, help_text="GiB.")
-    listeners = models.ManyToManyField(
+    actual_memory: models.PositiveIntegerField[int | None] = models.PositiveIntegerField(
+        null=True, blank=True, help_text="MiB."
+    )
+    actual_cores: models.PositiveSmallIntegerField[int | None] = models.PositiveSmallIntegerField(null=True, blank=True)
+    actual_disk: models.PositiveIntegerField[int | None] = models.PositiveIntegerField(
+        null=True, blank=True, help_text="GiB."
+    )
+    listeners: models.ManyToManyField[Any, Any] = models.ManyToManyField(
         "ipam.Service",
         related_name="service_instances",
         blank=True,
@@ -490,7 +548,9 @@ class ServiceInstance(NetBoxModel):
     class Meta:
         ordering: ClassVar[list[str]] = ["catalog", "hostname"]
         verbose_name = "Service Instance"
-        indexes = (models.Index(fields=["parent_object_type", "parent_object_id"], name="netbox_serv_parent__idx"),)
+        indexes: tuple[models.Index, ...] = (
+            models.Index(fields=["parent_object_type", "parent_object_id"], name="netbox_serv_parent__idx"),
+        )
 
     def __str__(self) -> str:
         return f"{self.catalog.name} @ {self.hostname or self.parent}"
@@ -529,16 +589,20 @@ class InstanceOpenBaoPath(NetBoxModel):
     ``password``, while the consumer reads it as ``admin_password``); blank means ``key``."""
 
     instance_id: int
-    instance = models.ForeignKey(ServiceInstance, on_delete=models.CASCADE, related_name="openbao_paths")
-    key = models.CharField(max_length=100, help_text="Logical credential/token name.")
-    path = models.CharField(max_length=255, help_text="OpenBao path (reference, never the secret).")
-    field = models.CharField(
+    instance: models.ForeignKey[ServiceInstance] = models.ForeignKey(
+        ServiceInstance, on_delete=models.CASCADE, related_name="openbao_paths"
+    )
+    key: models.CharField[str] = models.CharField(max_length=100, help_text="Logical credential/token name.")
+    path: models.CharField[str] = models.CharField(
+        max_length=255, help_text="OpenBao path (reference, never the secret)."
+    )
+    field: models.CharField[str] = models.CharField(
         max_length=100,
         blank=True,
         help_text="Key inside the secret at path, when it differs from key (blank = key).",
     )
     vault_id: int | None
-    vault = models.ForeignKey(
+    vault: models.ForeignKey[ServiceInstance | None] = models.ForeignKey(
         ServiceInstance,
         on_delete=models.PROTECT,
         null=True,
@@ -548,7 +612,7 @@ class InstanceOpenBaoPath(NetBoxModel):
         help_text="The OpenBao instance holding path, when it is not the owner's own vault "
         "(a cross-OU read). Blank = effective_vault's tenant rule.",
     )
-    generator = models.CharField(
+    generator: models.CharField[str] = models.CharField(
         max_length=30,
         choices=InstanceOpenBaoPathGeneratorChoices,
         blank=True,
@@ -563,7 +627,7 @@ class InstanceOpenBaoPath(NetBoxModel):
     class Meta:
         ordering: ClassVar[list[str]] = ["instance", "key"]
         verbose_name = "Instance OpenBao Path"
-        constraints = (
+        constraints: tuple[models.UniqueConstraint, ...] = (
             models.UniqueConstraint(fields=["instance", "key"], name="netbox_services_instanceopenbaopath_unique"),
         )
 
@@ -726,17 +790,23 @@ class Integration(NetBoxModel):
 
     consumer_id: int
     params: RelatedManager[IntegrationParam, QuerySet[IntegrationParam]]
-    consumer = models.ForeignKey(ServiceInstance, on_delete=models.CASCADE, related_name="integrations_out")
+    consumer: models.ForeignKey[ServiceInstance] = models.ForeignKey(
+        ServiceInstance, on_delete=models.CASCADE, related_name="integrations_out"
+    )
     provider_id: int
-    provider = models.ForeignKey(ServiceInstance, on_delete=models.CASCADE, related_name="integrations_in")
-    type = models.CharField(max_length=100, help_text="Integration name (matches the consumer's IntegrationCatalog).")
-    requires_tokens = ArrayField(models.CharField(max_length=100), default=list, blank=True)
-    description = models.CharField(max_length=255, blank=True)
+    provider: models.ForeignKey[ServiceInstance] = models.ForeignKey(
+        ServiceInstance, on_delete=models.CASCADE, related_name="integrations_in"
+    )
+    type: models.CharField[str] = models.CharField(
+        max_length=100, help_text="Integration name (matches the consumer's IntegrationCatalog)."
+    )
+    requires_tokens: ArrayField[list[str]] = ArrayField(models.CharField(max_length=100), default=list, blank=True)
+    description: models.CharField[str] = models.CharField(max_length=255, blank=True)
 
     class Meta:
         ordering: ClassVar[list[str]] = ["consumer", "type", "provider"]
         verbose_name = "Integration"
-        constraints = (
+        constraints: tuple[models.UniqueConstraint, ...] = (
             models.UniqueConstraint(fields=["consumer", "type", "provider"], name="netbox_services_integration_unique"),
         )
 
@@ -830,9 +900,13 @@ class IntegrationParam(NetBoxModel):
     never the secret value)."""
 
     integration_id: int
-    integration = models.ForeignKey(Integration, on_delete=models.CASCADE, related_name="params")
-    key = models.CharField(max_length=100, help_text="Matches an IntegrationCatalogParam.key for the edge's type.")
-    value = models.CharField(
+    integration: models.ForeignKey[Integration] = models.ForeignKey(
+        Integration, on_delete=models.CASCADE, related_name="params"
+    )
+    key: models.CharField[str] = models.CharField(
+        max_length=100, help_text="Matches an IntegrationCatalogParam.key for the edge's type."
+    )
+    value: models.CharField[str] = models.CharField(
         max_length=255,
         help_text="Rendered per value_type (list/map = newline-delimited; secret = OpenBao path).",
     )
@@ -840,7 +914,7 @@ class IntegrationParam(NetBoxModel):
     class Meta:
         ordering: ClassVar[list[str]] = ["integration", "key"]
         verbose_name = "Integration Param"
-        constraints = (
+        constraints: tuple[models.UniqueConstraint, ...] = (
             models.UniqueConstraint(
                 fields=["integration", "key"], name="netbox_services_integrationparam_unique_integration_key"
             ),
@@ -885,10 +959,14 @@ class ServiceInstanceConfigValue(NetBoxModel):
     analogue of :class:`IntegrationParam` (the per-edge override)."""
 
     instance_id: int
-    instance = models.ForeignKey(ServiceInstance, on_delete=models.CASCADE, related_name="config_values")
+    instance: models.ForeignKey[ServiceInstance] = models.ForeignKey(
+        ServiceInstance, on_delete=models.CASCADE, related_name="config_values"
+    )
     param_id: int
-    param = models.ForeignKey(CatalogConfigParam, on_delete=models.CASCADE, related_name="instance_values")
-    value = models.TextField(
+    param: models.ForeignKey[CatalogConfigParam] = models.ForeignKey(
+        CatalogConfigParam, on_delete=models.CASCADE, related_name="instance_values"
+    )
+    value: models.TextField[str] = models.TextField(
         help_text="Rendered per value_type (list = newline-delimited; secret = OpenBao path). Unbounded, so a "
         "whole config file (e.g. an adopted site's live vhost) fits exactly."
     )
@@ -896,7 +974,7 @@ class ServiceInstanceConfigValue(NetBoxModel):
     class Meta:
         ordering: ClassVar[list[str]] = ["instance", "param"]
         verbose_name = "Service Instance Config Value"
-        constraints = (
+        constraints: tuple[models.UniqueConstraint, ...] = (
             models.UniqueConstraint(
                 fields=["instance", "param"],
                 name="netbox_services_serviceinstanceconfigvalue_unique_instance_param",
@@ -922,34 +1000,44 @@ class ServiceInstanceExtension(NetBoxModel):
     removal; ``managed`` marks whether the ``tofu-services`` provider owns this extension's
     lifecycle (vs. an out-of-band install the SoT merely records)."""
 
-    instance = models.ForeignKey(ServiceInstance, on_delete=models.CASCADE, related_name="extensions")
-    kind = models.CharField(max_length=16, choices=ExtensionKindChoices)
-    name = models.CharField(max_length=200, help_text="Extension name (e.g. akismet, twentytwentyfour).")
-    version = models.CharField(max_length=100, blank=True, help_text="Pinned version (blank = track latest).")
-    source_url = models.URLField(
+    instance: models.ForeignKey[ServiceInstance] = models.ForeignKey(
+        ServiceInstance, on_delete=models.CASCADE, related_name="extensions"
+    )
+    kind: models.CharField[str] = models.CharField(max_length=16, choices=ExtensionKindChoices)
+    name: models.CharField[str] = models.CharField(
+        max_length=200, help_text="Extension name (e.g. akismet, twentytwentyfour)."
+    )
+    version: models.CharField[str] = models.CharField(
+        max_length=100, blank=True, help_text="Pinned version (blank = track latest)."
+    )
+    source_url: models.URLField[str] = models.URLField(
         blank=True,
         help_text="Repository the extension is fetched from, when it is not in the service's default source "
         "(e.g. a Frappe app outside github.com/frappe). Blank = the service's default source.",
     )
-    branch = models.CharField(
+    branch: models.CharField[str] = models.CharField(
         max_length=100,
         blank=True,
         help_text="Branch fetched from the source (blank = the service's default branch).",
     )
-    module = models.CharField(
+    module: models.CharField[str] = models.CharField(
         max_length=100,
         blank=True,
         help_text="Import/app name when it differs from name (e.g. a NetBox plugin's Django app label). Blank = name.",
     )
-    position = models.PositiveSmallIntegerField(
+    position: models.PositiveSmallIntegerField[int | None] = models.PositiveSmallIntegerField(
         blank=True,
         null=True,
         help_text="Load order among this instance's extensions of the same kind (e.g. NetBox PLUGINS order). "
         "Blank = unordered.",
     )
-    enabled = models.BooleanField(default=True, help_text="Extension is activated on the instance.")
-    managed = models.BooleanField(default=True, help_text="The tofu-services provider owns this extension's lifecycle.")
-    install_tier = models.CharField(
+    enabled: models.BooleanField[bool] = models.BooleanField(
+        default=True, help_text="Extension is activated on the instance."
+    )
+    managed: models.BooleanField[bool] = models.BooleanField(
+        default=True, help_text="The tofu-services provider owns this extension's lifecycle."
+    )
+    install_tier: models.CharField[str] = models.CharField(
         max_length=16,
         choices=ExtensionInstallTierChoices,
         blank=True,
@@ -960,7 +1048,7 @@ class ServiceInstanceExtension(NetBoxModel):
     class Meta:
         ordering: ClassVar[list[str]] = ["instance", "kind", "name"]
         verbose_name = "Service Instance Extension"
-        constraints = (
+        constraints: tuple[models.UniqueConstraint, ...] = (
             models.UniqueConstraint(
                 fields=["instance", "kind", "name"],
                 name="netbox_services_serviceinstanceextension_unique_instance_kind_name",
@@ -983,24 +1071,28 @@ class HAMirror(NetBoxModel):
     instances must be the same catalog type."""
 
     mirror_id: int
-    mirror = models.ForeignKey(ServiceInstance, on_delete=models.CASCADE, related_name="ha_mirror_of")
+    mirror: models.ForeignKey[ServiceInstance] = models.ForeignKey(
+        ServiceInstance, on_delete=models.CASCADE, related_name="ha_mirror_of"
+    )
     primary_id: int
-    primary = models.ForeignKey(ServiceInstance, on_delete=models.CASCADE, related_name="ha_mirrors")
-    active_node = models.CharField(
+    primary: models.ForeignKey[ServiceInstance] = models.ForeignKey(
+        ServiceInstance, on_delete=models.CASCADE, related_name="ha_mirrors"
+    )
+    active_node: models.CharField[str] = models.CharField(
         max_length=16,
         choices=HAActiveNodeChoices,
         default=HAActiveNodeChoices.PRIMARY,
         help_text="Which node serves; the other pulls content from it.",
     )
-    cloudflare_lb = models.BooleanField(
+    cloudflare_lb: models.BooleanField[bool] = models.BooleanField(
         default=False,
         help_text="The pair sits behind the Cloudflare load balancer.",
     )
-    seeded = models.BooleanField(
+    seeded: models.BooleanField[bool] = models.BooleanField(
         default=False,
         help_text="The mirror holds the primary's data (seed restore done), so replication may run both ways.",
     )
-    mirror_serves_web = models.BooleanField(
+    mirror_serves_web: models.BooleanField[bool] = models.BooleanField(
         default=False,
         help_text="The mirror is set up to answer the service's web requests (its own web and app "
         "config, pointed at its local copy), so it can take the visitors when the primary "
@@ -1010,7 +1102,9 @@ class HAMirror(NetBoxModel):
     class Meta:
         ordering: ClassVar[list[str]] = ["primary", "mirror"]
         verbose_name = "HA Mirror"
-        constraints = (models.UniqueConstraint(fields=["mirror", "primary"], name="netbox_services_hamirror_unique"),)
+        constraints: tuple[models.UniqueConstraint, ...] = (
+            models.UniqueConstraint(fields=["mirror", "primary"], name="netbox_services_hamirror_unique"),
+        )
 
     def __str__(self) -> str:
         return f"{self.mirror} ⇒ mirror of {self.primary}"
@@ -1039,20 +1133,26 @@ class HAMirrorPolicy(NetBoxModel):
     replication (``replication_name_prefix`` + key + ``-replication``) and node rows. Deriving creates
     and syncs; it never deletes a mirror or changes a mirror guest's status."""
 
-    name = models.CharField(max_length=100, unique=True)
-    enabled = models.BooleanField(default=True)
+    name: models.CharField[str] = models.CharField(max_length=100, unique=True)
+    enabled: models.BooleanField[bool] = models.BooleanField(default=True)
     source_cluster_id: int
-    source_cluster = models.ForeignKey(
+    source_cluster: models.ForeignKey[Any] = models.ForeignKey(
         "virtualization.Cluster", on_delete=models.PROTECT, related_name="+", help_text="Where primaries run."
     )
-    source_name_prefix = models.CharField(max_length=64, help_text="Primary guest name prefix, e.g. prod-wp-.")
-    mirror_name_prefix = models.CharField(max_length=64, help_text="Mirror guest name prefix, e.g. mirror-wp-.")
-    vmid_offset = models.PositiveIntegerField(help_text="Mirror VMID = primary VMID + this (320 + 10700 = 11020).")
+    source_name_prefix: models.CharField[str] = models.CharField(
+        max_length=64, help_text="Primary guest name prefix, e.g. prod-wp-."
+    )
+    mirror_name_prefix: models.CharField[str] = models.CharField(
+        max_length=64, help_text="Mirror guest name prefix, e.g. mirror-wp-."
+    )
+    vmid_offset: models.PositiveIntegerField[int] = models.PositiveIntegerField(
+        help_text="Mirror VMID = primary VMID + this (320 + 10700 = 11020)."
+    )
     target_cluster_id: int
-    target_cluster = models.ForeignKey(
+    target_cluster: models.ForeignKey[Any] = models.ForeignKey(
         "virtualization.Cluster", on_delete=models.PROTECT, related_name="+", help_text="Where mirrors run."
     )
-    target_device = models.ForeignKey(
+    target_device: models.ForeignKey[Any | None] = models.ForeignKey(
         "dcim.Device",
         on_delete=models.PROTECT,
         null=True,
@@ -1060,16 +1160,20 @@ class HAMirrorPolicy(NetBoxModel):
         related_name="+",
         help_text="The mirror guest's host device in the target cluster.",
     )
-    interface_name = models.CharField(max_length=64, default="eth0")
+    interface_name: models.CharField[str] = models.CharField(max_length=64, default="eth0")
     vlan_id: int
-    vlan = models.ForeignKey("ipam.VLAN", on_delete=models.PROTECT, related_name="+")
+    vlan: models.ForeignKey[Any] = models.ForeignKey("ipam.VLAN", on_delete=models.PROTECT, related_name="+")
     prefix_id: int
-    prefix = models.ForeignKey("ipam.Prefix", on_delete=models.PROTECT, related_name="+")
-    gateway = models.GenericIPAddressField(protocol="IPv4", help_text="Set explicitly on every mirror interface.")
-    catalogs = models.ManyToManyField(ServiceCatalog, related_name="+", help_text="Services the mirror carries.")
-    replication_name_prefix = models.CharField(max_length=64, blank=True, default="wp-")
-    replication_semi_sync = models.BooleanField(default=True)
-    description = models.CharField(max_length=255, blank=True)
+    prefix: models.ForeignKey[Any] = models.ForeignKey("ipam.Prefix", on_delete=models.PROTECT, related_name="+")
+    gateway: models.GenericIPAddressField[str] = models.GenericIPAddressField(
+        protocol="IPv4", help_text="Set explicitly on every mirror interface."
+    )
+    catalogs: models.ManyToManyField[ServiceCatalog, Any] = models.ManyToManyField(
+        ServiceCatalog, related_name="+", help_text="Services the mirror carries."
+    )
+    replication_name_prefix: models.CharField[str] = models.CharField(max_length=64, blank=True, default="wp-")
+    replication_semi_sync: models.BooleanField[bool] = models.BooleanField(default=True)
+    description: models.CharField[str] = models.CharField(max_length=255, blank=True)
 
     class Meta:
         ordering: ClassVar[list[str]] = ["name"]
@@ -1115,21 +1219,25 @@ class HostRole(NetBoxModel):
     sections rather than its own file. ``idempotent`` documents whether a re-apply is a safe no-op
     (the consuming tofu module's contract with the operator; not enforced here)."""
 
-    name = models.SlugField(max_length=100, unique=True, help_text="Catalog key (ansible role/task-file identifier).")
-    display_name = models.CharField(max_length=200)
-    description = models.CharField(max_length=500, blank=True)
-    playbook = models.CharField(
+    name: models.SlugField[str] = models.SlugField(
+        max_length=100, unique=True, help_text="Catalog key (ansible role/task-file identifier)."
+    )
+    display_name: models.CharField[str] = models.CharField(max_length=200)
+    description: models.CharField[str] = models.CharField(max_length=500, blank=True)
+    playbook: models.CharField[str] = models.CharField(
         max_length=255,
         blank=True,
         help_text="Task-file/playbook path relative to the ansible repo.",
     )
-    ansible_tags = ArrayField(
+    ansible_tags: ArrayField[list[str]] = ArrayField(
         models.CharField(max_length=100),
         default=list,
         blank=True,
         help_text="ansible-playbook --tags scope, when the role is a tagged block of a shared playbook.",
     )
-    idempotent = models.BooleanField(default=True, help_text="Safe to re-apply without side effects.")
+    idempotent: models.BooleanField[bool] = models.BooleanField(
+        default=True, help_text="Safe to re-apply without side effects."
+    )
 
     class Meta:
         ordering: ClassVar[list[str]] = ["name"]
@@ -1156,18 +1264,22 @@ class RotationPolicy(NetBoxModel):
     with a cadence or not) before its automation exists — the SoT-first pattern used elsewhere in
     this plugin (e.g. a required catalog param with no default yet)."""
 
-    instance = models.ForeignKey(ServiceInstance, on_delete=models.CASCADE, related_name="rotation_policies")
-    name = models.SlugField(max_length=100)
-    secret_kind = models.CharField(max_length=32, choices=SecretKindChoices)
-    openbao_path = models.CharField(max_length=255)
-    cadence_days = models.PositiveIntegerField(null=True, blank=True, help_text="Null = on-demand/manual only.")
+    instance: models.ForeignKey[ServiceInstance] = models.ForeignKey(
+        ServiceInstance, on_delete=models.CASCADE, related_name="rotation_policies"
+    )
+    name: models.SlugField[str] = models.SlugField(max_length=100)
+    secret_kind: models.CharField[str] = models.CharField(max_length=32, choices=SecretKindChoices)
+    openbao_path: models.CharField[str] = models.CharField(max_length=255)
+    cadence_days: models.PositiveIntegerField[int | None] = models.PositiveIntegerField(
+        null=True, blank=True, help_text="Null = on-demand/manual only."
+    )
     last_rotated_at = models.DateTimeField(null=True, blank=True)
     next_due_at = models.DateTimeField(null=True, blank=True)
-    trigger_version = models.PositiveBigIntegerField(
+    trigger_version: models.PositiveBigIntegerField[int] = models.PositiveBigIntegerField(
         default=0,
         help_text="Incremented to force an out-of-cadence run; automation writes it back.",
     )
-    host_role = models.ForeignKey(
+    host_role: models.ForeignKey[HostRole | None] = models.ForeignKey(
         HostRole,
         on_delete=models.PROTECT,
         null=True,
@@ -1175,24 +1287,24 @@ class RotationPolicy(NetBoxModel):
         related_name="rotation_policies",
         help_text="The atomic rotate_*.yml role that performs this. Null = no automation yet (on-demand only).",
     )
-    consumers = models.ManyToManyField(
+    consumers: models.ManyToManyField[ServiceInstance, Any] = models.ManyToManyField(
         ServiceInstance,
         related_name="consumed_rotation_policies",
         blank=True,
         help_text="Every instance that must be updated in lockstep when this secret rotates.",
     )
-    semaphore_schedule_ref = models.CharField(
+    semaphore_schedule_ref: models.CharField[str] = models.CharField(
         max_length=255,
         blank=True,
         help_text="Semaphore schedule id/name driving cadence_days (blank = unscheduled).",
     )
-    enabled = models.BooleanField(default=True)
+    enabled: models.BooleanField[bool] = models.BooleanField(default=True)
 
     class Meta:
         ordering: ClassVar[list[str]] = ["instance", "name"]
         verbose_name = "Rotation Policy"
         verbose_name_plural = "Rotation Policies"
-        constraints = (
+        constraints: tuple[models.UniqueConstraint, ...] = (
             models.UniqueConstraint(
                 fields=["instance", "name"], name="netbox_services_rotationpolicy_unique_instance_name"
             ),
@@ -1224,24 +1336,26 @@ class HostRoleParam(NetBoxModel):
     no default). ``secret`` ⇒ the value is a ``secret_ref`` (OpenBao path), never inline."""
 
     role_id: int
-    role = models.ForeignKey(HostRole, on_delete=models.CASCADE, related_name="params")
-    key = models.CharField(max_length=100, help_text="Var key (e.g. wordpress_php_disable_functions).")
-    value_type = models.CharField(max_length=16, choices=IntegrationParamValueTypeChoices)
-    required = models.BooleanField(default=False)
-    default = models.CharField(
+    role: models.ForeignKey[HostRole] = models.ForeignKey(HostRole, on_delete=models.CASCADE, related_name="params")
+    key: models.CharField[str] = models.CharField(
+        max_length=100, help_text="Var key (e.g. wordpress_php_disable_functions)."
+    )
+    value_type: models.CharField[str] = models.CharField(max_length=16, choices=IntegrationParamValueTypeChoices)
+    required: models.BooleanField[bool] = models.BooleanField(default=False)
+    default: models.CharField[str] = models.CharField(
         max_length=255,
         blank=True,
         help_text="Catalog default; an assignment stores a row only when it overrides this.",
     )
-    secret = models.BooleanField(
+    secret: models.BooleanField[bool] = models.BooleanField(
         default=False, help_text="When set, the value is a secret_ref (OpenBao path), never an inline value."
     )
-    description = models.CharField(max_length=255, blank=True)
+    description: models.CharField[str] = models.CharField(max_length=255, blank=True)
 
     class Meta:
         ordering: ClassVar[list[str]] = ["role", "key"]
         verbose_name = "Host Role Param"
-        constraints = (
+        constraints: tuple[models.UniqueConstraint, ...] = (
             models.UniqueConstraint(fields=["role", "key"], name="netbox_services_hostroleparam_unique_role_key"),
         )
 
@@ -1263,25 +1377,29 @@ class HostRoleAssignment(NetBoxModel):
     on the same target — it applies at the host/OS level regardless of which app(s) run there."""
 
     role_id: int
-    role = models.ForeignKey(HostRole, on_delete=models.PROTECT, related_name="assignments")
-    target_object_type = models.ForeignKey(
+    role: models.ForeignKey[HostRole] = models.ForeignKey(
+        HostRole, on_delete=models.PROTECT, related_name="assignments"
+    )
+    target_object_type: models.ForeignKey[Any] = models.ForeignKey(
         "contenttypes.ContentType",
         on_delete=models.PROTECT,
         related_name="+",
         limit_choices_to=PARENT_CT_LIMIT,
     )
-    target_object_id = models.PositiveBigIntegerField()
-    target = GenericForeignKey("target_object_type", "target_object_id")
-    order = models.PositiveSmallIntegerField(
+    target_object_id: models.PositiveBigIntegerField[int] = models.PositiveBigIntegerField()
+    target: GenericForeignKey = GenericForeignKey("target_object_type", "target_object_id")
+    order: models.PositiveSmallIntegerField[int] = models.PositiveSmallIntegerField(
         default=0, help_text="Apply ordering among this target's assignments (ascending)."
     )
-    enabled = models.BooleanField(default=True)
+    enabled: models.BooleanField[bool] = models.BooleanField(default=True)
 
     class Meta:
         ordering: ClassVar[list[str]] = ["target_object_type", "target_object_id", "order", "role"]
         verbose_name = "Host Role Assignment"
-        indexes = (models.Index(fields=["target_object_type", "target_object_id"], name="netbox_serv_hr_target_idx"),)
-        constraints = (
+        indexes: tuple[models.Index, ...] = (
+            models.Index(fields=["target_object_type", "target_object_id"], name="netbox_serv_hr_target_idx"),
+        )
+        constraints: tuple[models.UniqueConstraint, ...] = (
             models.UniqueConstraint(
                 fields=["target_object_type", "target_object_id", "role"],
                 name="netbox_services_hostroleassignment_unique_target_role",
@@ -1320,17 +1438,21 @@ class HostRoleAssignmentVar(NetBoxModel):
     analogue of :class:`ServiceInstanceConfigValue`."""
 
     assignment_id: int
-    assignment = models.ForeignKey(HostRoleAssignment, on_delete=models.CASCADE, related_name="vars")
+    assignment: models.ForeignKey[HostRoleAssignment] = models.ForeignKey(
+        HostRoleAssignment, on_delete=models.CASCADE, related_name="vars"
+    )
     param_id: int
-    param = models.ForeignKey(HostRoleParam, on_delete=models.CASCADE, related_name="assignment_values")
-    value = models.CharField(
+    param: models.ForeignKey[HostRoleParam] = models.ForeignKey(
+        HostRoleParam, on_delete=models.CASCADE, related_name="assignment_values"
+    )
+    value: models.CharField[str] = models.CharField(
         max_length=255, help_text="Rendered per value_type (list = newline-delimited; secret = OpenBao path)."
     )
 
     class Meta:
         ordering: ClassVar[list[str]] = ["assignment", "param"]
         verbose_name = "Host Role Assignment Var"
-        constraints = (
+        constraints: tuple[models.UniqueConstraint, ...] = (
             models.UniqueConstraint(
                 fields=["assignment", "param"],
                 name="netbox_services_hostroleassignmentvar_unique_assignment_param",
@@ -1366,33 +1488,39 @@ class CatalogMcpServer(NetBoxModel):
     ``source`` is a *reference* (repo URL / package name / image), never vendored content."""
 
     catalog_id: int
-    catalog = models.ForeignKey(ServiceCatalog, on_delete=models.CASCADE, related_name="mcp_servers")
-    name = models.CharField(max_length=200, help_text="Companion name (e.g. netbox-mcp-server).")
-    source_type = models.CharField(max_length=16, choices=McpSourceTypeChoices)
-    source = models.CharField(max_length=255, help_text="Reference only: repo URL, PyPI package, or OCI image.")
-    default_version = models.CharField(
+    catalog: models.ForeignKey[ServiceCatalog] = models.ForeignKey(
+        ServiceCatalog, on_delete=models.CASCADE, related_name="mcp_servers"
+    )
+    name: models.CharField[str] = models.CharField(max_length=200, help_text="Companion name (e.g. netbox-mcp-server).")
+    source_type: models.CharField[str] = models.CharField(max_length=16, choices=McpSourceTypeChoices)
+    source: models.CharField[str] = models.CharField(
+        max_length=255, help_text="Reference only: repo URL, PyPI package, or OCI image."
+    )
+    default_version: models.CharField[str] = models.CharField(
         max_length=100, blank=True, help_text="Version the type pins by default (blank = latest)."
     )
-    transport = models.CharField(max_length=16, choices=McpTransportChoices, default=McpTransportChoices.HTTP)
-    default_port = models.PositiveIntegerField(
+    transport: models.CharField[str] = models.CharField(
+        max_length=16, choices=McpTransportChoices, default=McpTransportChoices.HTTP
+    )
+    default_port: models.PositiveIntegerField[int | None] = models.PositiveIntegerField(
         null=True,
         blank=True,
         help_text="Conventional port for http transport. Advisory only — the realized listener is an "
         "ipam.Service on the McpServer row, never a port column here.",
     )
-    capability = models.CharField(
+    capability: models.CharField[str] = models.CharField(
         max_length=16,
         choices=McpCapabilityChoices,
         default=McpCapabilityChoices.READ_ONLY,
         help_text="Trust level over the fronted service. Upstream read-only servers MUST stay read_only.",
     )
-    upstream_url = models.URLField(blank=True, help_text="Project homepage, for provenance.")
-    description = models.CharField(max_length=255, blank=True)
+    upstream_url: models.URLField[str] = models.URLField(blank=True, help_text="Project homepage, for provenance.")
+    description: models.CharField[str] = models.CharField(max_length=255, blank=True)
 
     class Meta:
         ordering: ClassVar[list[str]] = ["catalog", "name"]
         verbose_name = "Catalog MCP Server"
-        constraints = (
+        constraints: tuple[models.UniqueConstraint, ...] = (
             models.UniqueConstraint(
                 fields=["catalog", "name"],
                 name="netbox_services_catalogmcpserver_unique_catalog_name",
@@ -1427,24 +1555,26 @@ class CatalogMcpServerParam(NetBoxModel):
     default and an instance stores an :class:`McpServerParam` row **only when it overrides** it (or
     for a required param with no default). ``secret`` ⇒ the value is an OpenBao path reference."""
 
-    catalog_mcp = models.ForeignKey(CatalogMcpServer, on_delete=models.CASCADE, related_name="params")
-    key = models.CharField(max_length=100, help_text="Param key (e.g. ENABLE_PLUGIN_DISCOVERY).")
-    value_type = models.CharField(max_length=16, choices=IntegrationParamValueTypeChoices)
-    required = models.BooleanField(default=False)
-    default = models.CharField(
+    catalog_mcp: models.ForeignKey[CatalogMcpServer] = models.ForeignKey(
+        CatalogMcpServer, on_delete=models.CASCADE, related_name="params"
+    )
+    key: models.CharField[str] = models.CharField(max_length=100, help_text="Param key (e.g. ENABLE_PLUGIN_DISCOVERY).")
+    value_type: models.CharField[str] = models.CharField(max_length=16, choices=IntegrationParamValueTypeChoices)
+    required: models.BooleanField[bool] = models.BooleanField(default=False)
+    default: models.CharField[str] = models.CharField(
         max_length=255,
         blank=True,
         help_text="Catalog default; an instance stores a row only when it overrides this.",
     )
-    secret = models.BooleanField(
+    secret: models.BooleanField[bool] = models.BooleanField(
         default=False, help_text="When set, the value is an OpenBao path, never an inline value."
     )
-    description = models.CharField(max_length=255, blank=True)
+    description: models.CharField[str] = models.CharField(max_length=255, blank=True)
 
     class Meta:
         ordering: ClassVar[list[str]] = ["catalog_mcp", "key"]
         verbose_name = "Catalog MCP Server Param"
-        constraints = (
+        constraints: tuple[models.UniqueConstraint, ...] = (
             models.UniqueConstraint(
                 fields=["catalog_mcp", "key"],
                 name="netbox_services_catalogmcpserverparam_unique_catalog_mcp_key",
@@ -1501,52 +1631,60 @@ class McpServer(NetBoxModel):
     companion reuses the service's existing credential records instead of duplicating them."""
 
     service_instance_id: int
-    service_instance = models.ForeignKey(
+    service_instance: models.ForeignKey[ServiceInstance] = models.ForeignKey(
         ServiceInstance,
         on_delete=models.CASCADE,
         related_name="mcp_servers",
         help_text="The instance this companion fronts; the companion is meaningless without it.",
     )
     catalog_mcp_id: int
-    catalog_mcp = models.ForeignKey(CatalogMcpServer, on_delete=models.PROTECT, related_name="instances")
-    version = models.CharField(max_length=100, blank=True, help_text="Pinned version (blank = catalog default).")
-    transport = models.CharField(
+    catalog_mcp: models.ForeignKey[CatalogMcpServer] = models.ForeignKey(
+        CatalogMcpServer, on_delete=models.PROTECT, related_name="instances"
+    )
+    version: models.CharField[str] = models.CharField(
+        max_length=100, blank=True, help_text="Pinned version (blank = catalog default)."
+    )
+    transport: models.CharField[str] = models.CharField(
         max_length=16,
         choices=McpTransportChoices,
         blank=True,
         help_text="Blank = inherit the catalog transport.",
     )
-    status = models.CharField(
+    status: models.CharField[str] = models.CharField(
         max_length=20, choices=ServiceInstanceStatusChoices, default=ServiceInstanceStatusChoices.STAGED
     )
-    bind_address = models.CharField(
+    bind_address: models.CharField[str] = models.CharField(
         max_length=255, blank=True, help_text="Listen address for http transport (e.g. 127.0.0.1)."
     )
-    listeners = models.ManyToManyField(
+    listeners: models.ManyToManyField[Any, Any] = models.ManyToManyField(
         "ipam.Service",
         related_name="mcp_servers",
         blank=True,
         help_text="The L4 listeners this companion exposes (ports live in IPAM).",
     )
-    token_key = models.CharField(
+    token_key: models.CharField[str] = models.CharField(
         max_length=100,
         blank=True,
         help_text="InstanceOpenBaoPath key on the fronted instance holding the credential the "
         "companion uses to reach that service. A reference, never a value.",
     )
-    auth_token_key = models.CharField(
+    auth_token_key: models.CharField[str] = models.CharField(
         max_length=100,
         blank=True,
         help_text="InstanceOpenBaoPath key holding the companion's OWN bearer token for its http "
         "endpoint. Blank on an http companion means the endpoint is unauthenticated.",
     )
-    autostart = models.BooleanField(default=True, help_text="Unit is enabled to start on boot.")
-    managed = models.BooleanField(default=True, help_text="The tofu-services provider owns this companion's lifecycle.")
+    autostart: models.BooleanField[bool] = models.BooleanField(
+        default=True, help_text="Unit is enabled to start on boot."
+    )
+    managed: models.BooleanField[bool] = models.BooleanField(
+        default=True, help_text="The tofu-services provider owns this companion's lifecycle."
+    )
 
     class Meta:
         ordering: ClassVar[list[str]] = ["service_instance", "catalog_mcp"]
         verbose_name = "MCP Server"
-        constraints = (
+        constraints: tuple[models.UniqueConstraint, ...] = (
             models.UniqueConstraint(
                 fields=["service_instance", "catalog_mcp"],
                 name="netbox_services_mcpserver_unique_instance_catalog_mcp",
@@ -1606,9 +1744,11 @@ class McpServerParam(NetBoxModel):
     merges catalog defaults with these rows for the effective environment."""
 
     mcp_server_id: int
-    mcp_server = models.ForeignKey(McpServer, on_delete=models.CASCADE, related_name="params")
-    key = models.CharField(max_length=100, help_text="Matches a CatalogMcpServerParam.key.")
-    value = models.CharField(
+    mcp_server: models.ForeignKey[McpServer] = models.ForeignKey(
+        McpServer, on_delete=models.CASCADE, related_name="params"
+    )
+    key: models.CharField[str] = models.CharField(max_length=100, help_text="Matches a CatalogMcpServerParam.key.")
+    value: models.CharField[str] = models.CharField(
         max_length=255,
         help_text="Rendered per value_type (list/map = newline-delimited; secret = OpenBao path).",
     )
@@ -1616,7 +1756,7 @@ class McpServerParam(NetBoxModel):
     class Meta:
         ordering: ClassVar[list[str]] = ["mcp_server", "key"]
         verbose_name = "MCP Server Param"
-        constraints = (
+        constraints: tuple[models.UniqueConstraint, ...] = (
             models.UniqueConstraint(
                 fields=["mcp_server", "key"], name="netbox_services_mcpserverparam_unique_mcp_server_key"
             ),
@@ -1639,23 +1779,27 @@ class SecretReference(NetBoxModel):
     Typed home of the retired ``bao_secret_path`` device and tenant custom field."""
 
     assigned_object_type_id: int
-    assigned_object_type = models.ForeignKey("contenttypes.ContentType", on_delete=models.PROTECT, related_name="+")
-    assigned_object_id = models.PositiveBigIntegerField()
-    assigned_object = GenericForeignKey("assigned_object_type", "assigned_object_id")
-    key = models.CharField(max_length=100, help_text="Logical credential name.")
-    path = models.CharField(
+    assigned_object_type: models.ForeignKey[Any] = models.ForeignKey(
+        "contenttypes.ContentType", on_delete=models.PROTECT, related_name="+"
+    )
+    assigned_object_id: models.PositiveBigIntegerField[int] = models.PositiveBigIntegerField()
+    assigned_object: GenericForeignKey = GenericForeignKey("assigned_object_type", "assigned_object_id")
+    key: models.CharField[str] = models.CharField(max_length=100, help_text="Logical credential name.")
+    path: models.CharField[str] = models.CharField(
         max_length=255, validators=[validate_openbao_ref], help_text="OpenBao KV path (a reference, never the secret)."
     )
-    field = models.CharField(max_length=100, blank=True, help_text="Key inside the secret at path (blank = key).")
-    description = models.CharField(max_length=200, blank=True)
+    field: models.CharField[str] = models.CharField(
+        max_length=100, blank=True, help_text="Key inside the secret at path (blank = key)."
+    )
+    description: models.CharField[str] = models.CharField(max_length=200, blank=True)
 
     class Meta:
         ordering: ClassVar[list[str]] = ["assigned_object_type", "assigned_object_id", "key"]
         verbose_name = "Secret Reference"
-        indexes = (
+        indexes: tuple[models.Index, ...] = (
             models.Index(fields=["assigned_object_type", "assigned_object_id"], name="netbox_serv_secref_obj_idx"),
         )
-        constraints = (
+        constraints: tuple[models.UniqueConstraint, ...] = (
             models.UniqueConstraint(
                 fields=["assigned_object_type", "assigned_object_id", "key"],
                 name="netbox_services_secretreference_unique_object_key",

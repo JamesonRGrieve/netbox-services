@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Hand-authored initial migration (NetBox disables makemigrations in production). Verify with:
 #   python manage.py makemigrations netbox_services --check --dry-run   (on a dev/ephemeral NetBox)
@@ -26,8 +28,8 @@ _PARENT_CT_LIMIT = models.Q(
 
 
 class Migration(migrations.Migration):
-    initial = True
-    dependencies = [
+    initial: bool = True
+    dependencies: list[tuple[str, str]] = [
         ("contenttypes", "0001_initial"),
         # NetBox 4.6 squashes core app migrations (dcim/extras/ipam/virtualization
         # → 0001_squashed*), so pin to __first__ rather than the nonexistent 0001_initial.

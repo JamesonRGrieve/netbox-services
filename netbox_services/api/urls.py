@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from netbox.api.routers import NetBoxRouter
 
@@ -5,7 +7,7 @@ from . import views
 
 app_name = "netbox_services"
 
-router = NetBoxRouter()
+router: NetBoxRouter = NetBoxRouter()
 router.register("service-catalog", views.ServiceCatalogViewSet)
 router.register("catalog-credentials", views.CatalogCredentialViewSet)
 router.register("catalog-tokens", views.CatalogTokenViewSet)

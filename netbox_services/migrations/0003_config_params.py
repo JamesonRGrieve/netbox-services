@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Hand-authored additive migration (NetBox disables makemigrations in production). Verify with:
 #   python manage.py makemigrations netbox_services --check --dry-run   (on a dev/ephemeral NetBox)
@@ -19,7 +21,7 @@ _TAGS = ("tags", taggit.managers.TaggableManager(through="extras.TaggedItem", to
 
 
 class Migration(migrations.Migration):
-    dependencies = [
+    dependencies: list[tuple[str, str]] = [
         ("extras", "__first__"),
         ("netbox_services", "0002_integration_params"),
     ]

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from netbox.plugins import PluginMenu, PluginMenuButton, PluginMenuItem
 
@@ -10,7 +12,7 @@ def _item(model: str, label: str) -> PluginMenuItem:
     )
 
 
-menu = PluginMenu(
+menu: PluginMenu = PluginMenu(
     label="Services",
     groups=(
         (
