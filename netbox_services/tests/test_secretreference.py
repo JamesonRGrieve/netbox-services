@@ -2,10 +2,13 @@
 """SecretReference (N8) and the shared OpenBao-reference validator: model, REST API and filterset tests
 against a real DB (no mocks)."""
 
-from typing import Any, ClassVar
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any, ClassVar
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Model
 from django.db.utils import IntegrityError
 from django.test import TestCase
 from tenancy.models import Tenant
@@ -16,6 +19,9 @@ from ..models import SecretReference
 from ..validators import validate_openbao_ref
 from .test_api import CRUDTestBase
 from .utils import make_vm
+
+if TYPE_CHECKING:
+    from virtualization.models import VirtualMachine
 
 
 class ValidateOpenBaoRefTest(TestCase):
@@ -30,6 +36,9 @@ class ValidateOpenBaoRefTest(TestCase):
 
 
 class SecretReferenceModelTest(TestCase):
+    tenant: Tenant
+    device: Any
+
     @classmethod
     def setUpTestData(cls) -> None:
         cls.device = create_test_device("sr-dev")
@@ -59,7 +68,8 @@ class SecretReferenceModelTest(TestCase):
 
 
 class SecretReferenceAPITest(CRUDTestBase):
-    model = SecretReference
+    create_data: ClassVar[Any]
+    model: type[Model] = SecretReference
     brief_fields: ClassVar[Any] = ["display", "id", "key", "path", "url"]
     bulk_update_data: ClassVar[Any] = {"description": "bulk"}
 
@@ -100,6 +110,10 @@ class SecretReferenceAPITest(CRUDTestBase):
 
 
 class SecretReferenceFilterSetTest(TestCase):
+    vm: VirtualMachine
+    tenant: Tenant
+    device: Any
+
     @classmethod
     def setUpTestData(cls) -> None:
         cls.device = create_test_device("srf-dev")

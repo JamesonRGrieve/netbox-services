@@ -8,6 +8,10 @@ the effective-value fallbacks the provider relies on, both uniqueness constraint
 declared-param + typed-value contract on ``McpServerParam``.
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
+
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import ProtectedError
@@ -31,8 +35,13 @@ from ..models import (
 from ..orm import manager
 from .utils import make_catalog, make_catalog_mcp, make_instance, make_mcp_server
 
+if TYPE_CHECKING:
+    from netbox_services.models import ServiceCatalog, ServiceInstance
+
 
 class CatalogMcpServerTest(TestCase):
+    catalog: ServiceCatalog
+
     @classmethod
     def setUpTestData(cls) -> None:
         cls.catalog = make_catalog("netbox")
@@ -84,6 +93,10 @@ class CatalogMcpServerTest(TestCase):
 
 
 class McpServerTest(TestCase):
+    instance: ServiceInstance
+    catalog: ServiceCatalog
+    catalog_mcp: CatalogMcpServer
+
     @classmethod
     def setUpTestData(cls) -> None:
         cls.catalog = make_catalog("netbox")
@@ -190,6 +203,14 @@ class McpServerTest(TestCase):
 
 
 class McpServerParamTest(TestCase):
+    instance: ServiceInstance
+    catalog: ServiceCatalog
+    p_secret: Any
+    p_int: Any
+    p_bool: Any
+    companion: McpServer
+    catalog_mcp: CatalogMcpServer
+
     @classmethod
     def setUpTestData(cls) -> None:
         cls.catalog = make_catalog("netbox")

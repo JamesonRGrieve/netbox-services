@@ -6,11 +6,13 @@ netbox-guests profile, one interface with its primary IPv4, wordpress / mariadb 
 with config values, and a netbox-database server on the mariadb instance. Needs netbox-guests and
 netbox-database installed (the gate's configuration lists both)."""
 
+from __future__ import annotations
+
 import unittest
 from decimal import Decimal
 from typing import Any
 
-from dcim.models import Site
+from dcim.models import Device, Site
 from django.apps import apps
 from django.core.exceptions import ValidationError
 from django.test import TestCase
@@ -46,6 +48,26 @@ def _cluster(name: str, site: Site) -> Cluster:
 
 
 class _Fleet(TestCase):
+    source: Cluster
+    target: Cluster
+    host: Device
+    vlan: VLAN
+    prefix: Prefix
+    tenant: Tenant
+    tag: Tag
+    wp: ServiceCatalog
+    db: ServiceCatalog
+    kv: ServiceCatalog
+    p_root: CatalogConfigParam
+    p_slug: CatalogConfigParam
+    p_ssl: CatalogConfigParam
+    p_mem: CatalogConfigParam
+    p_bind: CatalogConfigParam
+    policy: HAMirrorPolicy
+    vm: VirtualMachine
+    si_wp: ServiceInstance
+    si_db: ServiceInstance
+
     @classmethod
     def setUpTestData(cls) -> None:
         GuestProfile = get_model("netbox_guests", "GuestProfile")
@@ -326,6 +348,11 @@ class MirrorAddressTest(TestCase):
 
 
 class HAMirrorPolicyModelTest(TestCase):
+    prefix: Prefix
+    vlan: VLAN
+    b: Cluster
+    a: Cluster
+
     @classmethod
     def setUpTestData(cls) -> None:
         site = Site.objects.create(name="S", slug="s")

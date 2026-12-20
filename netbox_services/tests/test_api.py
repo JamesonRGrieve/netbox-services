@@ -3,6 +3,8 @@
 mixins (no GraphQL type yet). Integration create_data is kept within the cardinality rules (shared,
 unbounded provider) so the pre_save backstop accepts every created edge."""
 
+from __future__ import annotations
+
 import unittest
 from typing import Any, ClassVar
 
@@ -346,6 +348,8 @@ class ExternalServiceInstanceAPITest(CRUDTestBase):
     """An external catalog's instance (an outside SaaS account) is created over the API with no parent;
     a hosted catalog's instance without one is refused (ServiceInstance.clean through full_clean)."""
 
+    square: ServiceCatalog
+
     model: type[Model] = ServiceInstance
     create_data: ClassVar[Any]
     brief_fields: ClassVar[Any] = ["catalog", "display", "hostname", "id", "status", "url"]
@@ -505,6 +509,7 @@ class InstanceOpenBaoPathAPITest(CRUDTestBase):
 
 
 class ServiceInstanceConfigValueAPITest(CRUDTestBase):
+    file_param: CatalogConfigParam
     model: type[Model] = ServiceInstanceConfigValue
     create_data: ClassVar[Any]
     brief_fields: ClassVar[Any] = ["display", "id", "param", "url", "value"]
@@ -590,6 +595,7 @@ class ServiceInstanceExtensionAPITest(CRUDTestBase):
 
 
 class IntegrationAPITest(CRUDTestBase):
+    consumer: ServiceInstance
     model: type[Model] = Integration
     create_data: ClassVar[Any]
     brief_fields: ClassVar[Any] = ["display", "id", "type", "url"]
@@ -649,6 +655,7 @@ class IntegrationParamAPITest(CRUDTestBase):
 
 
 class HAMirrorAPITest(CRUDTestBase):
+    bulk_update_data: ClassVar[Any]
     model: type[Model] = HAMirror
     create_data: ClassVar[Any]
     brief_fields: ClassVar[Any] = ["display", "id", "mirror", "primary", "url"]

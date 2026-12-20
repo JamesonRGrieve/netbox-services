@@ -5,7 +5,7 @@ and the HAMirror same-type / no-self-mirror rules."""
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -50,6 +50,9 @@ from ..models import (
     ServiceInstanceExtension,
 )
 from .utils import make_assignment, make_catalog, make_instance, make_role, make_vm
+
+if TYPE_CHECKING:
+    from netbox_services.models import HostRole, ServiceCatalog
 
 
 class ServiceCatalogModelTest(TestCase):
@@ -113,6 +116,11 @@ class ServiceInstanceModelTest(TestCase):
 
 
 class RotationPolicyModelTest(TestCase):
+    role: HostRole
+    catalog: ServiceCatalog
+    consumer: ServiceInstance
+    instance: ServiceInstance
+
     @classmethod
     def setUpTestData(cls) -> None:
         cls.catalog = make_catalog("postgres")
@@ -186,6 +194,11 @@ class RotationPolicyModelTest(TestCase):
 
 
 class IntegrationCardinalityTest(TestCase):
+    authentik: ServiceCatalog
+    openbao: ServiceCatalog
+    provider: ServiceInstance
+    consumer: ServiceInstance
+
     @classmethod
     def setUpTestData(cls) -> None:
         cls.openbao = make_catalog("openbao", default_port=8200)
@@ -247,6 +260,13 @@ class IntegrationCardinalityTest(TestCase):
 
 
 class IntegrationParamModelTest(TestCase):
+    authentik: ServiceCatalog
+    openbao: ServiceCatalog
+    edge: Integration
+    provider: ServiceInstance
+    consumer: ServiceInstance
+    icat: IntegrationCatalog
+
     @classmethod
     def setUpTestData(cls) -> None:
         cls.openbao = make_catalog("openbao")
@@ -360,6 +380,24 @@ class CatalogConfigParamModelTest(TestCase):
     """CatalogConfigParam (the service-config schema) + ServiceInstanceConfigValue (the per-instance
     override): str/url, uniqueness/cascade, the typed-value contract, the secret ⇒ path rule, and
     the cross-type guard (a value may only reference a param of the instance's own service type)."""
+
+    forgejo: ServiceCatalog
+
+    instance: ServiceInstance
+
+    p_secret: CatalogConfigParam
+
+    p_map: CatalogConfigParam
+
+    p_float: CatalogConfigParam
+
+    p_bool: CatalogConfigParam
+
+    p_url: CatalogConfigParam
+
+    p_list: CatalogConfigParam
+
+    p_int: CatalogConfigParam
 
     @classmethod
     def setUpTestData(cls) -> None:
@@ -520,6 +558,12 @@ class ExtensionModelTest(TestCase):
     """CatalogExtension (the known/default extension set) + ServiceInstanceExtension (the per-instance
     declared inventory): str/url, the (catalog|instance, kind, name) uniqueness + cascade, and that an
     instance may declare ARBITRARY extensions (no CatalogExtension required)."""
+
+    wp: ServiceCatalog
+
+    instance: ServiceInstance
+
+    cat_ext: CatalogExtension
 
     @classmethod
     def setUpTestData(cls) -> None:
@@ -730,6 +774,11 @@ class HostRoleAssignmentModelTest(TestCase):
 
 
 class HostRoleAssignmentVarModelTest(TestCase):
+    role: HostRole
+    assignment: HostRoleAssignment
+    p_secret: HostRoleParam
+    p_str: HostRoleParam
+
     @classmethod
     def setUpTestData(cls) -> None:
         cls.role = make_role("harden_php_ini")
@@ -778,6 +827,18 @@ class HostRoleAssignmentVarModelTest(TestCase):
 class InstanceOpenBaoPathVaultTest(TestCase):
     """effective_vault: explicit vault, else the active vault of the host's tenant, else the active vault
     on an untenanted host; None when the rule finds no single vault. Only active vaults count."""
+
+    app: ServiceCatalog
+
+    ob: ServiceCatalog
+
+    home: ServiceInstance
+
+    capstone: Tenant
+
+    boden: Tenant
+
+    omg: Tenant
 
     @classmethod
     def setUpTestData(cls) -> None:
@@ -861,6 +922,10 @@ class ExternalInstanceModelTest(TestCase):
     """ServiceCatalog.external (an outside SaaS, e.g. a payment provider): its instances are accounts with
     no parent, named by hostname; every hosted catalog still needs its parent (ServiceInstance.clean)."""
 
+    forgejo: ServiceCatalog
+
+    square: ServiceCatalog
+
     @classmethod
     def setUpTestData(cls) -> None:
         cls.square = make_catalog("square", external=True, default_port=None, playbook="")
@@ -917,6 +982,8 @@ class ExternalInstanceModelTest(TestCase):
 class ExtensionInstallTierModelTest(TestCase):
     """ServiceInstanceExtension.install_tier: an app's place in its service's install order."""
 
+    instance: ServiceInstance
+
     @classmethod
     def setUpTestData(cls) -> None:
         cls.instance = make_instance(make_catalog("erpnext"), hostname="erp")
@@ -952,6 +1019,12 @@ class ExtensionInstallTierModelTest(TestCase):
 class InstanceOpenBaoPathGeneratorTest(TestCase):
     """generator: blank (supplied) by default; pointers at one path + effective field may not name two
     different generators, while blank beside a generator is allowed (the consumer checks whole-leaf marking)."""
+
+    app: ServiceCatalog
+
+    b: ServiceInstance
+
+    a: ServiceInstance
 
     @classmethod
     def setUpTestData(cls) -> None:
@@ -1015,6 +1088,14 @@ class InstanceOpenBaoPathGeneratorKindsTest(TestCase):
     """fernet32, ed25519, ed25519_public and config: an ed25519_public pointer needs an ed25519 pointer at
     the same path; a config pointer needs the instance's <catalog>_<key> config value; the two-marks rule
     still holds across the new values."""
+
+    app: ServiceCatalog
+
+    p_user: CatalogConfigParam
+
+    other: ServiceInstance
+
+    inst: ServiceInstance
 
     @classmethod
     def setUpTestData(cls) -> None:

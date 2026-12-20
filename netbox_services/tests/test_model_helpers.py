@@ -195,6 +195,12 @@ class RotationPolicyDatesTest(SimpleTestCase):
 
 
 class IntegrationEdgeResaveTest(TestCase):
+    edge: Integration
+    provider: ServiceInstance
+    consumer: ServiceInstance
+    forgejo: ServiceCatalog
+    openbao: ServiceCatalog
+
     @classmethod
     def setUpTestData(cls) -> None:
         cls.openbao = make_catalog("openbao", default_port=8200)
