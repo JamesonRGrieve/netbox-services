@@ -39,6 +39,8 @@ from .models import (
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
+    from django.db.models import Model
+
 
 class ServiceCatalogTable(NetBoxTable):
     name: Any = tables.Column(linkify=True)
@@ -48,7 +50,7 @@ class ServiceCatalogTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_services:servicecatalog_list")
 
     class Meta(NetBoxTable.Meta):
-        model = ServiceCatalog
+        model: type[Model] = ServiceCatalog
         fields: Sequence[str] = (
             "pk",
             "id",
@@ -74,7 +76,7 @@ class CatalogCredentialTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_services:catalogcredential_list")
 
     class Meta(NetBoxTable.Meta):
-        model = CatalogCredential
+        model: type[Model] = CatalogCredential
         fields: Sequence[str] = (
             "pk",
             "id",
@@ -95,7 +97,7 @@ class CatalogTokenTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_services:catalogtoken_list")
 
     class Meta(NetBoxTable.Meta):
-        model = CatalogToken
+        model: type[Model] = CatalogToken
         fields: Sequence[str] = ("pk", "id", "catalog", "name", "output_var", "tags", "created", "last_updated")
         default_columns: Sequence[str] = ("catalog", "name", "output_var")
 
@@ -106,7 +108,7 @@ class CatalogSecondaryPortTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_services:catalogsecondaryport_list")
 
     class Meta(NetBoxTable.Meta):
-        model = CatalogSecondaryPort
+        model: type[Model] = CatalogSecondaryPort
         fields: Sequence[str] = ("pk", "id", "catalog", "port", "protocol", "name", "tags", "created", "last_updated")
         default_columns: Sequence[str] = ("catalog", "port", "protocol", "name")
 
@@ -118,7 +120,7 @@ class IntegrationCatalogTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_services:integrationcatalog_list")
 
     class Meta(NetBoxTable.Meta):
-        model = IntegrationCatalog
+        model: type[Model] = IntegrationCatalog
         fields: Sequence[str] = (
             "pk",
             "id",
@@ -143,7 +145,7 @@ class IntegrationCatalogParamTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_services:integrationcatalogparam_list")
 
     class Meta(NetBoxTable.Meta):
-        model = IntegrationCatalogParam
+        model: type[Model] = IntegrationCatalogParam
         fields: Sequence[str] = (
             "pk",
             "id",
@@ -167,7 +169,7 @@ class IntegrationParamTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_services:integrationparam_list")
 
     class Meta(NetBoxTable.Meta):
-        model = IntegrationParam
+        model: type[Model] = IntegrationParam
         fields: Sequence[str] = ("pk", "id", "integration", "key", "value", "tags", "created", "last_updated")
         default_columns: Sequence[str] = ("integration", "key", "value")
 
@@ -182,7 +184,7 @@ class CatalogConfigParamTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_services:catalogconfigparam_list")
 
     class Meta(NetBoxTable.Meta):
-        model = CatalogConfigParam
+        model: type[Model] = CatalogConfigParam
         fields: Sequence[str] = (
             "pk",
             "id",
@@ -211,7 +213,7 @@ class CatalogExtensionTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_services:catalogextension_list")
 
     class Meta(NetBoxTable.Meta):
-        model = CatalogExtension
+        model: type[Model] = CatalogExtension
         fields: Sequence[str] = (
             "pk",
             "id",
@@ -238,7 +240,7 @@ class CatalogTestStateTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_services:catalogteststate_list")
 
     class Meta(NetBoxTable.Meta):
-        model = CatalogTestState
+        model: type[Model] = CatalogTestState
         fields: Sequence[str] = (
             "pk",
             "id",
@@ -263,7 +265,7 @@ class CatalogTestIntegrationTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_services:catalogtestintegration_list")
 
     class Meta(NetBoxTable.Meta):
-        model = CatalogTestIntegration
+        model: type[Model] = CatalogTestIntegration
         fields: Sequence[str] = (
             "pk",
             "id",
@@ -285,7 +287,7 @@ class ServiceInstanceTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_services:serviceinstance_list")
 
     class Meta(NetBoxTable.Meta):
-        model = ServiceInstance
+        model: type[Model] = ServiceInstance
         fields: Sequence[str] = (
             "pk",
             "id",
@@ -312,7 +314,7 @@ class InstanceOpenBaoPathTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_services:instanceopenbaopath_list")
 
     class Meta(NetBoxTable.Meta):
-        model = InstanceOpenBaoPath
+        model: type[Model] = InstanceOpenBaoPath
         fields: Sequence[str] = (
             "pk",
             "id",
@@ -336,7 +338,7 @@ class ServiceInstanceConfigValueTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_services:serviceinstanceconfigvalue_list")
 
     class Meta(NetBoxTable.Meta):
-        model = ServiceInstanceConfigValue
+        model: type[Model] = ServiceInstanceConfigValue
         fields: Sequence[str] = ("pk", "id", "instance", "param", "value", "tags", "created", "last_updated")
         default_columns: Sequence[str] = ("instance", "param", "value")
 
@@ -351,7 +353,7 @@ class ServiceInstanceExtensionTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_services:serviceinstanceextension_list")
 
     class Meta(NetBoxTable.Meta):
-        model = ServiceInstanceExtension
+        model: type[Model] = ServiceInstanceExtension
         fields: Sequence[str] = (
             "pk",
             "id",
@@ -380,7 +382,7 @@ class IntegrationTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_services:integration_list")
 
     class Meta(NetBoxTable.Meta):
-        model = Integration
+        model: type[Model] = Integration
         fields: Sequence[str] = (
             "pk",
             "id",
@@ -405,7 +407,7 @@ class HAMirrorTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_services:hamirror_list")
 
     class Meta(NetBoxTable.Meta):
-        model = HAMirror
+        model: type[Model] = HAMirror
         fields: Sequence[str] = (
             "pk",
             "id",
@@ -440,7 +442,7 @@ class HAMirrorPolicyTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_services:hamirrorpolicy_list")
 
     class Meta(NetBoxTable.Meta):
-        model = HAMirrorPolicy
+        model: type[Model] = HAMirrorPolicy
         fields: Sequence[str] = (
             "pk",
             "id",
@@ -480,7 +482,7 @@ class HostRoleTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_services:hostrole_list")
 
     class Meta(NetBoxTable.Meta):
-        model = HostRole
+        model: type[Model] = HostRole
         fields: Sequence[str] = (
             "pk",
             "id",
@@ -504,7 +506,7 @@ class RotationPolicyTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_services:rotationpolicy_list")
 
     class Meta(NetBoxTable.Meta):
-        model = RotationPolicy
+        model: type[Model] = RotationPolicy
         fields: Sequence[str] = (
             "pk",
             "id",
@@ -532,7 +534,7 @@ class HostRoleParamTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_services:hostroleparam_list")
 
     class Meta(NetBoxTable.Meta):
-        model = HostRoleParam
+        model: type[Model] = HostRoleParam
         fields: Sequence[str] = (
             "pk",
             "id",
@@ -557,7 +559,7 @@ class HostRoleAssignmentTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_services:hostroleassignment_list")
 
     class Meta(NetBoxTable.Meta):
-        model = HostRoleAssignment
+        model: type[Model] = HostRoleAssignment
         fields: Sequence[str] = ("pk", "id", "role", "target", "order", "enabled", "tags", "created", "last_updated")
         default_columns: Sequence[str] = ("role", "target", "order", "enabled")
 
@@ -568,7 +570,7 @@ class HostRoleAssignmentVarTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_services:hostroleassignmentvar_list")
 
     class Meta(NetBoxTable.Meta):
-        model = HostRoleAssignmentVar
+        model: type[Model] = HostRoleAssignmentVar
         fields: Sequence[str] = ("pk", "id", "assignment", "param", "value", "tags", "created", "last_updated")
         default_columns: Sequence[str] = ("assignment", "param", "value")
 
@@ -582,7 +584,7 @@ class CatalogMcpServerTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_services:catalogmcpserver_list")
 
     class Meta(NetBoxTable.Meta):
-        model = CatalogMcpServer
+        model: type[Model] = CatalogMcpServer
         fields: Sequence[str] = (
             "pk",
             "id",
@@ -610,7 +612,7 @@ class CatalogMcpServerParamTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_services:catalogmcpserverparam_list")
 
     class Meta(NetBoxTable.Meta):
-        model = CatalogMcpServerParam
+        model: type[Model] = CatalogMcpServerParam
         fields: Sequence[str] = (
             "pk",
             "id",
@@ -636,7 +638,7 @@ class McpServerTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_services:mcpserver_list")
 
     class Meta(NetBoxTable.Meta):
-        model = McpServer
+        model: type[Model] = McpServer
         fields: Sequence[str] = (
             "pk",
             "id",
@@ -664,7 +666,7 @@ class McpServerParamTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_services:mcpserverparam_list")
 
     class Meta(NetBoxTable.Meta):
-        model = McpServerParam
+        model: type[Model] = McpServerParam
         fields: Sequence[str] = ("pk", "id", "mcp_server", "key", "value", "tags", "created", "last_updated")
         default_columns: Sequence[str] = ("mcp_server", "key", "value")
 
@@ -678,7 +680,7 @@ class SecretReferenceTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_services:secretreference_list")
 
     class Meta(NetBoxTable.Meta):
-        model = SecretReference
+        model: type[Model] = SecretReference
         fields: Sequence[str] = (
             "pk",
             "id",
