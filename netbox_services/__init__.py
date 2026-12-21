@@ -15,6 +15,9 @@ every attribute is a real typed column or a child row, mirroring the sibling
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+from types import MappingProxyType
+
 from netbox.plugins import PluginConfig
 
 __version__ = "0.0.2"
@@ -29,11 +32,13 @@ class NetBoxServicesConfig(PluginConfig):
     base_url = "services"
     min_version = "4.6.0"
     max_version = "4.6.99"
+    default_settings: Mapping[str, str] = MappingProxyType({"notice_group": "Operations"})
 
     def ready(self) -> None:
         super().ready()
-        from . import signals  # connects the cardinality backstop and the HA mirror derivation hooks
+        from . import jobs, signals  # jobs registers the daily rotation notice; signals the cardinality and HA hooks
 
+        jobs.register_event_types()
         signals.connect_guest_profile()
 
 

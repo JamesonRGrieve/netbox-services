@@ -66,6 +66,9 @@ repeating records (credentials, tokens, ports, openbao paths, test results), nev
 | `orm.py` | Typed ORM reach for `basedpyright --strict` (card 593): `manager(model)` (`model.objects`) and `all_of(model)` (`model.objects.all()`), both `Any`. NetBox ships no Django stubs, so a direct `Model.objects` call counts three type errors; every plugin that requires netbox_services uses these for form/filter querysets and in tests. No Django import, so the module costs no missing-stub errors. |
 | `detail.py`, `templates/netbox_services/object_detail.html` | every detail view subclasses `GenericDetailView`: the model's own `<model>.html` if one exists, else the generic page listing every field. **Reference copy** for every netbox-* plugin (byte-identical, with `tests/test_detail_pages.py`, which fails any view whose template does not resolve); templates ship in the wheel through `[tool.setuptools.package-data]` |
 | `graphql/__init__.py` | placeholder (auto GraphQL via `NetBoxModel`) |
+| `search.py` | global search indexes (card 593 batch 1); `tests/test_global_search.py` lists the unindexed models |
+| `notices.py` | expiry notices for every plugin (card 593 batch 1): `notify_once(obj, event_type, since)` notifies the members of the NetBox notification group named by the `notice_group` setting (default "Operations") once per stage; a newer event replaces the older one, unread. No group, no notice. NetBox calls nobody (alerts to people are GoAlert's) |
+| `jobs.py` | daily system job `RotationNoticeJob`: event `netbox_services.rotation_overdue` for each enabled `RotationPolicy` whose `next_due_at` has passed. Event types are registered in `ready()` |
 
 ### Model — catalog + instance SoT
 **Catalog layer** (`about.json` is generated from it):
