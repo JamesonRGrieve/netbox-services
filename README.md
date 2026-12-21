@@ -5,7 +5,7 @@ consumed by the **`tofu-services`** provider (renamed from `tofu-proxmox-service
 deploys/wires services through Semaphore — paired with a `netbox-guests` plugin (the
 PVE-guest intent layer that supersedes `netbox-proxbox`).
 
-**Status:** design resolved 2026-06-17; plugin implemented (untested — needs a NetBox env).
+**Status:** tested on NetBox 4.6.1 with PostgreSQL on a build runner: migrations, every model, form, API and page, with 100% line coverage. Not yet run on a production NetBox.
 See **[DESIGN.md](DESIGN.md)** (decisions of record, data model, critical path, risks) and
 **[CLAUDE.md](CLAUDE.md)** (architecture + test discipline).
 
