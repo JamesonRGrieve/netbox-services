@@ -26,7 +26,7 @@
     </tbody>
   </table>
   <table class="table table-hover">
-    <thead><tr><th scope="col">{% trans "Secret references (where the secret is kept, never its value)" %}</th></tr></thead>
+    <thead><tr><th scope="col" class="text-wrap">{% trans "Secret references (where the secret is kept, never its value)" %}</th></tr></thead>
     <tbody>
       {% for secret in secrets %}
         <tr><td><a href="{{ secret.get_absolute_url }}">{{ secret.key }}</a></td></tr>
