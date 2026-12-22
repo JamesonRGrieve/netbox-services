@@ -1,0 +1,44 @@
+{% comment %}SPDX-License-Identifier: AGPL-3.0-or-later{% endcomment %}
+{% load helpers i18n %}
+<div class="card">
+  <h2 class="card-header">{% trans "What runs here" %}</h2>
+  <table class="table table-hover">
+    <thead><tr><th scope="col" colspan="2">{% trans "Services" %}</th></tr></thead>
+    <tbody>
+      {% for instance in instances %}
+        <tr>
+          <td><a href="{{ instance.get_absolute_url }}">{{ instance.catalog.display_name|default:instance.catalog.name }} ({{ instance.hostname }})</a></td>
+          <td class="text-end">{% badge instance.get_status_display bg_color=instance.get_status_color %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="2" class="text-muted">{% trans "No service is declared on this host." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <table class="table table-hover">
+    <thead><tr><th scope="col">{% trans "Host roles" %}</th></tr></thead>
+    <tbody>
+      {% for assignment in roles %}
+        <tr><td><a href="{{ assignment.get_absolute_url }}">{{ assignment.role.display_name|default:assignment.role.name }}</a></td></tr>
+      {% empty %}
+        <tr><td class="text-muted">{% trans "No host role is assigned." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <table class="table table-hover">
+    <thead><tr><th scope="col">{% trans "Secret references (where the secret is kept, never its value)" %}</th></tr></thead>
+    <tbody>
+      {% for secret in secrets %}
+        <tr><td><a href="{{ secret.get_absolute_url }}">{{ secret.key }}</a></td></tr>
+      {% empty %}
+        <tr><td class="text-muted">{% trans "No secret reference." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div class="card-footer d-flex flex-wrap gap-2">
+    {% if can_add_instance %}
+      <a class="btn btn-primary" href="{% url 'plugins:netbox_services:serviceinstance_add' %}?{{ host_field }}={{ object.pk }}&return_url={{ request.path|urlencode }}">{% trans "Add a service on this host" %}</a>
+    {% endif %}
+    <a class="btn btn-outline-secondary" href="{% url 'plugins:netbox_services:serviceinstance_list' %}?{{ host_filter }}={{ object.pk }}">{% trans "All services on this host" %}</a>
+  </div>
+</div>
