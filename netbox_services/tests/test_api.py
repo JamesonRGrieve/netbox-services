@@ -350,6 +350,8 @@ class ExternalServiceInstanceAPITest(CRUDTestBase):
 
     square: ServiceCatalog
 
+    # Its own query-count key: it lists the same model as another API test with other rows (NetBox 4.7).
+    query_count_model_label: ClassVar[str] = "serviceinstance-external"
     model: type[Model] = ServiceInstance
     create_data: ClassVar[Any]
     brief_fields: ClassVar[Any] = ["catalog", "display", "hostname", "id", "status", "url"]

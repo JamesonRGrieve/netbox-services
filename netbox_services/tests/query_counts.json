@@ -20,6 +20,7 @@
   "rotationpolicy:api_list_objects": 17,
   "secretreference:api_list_objects": 15,
   "servicecatalog:api_list_objects": 12,
+  "serviceinstance-external:api_list_objects": 14,
   "serviceinstance:api_list_objects": 17,
   "serviceinstanceconfigvalue:api_list_objects": 17,
   "serviceinstanceextension:api_list_objects": 14
