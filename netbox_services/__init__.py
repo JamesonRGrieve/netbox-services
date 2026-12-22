@@ -31,7 +31,7 @@ class NetBoxServicesConfig(PluginConfig):
     author = "Jameson"
     base_url = "services"
     min_version = "4.6.0"
-    max_version = "4.6.99"
+    max_version = "4.7.99"
     default_settings: Mapping[str, str] = MappingProxyType({"notice_group": "Operations"})
 
     def ready(self) -> None:

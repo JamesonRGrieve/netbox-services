@@ -195,9 +195,7 @@ class DeriveMirrorTest(_Fleet):
         self.assertEqual((m.cluster, m.site.slug, m.device, m.status), (self.target, "house", self.host, "staged"))
         self.assertEqual((m.vcpus, m.memory, m.disk, m.tenant), (2, 4096, 10, self.tenant))
         self.assertEqual(list(m.tags.all()), [self.tag])
-        required = (
-            CustomField.objects.get_for_model(VirtualMachine).filter(required=True).values_list("name", flat=True)
-        )
+        required = [cf.name for cf in CustomField.objects.get_for_model(VirtualMachine) if cf.required]
         self.assertEqual(
             {k: m.custom_field_data.get(k) for k in required}, {k: self.vm.custom_field_data.get(k) for k in required}
         )
