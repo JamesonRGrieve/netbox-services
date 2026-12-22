@@ -8,9 +8,11 @@ from __future__ import annotations
 from typing import Any
 
 import django_filters
+from dcim.models import Device
+from django.contrib.contenttypes.models import ContentType
 from django.db.models import Q, QuerySet
 from netbox.filtersets import NetBoxModelFilterSet
-from virtualization.models import Cluster
+from virtualization.models import Cluster, VirtualMachine
 
 from .choices import (
     DatabaseTypeChoices,
@@ -244,9 +246,20 @@ class ServiceInstanceFilterSet(NetBoxModelFilterSet):
         choices=ServiceInstanceStatusChoices
     )
 
+    device_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
+        method="_filter_host", queryset=all_of(Device), label="Device (ID)"
+    )
+    virtual_machine_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
+        method="_filter_host", queryset=all_of(VirtualMachine), label="Virtual machine (ID)"
+    )
+
     class Meta:
         model = ServiceInstance
         fields: tuple[str, ...] = ("id", "hostname", "parent_object_id")
+
+    def _filter_host(self, queryset: QuerySet[Any], name: str, value: list[Any]) -> QuerySet[Any]:
+        kind = ContentType.objects.get_for_model(value[0])
+        return queryset.filter(parent_object_type=kind, parent_object_id__in=[host.pk for host in value])
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(hostname__icontains=value) | Q(catalog__name__icontains=value))
@@ -412,9 +425,20 @@ class HostRoleParamFilterSet(_RoleChildFilterMixin):
 
 
 class HostRoleAssignmentFilterSet(_RoleChildFilterMixin):
+    device_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
+        method="_filter_host", queryset=all_of(Device), label="Device (ID)"
+    )
+    virtual_machine_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
+        method="_filter_host", queryset=all_of(VirtualMachine), label="Virtual machine (ID)"
+    )
+
     class Meta:
         model = HostRoleAssignment
         fields: tuple[str, ...] = ("id", "target_object_id", "order", "enabled")
+
+    def _filter_host(self, queryset: QuerySet[Any], name: str, value: list[Any]) -> QuerySet[Any]:
+        kind = ContentType.objects.get_for_model(value[0])
+        return queryset.filter(target_object_type=kind, target_object_id__in=[host.pk for host in value])
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(role__name__icontains=value))
@@ -502,10 +526,8 @@ class McpServerParamFilterSet(NetBoxModelFilterSet):
         return queryset.filter(Q(key__icontains=value) | Q(value__icontains=value))
 
 
-from dcim.models import Device
 from tenancy.models import Tenant
 from utilities.filters import ContentTypeFilter
-from virtualization.models import VirtualMachine
 
 from .models import SecretReference
 
