@@ -258,6 +258,8 @@ class ServiceInstanceFilterSet(NetBoxModelFilterSet):
         fields: tuple[str, ...] = ("id", "hostname", "parent_object_id")
 
     def _filter_host(self, queryset: QuerySet[Any], name: str, value: list[Any]) -> QuerySet[Any]:
+        if not value:
+            return queryset
         kind = ContentType.objects.get_for_model(value[0])
         return queryset.filter(parent_object_type=kind, parent_object_id__in=[host.pk for host in value])
 
@@ -437,6 +439,8 @@ class HostRoleAssignmentFilterSet(_RoleChildFilterMixin):
         fields: tuple[str, ...] = ("id", "target_object_id", "order", "enabled")
 
     def _filter_host(self, queryset: QuerySet[Any], name: str, value: list[Any]) -> QuerySet[Any]:
+        if not value:
+            return queryset
         kind = ContentType.objects.get_for_model(value[0])
         return queryset.filter(target_object_type=kind, target_object_id__in=[host.pk for host in value])
 
