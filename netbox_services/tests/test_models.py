@@ -12,7 +12,6 @@ from django.db import transaction
 from django.db.models import ProtectedError as models_ProtectedError
 from django.db.utils import IntegrityError
 from django.test import TestCase
-from ipam.models import Service
 from tenancy.models import Tenant
 from utilities.testing import create_test_device
 from virtualization.models import VirtualMachine
@@ -49,7 +48,7 @@ from ..models import (
     ServiceInstanceConfigValue,
     ServiceInstanceExtension,
 )
-from .utils import make_assignment, make_catalog, make_instance, make_role, make_vm
+from .utils import make_assignment, make_catalog, make_instance, make_ipam_service, make_role, make_vm
 
 if TYPE_CHECKING:
     from netbox_services.models import HostRole, ServiceCatalog
@@ -110,7 +109,7 @@ class ServiceInstanceModelTest(TestCase):
     def test_listeners_m2m(self) -> None:
         c = make_catalog("forgejo")
         inst = make_instance(c, hostname="fj")
-        svc = Service.objects.create(name="forgejo-web", protocol="tcp", ports=[3000], parent=inst.parent)
+        svc = make_ipam_service("forgejo-web", inst.parent, "tcp", 3000)
         inst.listeners.add(svc)
         self.assertEqual(list(inst.listeners.all()), [svc])
 

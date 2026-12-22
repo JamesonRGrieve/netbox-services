@@ -17,7 +17,6 @@ from django.db import transaction
 from django.db.models import ProtectedError
 from django.db.utils import IntegrityError
 from django.test import TestCase
-from ipam.models import Service
 
 from ..choices import (
     IntegrationParamValueTypeChoices,
@@ -33,7 +32,7 @@ from ..models import (
     McpServerParam,
 )
 from ..orm import manager
-from .utils import make_catalog, make_catalog_mcp, make_instance, make_mcp_server
+from .utils import make_catalog, make_catalog_mcp, make_instance, make_ipam_service, make_mcp_server
 
 if TYPE_CHECKING:
     from netbox_services.models import ServiceCatalog, ServiceInstance
@@ -185,7 +184,7 @@ class McpServerTest(TestCase):
     def test_listeners_are_ipam_services(self) -> None:
         """Ports live in IPAM, exactly as on ServiceInstance — no port column on this model."""
         companion = make_mcp_server(self.instance, self.catalog_mcp)
-        listener = manager(Service).create(name="netbox-mcp", protocol="tcp", ports=[8899], parent=self.instance.parent)
+        listener = make_ipam_service("netbox-mcp", self.instance.parent, "tcp", 8899)
         companion.listeners.add(listener)
         self.assertEqual(companion.listeners.count(), 1)
         self.assertFalse(any(f.name == "port" for f in McpServer._meta.get_fields()))

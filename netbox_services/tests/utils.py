@@ -9,6 +9,7 @@ from __future__ import annotations
 from typing import Any
 
 from django.db.models import Model
+from ipam.models import Service
 from virtualization.models import Cluster, ClusterType, VirtualMachine
 
 from ..models import (
@@ -69,3 +70,11 @@ def make_catalog_mcp(catalog: ServiceCatalog, name: str = "netbox-mcp-server", *
 def make_mcp_server(instance: ServiceInstance, catalog_mcp: CatalogMcpServer | None = None, **kwargs: Any) -> McpServer:
     catalog_mcp = catalog_mcp or make_catalog_mcp(instance.catalog)
     return McpServer.objects.create(service_instance=instance, catalog_mcp=catalog_mcp, **kwargs)
+
+
+def make_ipam_service(name: str, parent: Model | None, protocol: str, port: int) -> Service:
+    """A core ``ipam.Service`` with one port. NetBox 4.7 replaced its ``protocol`` and ``ports`` with
+    ``port_mappings`` (``"tcp/3000"``) and refuses the old pair, so the shape follows the running NetBox."""
+    if any(f.name == "port_mappings" for f in Service._meta.get_fields()):
+        return Service.objects.create(name=name, parent=parent, port_mappings=[f"{protocol}/{port}"])
+    return Service.objects.create(name=name, parent=parent, protocol=protocol, ports=[port])

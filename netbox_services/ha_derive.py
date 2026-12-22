@@ -119,9 +119,8 @@ def _mirror_vm(policy: HAMirrorPolicy, vm: VirtualMachine, done: list[str]) -> V
     if mirror is None:
         # A legacy custom field NetBox still requires (netbox-guests' guest_type) is the one
         # custom-field value a mirror takes, from its primary (SOP NetBox Modelling exception).
-        required = (
-            CustomField.objects.get_for_model(VirtualMachine).filter(required=True).values_list("name", flat=True)
-        )
+        # get_for_model is a queryset on NetBox 4.6 and a list on 4.7; iterating works on both.
+        required = [cf.name for cf in CustomField.objects.get_for_model(VirtualMachine) if cf.required]
         mirror = _create(
             VirtualMachine,
             done,
