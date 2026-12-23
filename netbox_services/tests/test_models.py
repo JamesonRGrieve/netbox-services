@@ -1157,3 +1157,20 @@ class InstanceOpenBaoPathGeneratorKindsTest(TestCase):
         self.pointer("alnum32", "secret_key", "prod/zephyrex/guest/x/svc/app", field="key")
         with self.assertRaises(ValidationError):
             self.pointer("fernet32", "secret_key", "prod/zephyrex/guest/x/svc/app", instance=self.other, field="key")
+
+    def test_ntfy_values_are_valid_choices(self) -> None:
+        for i, g in enumerate(("bcrypt32", "tk_lower29")):
+            self.assertEqual(self.pointer(g, f"n{i}", f"prod/zephyrex/guest/x/svc/n{i}").generator, g)
+
+    def test_bcrypt_password_needs_its_hash(self) -> None:
+        with self.assertRaises(ValidationError) as e:
+            self.pointer("bcrypt32_password", "admin_password", "prod/zephyrex/guest/x/svc/ntfy", field="password")
+        self.assertIn("bcrypt32 hash", str(e.exception))
+        self.pointer("bcrypt32", "admin_hash", "prod/zephyrex/guest/x/svc/ntfy", field="hash")
+        p = self.pointer("bcrypt32_password", "admin_password", "prod/zephyrex/guest/x/svc/ntfy", field="password")
+        self.assertEqual(p.generator, "bcrypt32_password")
+
+    def test_bcrypt_hash_elsewhere_does_not_count(self) -> None:
+        self.pointer("bcrypt32", "admin_hash", "prod/zephyrex/guest/x/svc/other", field="hash")
+        with self.assertRaises(ValidationError):
+            self.pointer("bcrypt32_password", "admin_password", "prod/zephyrex/guest/x/svc/ntfy", field="password")

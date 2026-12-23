@@ -620,10 +620,12 @@ class InstanceOpenBaoPath(NetBoxModel):
         blank=True,
         default="",
         help_text="How the pipeline generates the value at path + effective field (alnum32, policy32, fernet32, "
-        "ed25519, ed25519_public), or config (a copy of the instance's <catalog>_<key> config value). "
+        "ed25519, ed25519_public, bcrypt32, bcrypt32_password, tk_lower29), or config (a copy of the "
+        "instance's <catalog>_<key> config value). "
         "Blank = supplied, never generated or overwritten. Pointers at one path + effective field "
         "may not name two different generators; blank beside a generator is allowed (the consumer "
-        "checks whole-leaf marking). ed25519_public needs an ed25519 pointer at the same path.",
+        "checks whole-leaf marking). ed25519_public needs an ed25519 pointer at the same path, and "
+        "bcrypt32_password a bcrypt32 pointer.",
     )
 
     class Meta:
@@ -663,15 +665,10 @@ class InstanceOpenBaoPath(NetBoxModel):
                         f"pointers at one leaf field cannot name two generators."
                     }
                 )
-        if (
-            self.generator == InstanceOpenBaoPathGeneratorChoices.ED25519_PUBLIC
-            and not InstanceOpenBaoPath.objects.filter(
-                path=self.path, generator=InstanceOpenBaoPathGeneratorChoices.ED25519
-            )
-            .exclude(pk=self.pk)
-            .exists()
-        ):
-            raise ValidationError({"generator": f"{self.path} has a public half but no ed25519 private key."})
+        needs = PAIRED_GENERATORS.get(self.generator)
+        same_path = InstanceOpenBaoPath.objects.filter(path=self.path).exclude(pk=self.pk)
+        if needs and not same_path.filter(generator=needs[0]).exists():
+            raise ValidationError({"generator": f"{self.path} has {needs[1]}."})
         if self.generator == InstanceOpenBaoPathGeneratorChoices.CONFIG and self.instance_id:
             name = f"{self.instance.catalog.name}_{self.key}"
             if not ServiceInstanceConfigValue.objects.filter(instance_id=self.instance_id, param__key=name).exists():
@@ -694,6 +691,19 @@ class InstanceOpenBaoPath(NetBoxModel):
         (the operator's own vault). None when the rule finds no single vault. A client vault takes
         over its tenant's pointers when its instance goes active (the cutover switch)."""
         return self.vault or tenant_vault(host_tenant_id(self.instance.parent))
+
+
+# A generator whose value derives from another's at the same path: (the one it needs, the error's words).
+PAIRED_GENERATORS: dict[str, tuple[str, str]] = {
+    InstanceOpenBaoPathGeneratorChoices.ED25519_PUBLIC: (
+        InstanceOpenBaoPathGeneratorChoices.ED25519,
+        "a public half but no ed25519 private key",
+    ),
+    InstanceOpenBaoPathGeneratorChoices.BCRYPT32_PASSWORD: (
+        InstanceOpenBaoPathGeneratorChoices.BCRYPT32,
+        "a bcrypt password but no bcrypt32 hash",
+    ),
+}
 
 
 def host_tenant_id(host: object) -> int | None:

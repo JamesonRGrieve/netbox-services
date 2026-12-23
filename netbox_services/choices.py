@@ -261,6 +261,9 @@ class InstanceOpenBaoPathGeneratorChoices(ChoiceSet):
     FERNET32 = "fernet32"
     ED25519 = "ed25519"
     ED25519_PUBLIC = "ed25519_public"
+    BCRYPT32 = "bcrypt32"
+    BCRYPT32_PASSWORD = "bcrypt32_password"
+    TK_LOWER29 = "tk_lower29"
     CONFIG = "config"
     CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
         (SUPPLIED, "Supplied", "gray"),
@@ -269,5 +272,8 @@ class InstanceOpenBaoPathGeneratorChoices(ChoiceSet):
         (FERNET32, "32 random bytes, URL-safe base64 (Fernet)", "teal"),
         (ED25519, "ed25519 private key (OpenSSH)", "orange"),
         (ED25519_PUBLIC, "the same key's public half", "orange"),
+        (BCRYPT32, "bcrypt hash (cost 10) of a 32-alnum password", "cyan"),
+        (BCRYPT32_PASSWORD, "that hash's password", "cyan"),
+        (TK_LOWER29, "tk_ + 29 lowercase letters and digits (ntfy access token)", "indigo"),
         (CONFIG, "a copy of the instance's config value", "gray"),
     )
