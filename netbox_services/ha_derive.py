@@ -16,13 +16,24 @@ transaction, and returns one line per write (empty = already in step):
   ``CatalogConfigParam.mirror_mode`` (``copy`` mirrors the primary's stored value, ``omit`` and an
   unset primary value store nothing, ``fixed`` stores ``mirror_value``), and an ``HAMirror`` row for
   each catalog whose ``ha_strategy`` is not none;
+* while the mirror guest is ``staged`` (not built yet), each primary OpenBao pointer a mirror instance
+  lacks, with the
+  primary's key, path, field and vault and no generator: the pair shares one set of credentials
+  (replication carries the database users, and a serving standby runs the primary's configuration),
+  and only the primary's pointer generates. A pointer the mirror already has is its own and is never
+  changed. Once the mirror guest is past ``staged`` it gets none (its built credentials stand; a
+  mirror instance itself stays ``staged`` after its guest is built, so its status can't say this),
+  and the line says so;
 * for a MariaDB master-master pair whose primary instance has a netbox-database server: the mirror's
-  server, the replication group and both nodes (``mariadb_server_id`` = each guest's VMID).
+  server, the replication group and both nodes (``mariadb_server_id`` = each guest's VMID). Without
+  that server the pair cannot replicate, and only the primary can say which engine version it runs,
+  so the derive journals a warning on the primary guest (once) instead of guessing the server.
 
 It never deletes a mirror object other than a config value the rules no longer give, and never
-touches the primary. A primary that is not ``staged``/``active``, or lacks a guest profile or primary
-IPv4, is skipped. ``derive_for_vm`` runs every enabled policy that matches a guest; the signal hooks
-(``signals.py``) call it after each commit that changes a primary.
+changes the primary (the missing-server warning is a journal entry on it). A primary that is not
+``staged``/``active``, or lacks a guest profile or primary IPv4, is skipped. ``derive_for_vm`` runs
+every enabled policy that matches a guest; the signal hooks (``signals.py``) call it after each commit
+that changes a primary.
 """
 
 from __future__ import annotations
@@ -33,7 +44,8 @@ from django.apps import apps
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from extras.models import CustomField
+from extras.choices import JournalEntryKindChoices
+from extras.models import CustomField, JournalEntry
 from ipam.models import IPAddress
 from netaddr import IPAddress as NetIP
 from netaddr import IPNetwork
@@ -45,6 +57,7 @@ from .models import (
     CatalogConfigParam,
     HAMirror,
     HAMirrorPolicy,
+    InstanceOpenBaoPath,
     ServiceInstance,
     ServiceInstanceConfigValue,
 )
@@ -208,6 +221,30 @@ def _mirror_config(primary: ServiceInstance, mirror: ServiceInstance, done: list
             done.append(f"deleted service instance config value {cv}")
 
 
+def _mirror_pointers(
+    primary: ServiceInstance, instance: ServiceInstance, mirror: VirtualMachine, done: list[str]
+) -> None:
+    have = set(instance.openbao_paths.values_list("key", flat=True))
+    missing = [p for p in primary.openbao_paths.all() if p.key not in have]
+    if not missing:
+        return
+    if mirror.status != VirtualMachineStatusChoices.STATUS_STAGED:
+        keys = ", ".join(p.key for p in missing)
+        done.append(f"skipped OpenBao pointers {keys} for {instance}: {mirror} is built; its own credentials stand")
+        return
+    for p in missing:
+        _create(InstanceOpenBaoPath, done, instance=instance, key=p.key, path=p.path, field=p.field, vault=p.vault)
+
+
+def _warn_no_server(vm: VirtualMachine, primary: ServiceInstance, done: list[str]) -> None:
+    text = (
+        f"HA mirror: {primary} has no netbox-database server, so its mirror pair does not replicate. "
+        "Add the primary's database server (engine, version, port); the next change re-derives the pair."
+    )
+    if not JournalEntry.objects.filter(assigned_object_type=_vm_ct(), assigned_object_id=vm.pk, comments=text).exists():
+        _create(JournalEntry, done, assigned_object=vm, kind=JournalEntryKindChoices.KIND_WARNING, comments=text)
+
+
 def _mirror_instances(
     policy: HAMirrorPolicy, vm: VirtualMachine, mirror: VirtualMachine, done: list[str]
 ) -> list[tuple[ServiceInstance, ServiceInstance]]:
@@ -229,6 +266,7 @@ def _mirror_instances(
             status=ServiceInstanceStatusChoices.STAGED,
         )
         _mirror_config(primary, instance, done)
+        _mirror_pointers(primary, instance, mirror, done)
         if (
             primary.catalog.ha_strategy != HAStrategyChoices.NONE
             and not HAMirror.objects.filter(mirror=instance, primary=primary).exists()
@@ -258,6 +296,7 @@ def _mirror_database(
         server = DatabaseServer.objects.filter(service_instance=primary).first()
         if server is None:
             done.append(f"skipped replication for {primary}: it has no database server")
+            _warn_no_server(vm, primary, done)
             continue
         name = (
             mirror.name + server.name[len(vm.name) :]
