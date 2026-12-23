@@ -7,10 +7,14 @@ from typing import Any
 
 from django.apps import apps
 from django.db import models
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, TestCase
 from netbox.search import get_indexer
+from tenancy.models import Tenant
 
 from netbox_services import search
+from netbox_services.models import InstanceOpenBaoPath, SecretReference
+
+from .utils import make_catalog, make_instance
 
 # Field types NetBox indexes as text: an address field is cached as its string, so a search for the address finds it.
 SEARCHABLE_FIELDS: tuple[type[models.Field[Any, Any]], ...] = (
@@ -29,7 +33,6 @@ UNINDEXED: frozenset[str] = frozenset(
         "HAMirror",
         "HostRoleAssignment",
         "HostRoleAssignmentVar",
-        "InstanceOpenBaoPath",
         "IntegrationParam",
         "McpServer",
         "McpServerParam",
@@ -61,3 +64,14 @@ class SearchIndexTest(SimpleTestCase):
         indexed = {index.model.__name__ for index in search.indexes}
         self.assertEqual(names - indexed, UNINDEXED)
         self.assertFalse(indexed - names)
+
+
+class SecretPathSearchTest(TestCase):
+    def test_a_path_is_searchable_on_both_kinds_of_pointer(self) -> None:
+        tenant = Tenant.objects.create(name="Search Tenant", slug="search-tenant")
+        ref = SecretReference.objects.create(assigned_object=tenant, key="api", path="demo/example")
+        pointer = InstanceOpenBaoPath.objects.create(
+            instance=make_instance(make_catalog("searchapp")), key="admin", path="svc/searchapp/admin"
+        )
+        self.assertIn("demo/example", str(search.SecretReferenceIndex.to_cache(ref)))
+        self.assertIn("svc/searchapp/admin", str(search.InstanceOpenBaoPathIndex.to_cache(pointer)))

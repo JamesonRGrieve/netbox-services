@@ -3,6 +3,8 @@ from __future__ import annotations
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from netbox.plugins import PluginMenu, PluginMenuButton, PluginMenuItem
 
+from .menuperms import guarded
+
 
 def _item(model: str, label: str) -> PluginMenuItem:
     return PluginMenuItem(
@@ -76,3 +78,4 @@ menu: PluginMenu = PluginMenu(
     ),
     icon_class="mdi mdi-application-cog",
 )
+menu = guarded(menu)
