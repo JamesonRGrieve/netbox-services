@@ -19,7 +19,7 @@ from django.apps import apps
 from django.core.exceptions import ValidationError
 from django.db.models.signals import post_save
 from django.test import TestCase
-from extras.models import CustomField, Tag
+from extras.models import CustomField, JournalEntry, Tag
 from ipam.models import VLAN, IPAddress, Prefix
 from netaddr import IPNetwork
 from tenancy.models import Tenant
@@ -32,6 +32,7 @@ from ..models import (
     CatalogConfigParam,
     HAMirror,
     HAMirrorPolicy,
+    InstanceOpenBaoPath,
     ServiceCatalog,
     ServiceInstance,
     ServiceInstanceConfigValue,
@@ -39,6 +40,12 @@ from ..models import (
 from ..orm import get_model
 from ..signals import connect_guest_profile
 from .utils import make_catalog
+
+WP_VAULT = "prod/omg/guest/prod-wp-chinook/svc/wordpress"
+NO_SERVER = (
+    "HA mirror: {} has no netbox-database server, so its mirror pair does not replicate. "
+    "Add the primary's database server (engine, version, port); the next change re-derives the pair."
+)
 
 NEEDS = unittest.skipUnless(
     apps.is_installed("netbox_guests") and apps.is_installed("netbox_database"),
@@ -168,6 +175,10 @@ class _Fleet(TestCase):
         ):
             ServiceInstanceConfigValue.objects.create(instance=cls.si_wp, param=param, value=value)
         ServiceInstanceConfigValue.objects.create(instance=cls.si_db, param=cls.p_bind, value="0.0.0.0")
+        InstanceOpenBaoPath.objects.create(
+            instance=cls.si_wp, key="admin_password", path=f"{WP_VAULT}/admin", field="password", generator="alnum32"
+        )
+        InstanceOpenBaoPath.objects.create(instance=cls.si_wp, key="db_password", path=f"{WP_VAULT}/db")
         DatabaseServer.objects.create(
             name="prod-wp-chinook-mariadb",
             engine="mariadb",
@@ -225,6 +236,13 @@ class DeriveMirrorTest(_Fleet):
             },
         )
         self.assertTrue(HAMirror.objects.filter(mirror=wp, primary=self.si_wp).exists())
+        self.assertEqual(
+            sorted(wp.openbao_paths.values_list("key", "path", "field", "vault", "generator")),
+            [
+                ("admin_password", f"{WP_VAULT}/admin", "password", None, ""),
+                ("db_password", f"{WP_VAULT}/db", "", None, ""),
+            ],
+        )
         self.assertTrue(HAMirror.objects.filter(mirror=self.mirror_instance(self.db), primary=self.si_db).exists())
         self.assertFalse(HAMirror.objects.filter(primary__catalog=self.kv).exists())
         self.assertTrue(self.mirror_instance(self.kv))
@@ -352,6 +370,33 @@ class DeriveMirrorTest(_Fleet):
         done = derive_mirror(self.policy, self.vm)
         self.assertIn(f"skipped replication for {self.si_db}: it has no database server", done)
         self.assertFalse(get_model("netbox_database", "MariaDBReplication").objects.exists())
+        journal = JournalEntry.objects.filter(assigned_object_id=self.vm.pk, kind="warning")
+        self.assertEqual(list(journal.values_list("comments", flat=True)), [NO_SERVER.format(self.si_db)])
+        derive_mirror(self.policy, self.vm)
+        self.assertEqual(journal.count(), 1)
+
+    def test_a_mirror_pointer_already_set_stays_its_own(self) -> None:
+        derive_mirror(self.policy, self.vm)
+        wp = self.mirror_instance(self.wp)
+        wp.openbao_paths.filter(key="db_password").update(path="prod/omg/guest/mirror-wp-chinook/svc/wordpress/db")
+        InstanceOpenBaoPath.objects.create(instance=self.si_wp, key="smtp_password", path=f"{WP_VAULT}/smtp")
+        done = derive_mirror(self.policy, self.vm)
+        self.assertEqual(done, [f"created Instance OpenBao Path {wp}: smtp_password"])
+        self.assertEqual(
+            wp.openbao_paths.get(key="db_password").path, "prod/omg/guest/mirror-wp-chinook/svc/wordpress/db"
+        )
+
+    def test_a_built_mirror_gets_no_pointers(self) -> None:
+        derive_mirror(self.policy, self.vm)
+        wp = self.mirror_instance(self.wp)
+        wp.openbao_paths.all().delete()
+        m = self.mirror()
+        m.status = "active"
+        m.save()
+        done = derive_mirror(self.policy, self.vm)
+        keys = "admin_password, db_password"
+        self.assertEqual(done, [f"skipped OpenBao pointers {keys} for {wp}: {m} is built; its own credentials stand"])
+        self.assertFalse(wp.openbao_paths.exists())
 
     def test_derive_for_vm_runs_matching_policies_only(self) -> None:
         self.assertTrue(derive_for_vm(self.vm.pk))
@@ -372,6 +417,9 @@ class DeriveHookTest(_Fleet):
         with self.captureOnCommitCallbacks(execute=True):
             ServiceInstanceConfigValue.objects.create(instance=self.si_wp, param=self.p_mem, value="1G")
         self.assertEqual(self.mirror_instance(self.wp).config_values.get(param=self.p_mem).value, "1G")
+        with self.captureOnCommitCallbacks(execute=True):
+            InstanceOpenBaoPath.objects.create(instance=self.si_wp, key="smtp_password", path=f"{WP_VAULT}/smtp")
+        self.assertTrue(self.mirror_instance(self.wp).openbao_paths.filter(key="smtp_password").exists())
 
     def test_a_profile_change_derives_the_mirror(self) -> None:
         derive_mirror(self.policy, self.vm)

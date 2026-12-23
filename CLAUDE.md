@@ -56,8 +56,8 @@ repeating records (credentials, tokens, ports, openbao paths, test results), nev
 | `__init__.py` | `PluginConfig` — name `netbox_services`, `base_url='services'`, min/max 4.6; `ready()` wires `signals` |
 | `choices.py` | `ChoiceSet`s: instance status, provider scope, HA strategy, distro, database type (port protocol reuses core `ipam.choices`) |
 | `models.py` | typed catalog/instance/rotation models + validation helpers |
-| `signals.py` | `pre_save` backstop calling `validate_integration_cardinality` (catches ORM/seeder writes that bypass `clean()`); post-commit HA mirror hooks (VM, netbox-guests GuestProfile, ServiceInstance, config value) calling `ha_derive.derive_for_vm` |
-| `ha_derive.py` | derives a primary guest's HA mirror intent from `HAMirrorPolicy` (guest, profile, NIC + gateway + IP, instances, config values, HAMirror rows, netbox-database server/replication/nodes); create + sync, never deletes a mirror |
+| `signals.py` | `pre_save` backstop calling `validate_integration_cardinality` (catches ORM/seeder writes that bypass `clean()`); post-commit HA mirror hooks (VM, netbox-guests GuestProfile, ServiceInstance, config value, OpenBao pointer) calling `ha_derive.derive_for_vm` |
+| `ha_derive.py` | derives a primary guest's HA mirror intent from `HAMirrorPolicy` (guest, profile, NIC + gateway + IP, instances, config values, HAMirror rows, netbox-database server/replication/nodes, a not-yet-built (staged) mirror guest's instances get the primary's OpenBao pointers they lack); journals a warning on a primary whose MariaDB instance has no database server; create + sync, never deletes a mirror |
 | `migrations/0001_initial.py` | hand-authored (NetBox disables makemigrations in prod); verify with `makemigrations --check --dry-run` |
 | `api/serializers.py`, `api/views.py`, `api/urls.py` | REST (`NetBoxModelViewSet`) — the contract the provider + seeder read |
 | `filtersets.py` | `NetBoxModelFilterSet` per model |
@@ -141,7 +141,9 @@ repeating records (credentials, tokens, ports, openbao paths, test results), nev
   `prefix`; one instance per primary instance of a `catalogs` type, config values per
   `CatalogConfigParam.mirror_mode` (`copy` | `omit` | `fixed` → `mirror_value`), an HAMirror row per
   catalog whose `ha_strategy` is not none, and for MariaDB master-master the netbox-database server +
-  group `replication_name_prefix<key>-replication` + nodes (server ids = VMIDs). `ha_derive` creates
+  group `replication_name_prefix<key>-replication` + nodes (server ids = VMIDs); while the mirror
+  guest is staged, each mirror instance gets each primary OpenBao pointer it lacks (key, path, field, vault; no generator), and a
+  primary MariaDB instance without a database server gets a journal warning. `ha_derive` creates
   and syncs (sizing, guest shape, config); a mirror's status, swap, journald management, LXC
   features (`["nesting"]` at create), node/pool/storage and credentials stay its own. Required legacy
   VM custom fields (netbox-guests' `guest_type`) are copied at create. Policy saves trigger nothing;

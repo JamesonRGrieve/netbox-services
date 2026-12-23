@@ -4,8 +4,9 @@
 * ``pre_save`` backstop for Integration cardinality: ``Integration.clean()`` covers the form/serializer
   write paths; this catches direct ORM / seeder / migration writes that bypass ``clean()``.
 * HA mirror derivation: a committed change to a guest, its guest profile, one of its service instances
-  or one of their config values re-derives that guest's mirror (``ha_derive.derive_for_vm``) once the
-  transaction commits. A change to a mirror re-runs nothing, because no policy matches it.
+  or one of their config values or OpenBao pointers re-derives that guest's mirror
+  (``ha_derive.derive_for_vm``) once the transaction commits. A change to a mirror re-runs nothing,
+  because no policy matches it.
 """
 
 from __future__ import annotations
@@ -19,7 +20,13 @@ from django.dispatch import receiver
 from virtualization.models import VirtualMachine
 
 from .ha_derive import derive_for_vm
-from .models import Integration, ServiceInstance, ServiceInstanceConfigValue, validate_integration_cardinality
+from .models import (
+    InstanceOpenBaoPath,
+    Integration,
+    ServiceInstance,
+    ServiceInstanceConfigValue,
+    validate_integration_cardinality,
+)
 from .orm import get_model
 
 
@@ -55,7 +62,9 @@ def _instance_saved(sender: object, instance: Any, **kwargs: object) -> None:
 
 @receiver(post_save, sender=ServiceInstanceConfigValue)
 @receiver(post_delete, sender=ServiceInstanceConfigValue)
-def _config_value_changed(sender: object, instance: Any, **kwargs: object) -> None:
+@receiver(post_save, sender=InstanceOpenBaoPath)
+@receiver(post_delete, sender=InstanceOpenBaoPath)
+def _instance_row_changed(sender: object, instance: Any, **kwargs: object) -> None:
     del sender
     parent = ServiceInstance.objects.filter(pk=instance.instance_id).first()
     _derive_after_commit(_instance_vm_id(parent) if parent else None)
