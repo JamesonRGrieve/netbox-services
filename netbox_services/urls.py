@@ -4,17 +4,17 @@ from __future__ import annotations
 from django.db.models import Model
 from django.urls import URLPattern, path
 from django.views import View
-from netbox.views.generic import ObjectChangeLogView, ObjectJournalView, ObjectListView
+from netbox.views.generic import ObjectChangeLogView, ObjectJournalView
 
 from . import models, views
-from .bulk import bulk_urls
+from .bulk import bulk_for_lists
 
 
 def _routes(
     slug: str,
     name: str,
     model: type[Model],
-    list_view: type[ObjectListView],
+    list_view: type[View],
     edit_view: type[View],
     detail_view: type[View],
     delete_view: type[View],
@@ -24,7 +24,6 @@ def _routes(
         path(f"{slug}/", list_view.as_view(), name=f"{name}_list"),
         path(f"{slug}/add/", edit_view.as_view(), name=f"{name}_add"),
         path(f"{slug}/delete/", bulk_delete_view.as_view(), name=f"{name}_bulk_delete"),
-        *bulk_urls(model, slug, name, list_view.table, list_view.filterset),
         path(f"{slug}/<int:pk>/", detail_view.as_view(), name=name),
         path(f"{slug}/<int:pk>/edit/", edit_view.as_view(), name=f"{name}_edit"),
         path(f"{slug}/<int:pk>/delete/", delete_view.as_view(), name=f"{name}_delete"),
@@ -320,3 +319,4 @@ urlpatterns: list[URLPattern] = [
         views.McpServerParamBulkDeleteView,
     ),
 ]
+urlpatterns += bulk_for_lists(urlpatterns)

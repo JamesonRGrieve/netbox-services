@@ -2,9 +2,10 @@
 """Import from a file and edit many at once, built from each model's own fields.
 
 Byte-identical in every plugin with models; netbox-services holds the reference copy, and a change lands there
-first (plugin map rule 31). A plugin adds ``*bulk_urls(...)`` to its ``urlpatterns`` once per model, and NetBox's list
-view then shows its Import and Edit Selected buttons, because each resolves the ``<name>_bulk_import`` and
-``<name>_bulk_edit`` URL names.
+first (plugin map rule 31), with ``tests/test_bulk_pages.py``. A plugin ends its ``urls.py`` with
+``urlpatterns += bulk_for_lists(urlpatterns)``: every ``<name>_list`` route gets ``<slug>/import/`` and
+``<slug>/edit/``, named ``<name>_bulk_import`` and ``<name>_bulk_edit``, and NetBox's list view then shows its Import
+and Edit Selected buttons.
 
 - **Import** takes every field a person can edit. A link to another record is given by that record's name, its slug,
   or its number when it has neither; a link to a record type as ``app_label.model``. A file with an ``id`` column
@@ -22,7 +23,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.contrib.postgres.fields import ArrayField
 from django.contrib.postgres.forms import SimpleArrayField
 from django.db import models
-from django.urls import path
+from django.urls import URLResolver, path
 from netbox.forms import NetBoxModelBulkEditForm, NetBoxModelImportForm
 from netbox.views.generic import BulkEditView, BulkImportView
 from utilities.forms.fields import (
@@ -34,12 +35,16 @@ from utilities.forms.fields import (
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+
     from django.urls import URLPattern
 
 # Fields NetBox fills itself or handles in its base forms (tags, custom fields, owner group).
 _MANAGED = frozenset({"id", "created", "last_updated", "custom_field_data", "tags", "owner_group"})
 # Fields that name or identify one record, so many records never share a value.
 _IDENTIFYING = frozenset({"name", "slug"})
+# Name endings of fields that hold a secret's location, which no two records share.
+_SECRET_ENDINGS = ("_ref", "_secret", "secret_path")
 # Lookups tried in order for a link given in a file.
 _LOOKUPS = ("name", "slug")
 
@@ -50,7 +55,7 @@ def link_lookup(model: type[models.Model]) -> str:
     return next((name for name in _LOOKUPS if name in own), "pk")
 
 
-def _editable(model: type[models.Model]) -> list[models.Field[Any, Any]]:
+def editable_fields(model: type[models.Model]) -> list[models.Field[Any, Any]]:
     """The model's own fields a person can set, in the model's order."""
     return [
         f
@@ -63,7 +68,7 @@ def _required(field: models.Field[Any, Any]) -> bool:
     return not field.blank and not field.has_default()
 
 
-def _csv_field(field: models.Field[Any, Any]) -> forms.Field | None:
+def csv_field(field: models.Field[Any, Any]) -> forms.Field | None:
     """A file column for a field that NetBox's model form can't read from text, or None to let it build one."""
     label = field.verbose_name
     if isinstance(field, models.ForeignKey):
@@ -91,10 +96,10 @@ def _csv_field(field: models.Field[Any, Any]) -> forms.Field | None:
 
 def import_form(model: type[models.Model]) -> type[NetBoxModelImportForm]:
     """NetBox's import form for the model, with a column for each field a person can set."""
-    fields = _editable(model)
+    fields = editable_fields(model)
     attrs: dict[str, Any] = {}
     for f in fields:
-        if (col := _csv_field(f)) is not None:
+        if (col := csv_field(f)) is not None:
             attrs[f.name] = col
     meta = type("Meta", (), {"model": model, "fields": (*(f.name for f in fields), "tags")})
     return cast(
@@ -103,11 +108,11 @@ def import_form(model: type[models.Model]) -> type[NetBoxModelImportForm]:
     )
 
 
-def _bulk_field(field: models.Field[Any, Any]) -> forms.Field | None:
+def bulk_field(field: models.Field[Any, Any]) -> forms.Field | None:
     """A field for Edit Selected, or None when one value can't fit many records."""
     if field.name in _IDENTIFYING or field.unique or isinstance(field, (models.JSONField, ArrayField)):
         return None
-    if field.name.endswith(("_ref", "_secret", "secret_path")):
+    if field.name.endswith(_SECRET_ENDINGS):
         return None
     label = field.verbose_name
     if isinstance(field, models.ForeignKey):
@@ -121,16 +126,15 @@ def _bulk_field(field: models.Field[Any, Any]) -> forms.Field | None:
         return forms.NullBooleanField(required=False, label=label)
     if field.choices:
         return forms.ChoiceField(choices=[("", "---------"), *field.choices], required=False, label=label)
-    built = field.formfield(required=False)
-    return cast("forms.Field | None", built)
+    return cast("forms.Field | None", field.formfield(required=False))
 
 
 def bulk_edit_form(model: type[models.Model]) -> type[NetBoxModelBulkEditForm]:
     """NetBox's Edit Selected form for the model. Fields that may be empty can be cleared."""
     attrs: dict[str, Any] = {}
     nullable: list[str] = []
-    for f in _editable(model):
-        if (col := _bulk_field(f)) is None:
+    for f in editable_fields(model):
+        if (col := bulk_field(f)) is None:
             continue
         attrs[f.name] = col
         if f.null or (f.blank and isinstance(f, (models.CharField, models.TextField))):
@@ -145,9 +149,7 @@ def bulk_edit_form(model: type[models.Model]) -> type[NetBoxModelBulkEditForm]:
     )
 
 
-def bulk_urls(
-    model: type[models.Model], slug: str, name: str, table: type[Any], filterset: type[Any] | None = None
-) -> list[URLPattern]:
+def bulk_urls(model: type[models.Model], slug: str, name: str, table: Any, filterset: Any) -> list[URLPattern]:
     """The Import and Edit Selected pages of one model, under the same slug as its list."""
     queryset = model._default_manager.all()
     importer = type(
@@ -162,3 +164,16 @@ def bulk_urls(
         path(f"{slug}/import/", cast("type[BulkImportView]", importer).as_view(), name=f"{name}_bulk_import"),
         path(f"{slug}/edit/", cast("type[BulkEditView]", editor).as_view(), name=f"{name}_bulk_edit"),
     ]
+
+
+def bulk_for_lists(patterns: Sequence[Any], prefix: str = "") -> list[URLPattern]:
+    """Import and Edit Selected for every ``<name>_list`` route in ``patterns`` (included ones too), at its path."""
+    found: list[URLPattern] = []
+    for p in patterns:
+        if isinstance(p, URLResolver):
+            found += bulk_for_lists(p.url_patterns, prefix + str(p.pattern))
+        elif str(p.name).endswith("_list"):
+            view: Any = p.callback.view_class
+            slug = (prefix + str(p.pattern)).rstrip("/")
+            found += bulk_urls(view.queryset.model, slug, p.name[: -len("_list")], view.table, view.filterset)
+    return found
