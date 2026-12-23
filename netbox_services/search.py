@@ -14,6 +14,7 @@ from .models import (
     HAMirrorPolicy,
     HostRole,
     HostRoleParam,
+    InstanceOpenBaoPath,
     Integration,
     IntegrationCatalog,
     IntegrationCatalogParam,
@@ -73,6 +74,12 @@ class HostRoleParamIndex(SearchIndex):
     display_attrs: tuple[str, ...] = ("description",)
 
 
+class InstanceOpenBaoPathIndex(SearchIndex):
+    model = InstanceOpenBaoPath
+    fields: tuple[tuple[str, int], ...] = (("key", 100), ("path", 150))
+    display_attrs: tuple[str, ...] = ()
+
+
 class IntegrationIndex(SearchIndex):
     model = Integration
     fields: tuple[tuple[str, int], ...] = (("type", 300), ("description", 500))
@@ -99,7 +106,7 @@ class RotationPolicyIndex(SearchIndex):
 
 class SecretReferenceIndex(SearchIndex):
     model = SecretReference
-    fields: tuple[tuple[str, int], ...] = (("key", 100), ("description", 500))
+    fields: tuple[tuple[str, int], ...] = (("key", 100), ("path", 150), ("description", 500))
     display_attrs: tuple[str, ...] = ("description",)
 
 
@@ -130,6 +137,7 @@ indexes: tuple[type[SearchIndex], ...] = (
     HAMirrorPolicyIndex,
     HostRoleIndex,
     HostRoleParamIndex,
+    InstanceOpenBaoPathIndex,
     IntegrationIndex,
     IntegrationCatalogIndex,
     IntegrationCatalogParamIndex,
