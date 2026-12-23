@@ -35,7 +35,7 @@ from utilities.forms.fields import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Iterable, Sequence
 
     from django.urls import URLPattern
 
@@ -108,9 +108,13 @@ def import_form(model: type[models.Model]) -> type[NetBoxModelImportForm]:
     )
 
 
+def _unique(field: Any) -> bool:
+    return bool(field.unique)
+
+
 def bulk_field(field: models.Field[Any, Any]) -> forms.Field | None:
     """A field for Edit Selected, or None when one value can't fit many records."""
-    if field.name in _IDENTIFYING or field.unique or isinstance(field, (models.JSONField, ArrayField)):
+    if field.name in _IDENTIFYING or _unique(field) or isinstance(field, (models.JSONField, ArrayField)):
         return None
     if field.name.endswith(_SECRET_ENDINGS):
         return None
@@ -125,7 +129,8 @@ def bulk_field(field: models.Field[Any, Any]) -> forms.Field | None:
     if isinstance(field, models.BooleanField):
         return forms.NullBooleanField(required=False, label=label)
     if field.choices:
-        return forms.ChoiceField(choices=[("", "---------"), *field.choices], required=False, label=label)
+        choices = cast("Iterable[tuple[Any, Any]]", field.choices)
+        return forms.ChoiceField(choices=[("", "---------"), *choices], required=False, label=label)
     return cast("forms.Field | None", field.formfield(required=False))
 
 

@@ -27,7 +27,7 @@ class BulkRoundTripTest(TestCase):
         cls.instance = make_instance(cls.catalog, hostname="blog.example")
 
     def setUp(self) -> None:
-        user = get_user_model().objects.create_user(username="admin", is_superuser=True, is_staff=True)
+        user = get_user_model().objects.create_user(username="admin", is_superuser=True)
         self.client.force_login(user)
 
     def test_a_plain_record(self) -> None:
