@@ -40,7 +40,8 @@ def _text(field: Any, value: Any) -> str:
 
 def export_file(form_class: Any, obj: Any) -> str:
     """The record as an import file with an ``id`` column, so importing it updates the record."""
-    names = [n for n in form_class.base_fields if n != "tags" and not n.startswith("_")]  # _init_time is the form's own
+    on_model = {f.name for f in obj._meta.get_fields()}  # the form also has its own fields (_init_time, changelog_message)
+    names = [n for n in form_class.base_fields if n != "tags" and n in on_model]
     out = io.StringIO()
     writer = csv.writer(out)
     writer.writerow(["id", *names])
