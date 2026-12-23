@@ -10,7 +10,7 @@ from __future__ import annotations
 import csv
 import io
 import json
-from typing import Any
+from typing import Any, cast
 
 from django.contrib.postgres.forms import SimpleArrayField
 from django.forms.models import model_to_dict
@@ -61,7 +61,7 @@ def check_bulk_pages(case: TestCase, app: str, name: str, obj: Any) -> None:
     case.assertEqual(case.client.get(importer).status_code, 200)
     case.assertEqual(case.client.post(editor, {"pk": [obj.pk]}).status_code, 200)
 
-    view: Any = case.client.get(importer).resolver_match.func.view_class
+    view: Any = cast("Any", case.client.get(importer).resolver_match.func).view_class
     before = model_to_dict(obj)
     data = {"data": export_file(view.model_form, obj), "format": "csv", "csv_delimiter": ","}
     response = case.client.post(importer, data)

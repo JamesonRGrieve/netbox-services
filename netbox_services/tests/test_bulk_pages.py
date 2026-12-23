@@ -61,7 +61,7 @@ DATA = _field(models.JSONField(default=dict), "data")
 
 class BulkPagesTest(TestCase):
     def setUp(self) -> None:
-        user = get_user_model().objects.create_user(username="admin", is_superuser=True, is_staff=True)
+        user = get_user_model().objects.create_user(username="admin", is_superuser=True)
         self.client.force_login(user)
 
     def test_every_list_has_an_import_and_an_edit_page(self) -> None:
