@@ -69,6 +69,7 @@ repeating records (credentials, tokens, ports, openbao paths, test results), nev
 | `graphql/__init__.py` | placeholder (auto GraphQL via `NetBoxModel`) |
 | `search.py` | global search indexes (card 593 batch 1); `tests/test_global_search.py` lists the unindexed models |
 | `notices.py` | expiry notices for every plugin (card 593 batch 1): `notify_once(obj, event_type, since)` notifies the members of the NetBox notification group named by the `notice_group` setting (default "Operations") once per stage; a newer event replaces the older one, unread. No group, no notice. NetBox calls nobody (alerts to people are GoAlert's) |
+| `dashboard.py`, `templates/netbox_services/inc/waiting_widget.html` | The "Waiting for me" dashboard tile (G5, `netbox_services.WaitingWidget`, registered in `ready()`): every installed plugin's `PluginConfig.waiting` entries `(label, "app.model", {list filter: value})`, each counted through that model's own list filterset, limited to what the person may view, and linked to the same filtered list. Ours: rotations `overdue` (here), pki `renewal_due`, pf `review_overdue`, surveillance door codes `expired` + `enabled` |
 | `jobs.py` | daily system job `RotationNoticeJob`: event `netbox_services.rotation_overdue` for each enabled `RotationPolicy` whose `next_due_at` has passed. Event types are registered in `ready()` |
 
 ### Model — catalog + instance SoT

@@ -11,6 +11,7 @@ import django_filters
 from dcim.models import Device
 from django.contrib.contenttypes.models import ContentType
 from django.db.models import Q, QuerySet
+from django.utils import timezone
 from netbox.filtersets import NetBoxModelFilterSet
 from tenancy.filtersets import ContactModelFilterSet, TenancyFilterSet
 from users.filterset_mixins import OwnerFilterMixin
@@ -404,10 +405,16 @@ class RotationPolicyFilterSet(_InstanceChildFilterMixin):
     consumer_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="consumers", queryset=all_of(ServiceInstance), label="Consumer (ID)"
     )
+    overdue: django_filters.BooleanFilter = django_filters.BooleanFilter(method="filter_overdue", label="Overdue")
 
     class Meta:
         model = RotationPolicy
         fields: tuple[str, ...] = ("id", "name", "secret_kind", "enabled")
+
+    def filter_overdue(self, queryset: QuerySet[Any], name: str, value: bool) -> QuerySet[Any]:
+        """Yes: enabled policies whose rotation was due by now (what the daily notice warns about). No: the rest."""
+        due = Q(enabled=True, next_due_at__lte=timezone.now())
+        return queryset.filter(due) if value else queryset.exclude(due)
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(

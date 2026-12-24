@@ -3,10 +3,12 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 from importlib import import_module
 from typing import TYPE_CHECKING, Any
 
 from django.test import TestCase
+from django.utils import timezone
 from tenancy.models import Contact, ContactAssignment, ContactRole, Tenant
 from users.models import Owner
 
@@ -467,6 +469,15 @@ class RotationPolicyFilterTest(TestCase):
         self.assertEqual(self.filterset({"consumer_id": [self.consumer.pk]}, self.queryset).qs.count(), 1)
         self.assertEqual(self.filterset({"enabled": True}, self.queryset).qs.count(), 1)
         self.assertEqual(self.filterset({"q": "role-1"}, self.queryset).qs.count(), 1)
+
+    def test_overdue(self) -> None:
+        """Due by now and enabled: the rows the daily notice and the dashboard tile count (G5)."""
+        past = timezone.now() - timedelta(days=1)
+        RotationPolicy.objects.update(next_due_at=past)
+        self.assertEqual([p.name for p in self.filterset({"overdue": True}, self.queryset).qs], ["role-0"])
+        self.assertEqual(self.filterset({"overdue": False}, self.queryset).qs.count(), 1)
+        RotationPolicy.objects.update(next_due_at=timezone.now() + timedelta(days=1))
+        self.assertEqual(self.filterset({"overdue": True}, self.queryset).qs.count(), 0)
 
 
 class HostRoleParamFilterTest(TestCase):
