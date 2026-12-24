@@ -9,7 +9,7 @@ person cannot view is left out. No plugin imports another for this: the tile rea
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, ClassVar
 
 from django.apps import apps
 from django.template.loader import render_to_string
@@ -53,8 +53,10 @@ def waiting_rows(request: HttpRequest) -> list[tuple[str, int, str]]:
 
 
 class WaitingWidget(DashboardWidget):
-    default_title = _("Waiting for me")
-    description = _("What falls due across the plugins: renewals, reviews, rotations and ended door codes.")
+    default_title: ClassVar[object] = _("Waiting for me")
+    description: ClassVar[object] = _(
+        "What falls due across the plugins: renewals, reviews, rotations and ended door codes."
+    )
     template_name = "netbox_services/inc/waiting_widget.html"
     width = 12
     height = 3
