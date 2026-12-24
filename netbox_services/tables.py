@@ -110,7 +110,7 @@ class CatalogSecondaryPortTable(NetBoxTable):
     class Meta(NetBoxTable.Meta):
         model: type[Model] = CatalogSecondaryPort
         fields: Sequence[str] = ("pk", "id", "catalog", "port", "protocol", "name", "tags", "created", "last_updated")
-        default_columns: Sequence[str] = ("catalog", "port", "protocol", "name")
+        default_columns: Sequence[str] = ("id", "catalog", "port", "protocol", "name")
 
 
 class IntegrationCatalogTable(NetBoxTable):
@@ -256,7 +256,7 @@ class CatalogTestStateTable(NetBoxTable):
             "created",
             "last_updated",
         )
-        default_columns: Sequence[str] = ("catalog", "distro", "install", "init", "customize", "unlock")
+        default_columns: Sequence[str] = ("id", "catalog", "distro", "install", "init", "customize", "unlock")
 
 
 class CatalogTestIntegrationTable(NetBoxTable):
@@ -276,7 +276,7 @@ class CatalogTestIntegrationTable(NetBoxTable):
             "created",
             "last_updated",
         )
-        default_columns: Sequence[str] = ("test_state", "provider_service", "passed")
+        default_columns: Sequence[str] = ("id", "test_state", "provider_service", "passed")
 
 
 class ServiceInstanceTable(NetBoxTable):
@@ -340,7 +340,7 @@ class ServiceInstanceConfigValueTable(NetBoxTable):
     class Meta(NetBoxTable.Meta):
         model: type[Model] = ServiceInstanceConfigValue
         fields: Sequence[str] = ("pk", "id", "instance", "param", "value", "tags", "created", "last_updated")
-        default_columns: Sequence[str] = ("instance", "param", "value")
+        default_columns: Sequence[str] = ("id", "instance", "param", "value")
 
 
 class ServiceInstanceExtensionTable(NetBoxTable):
@@ -422,6 +422,7 @@ class HAMirrorTable(NetBoxTable):
             "last_updated",
         )
         default_columns: Sequence[str] = (
+            "id",
             "mirror",
             "primary",
             "active_node",
@@ -561,7 +562,7 @@ class HostRoleAssignmentTable(NetBoxTable):
     class Meta(NetBoxTable.Meta):
         model: type[Model] = HostRoleAssignment
         fields: Sequence[str] = ("pk", "id", "role", "target", "order", "enabled", "tags", "created", "last_updated")
-        default_columns: Sequence[str] = ("role", "target", "order", "enabled")
+        default_columns: Sequence[str] = ("id", "role", "target", "order", "enabled")
 
 
 class HostRoleAssignmentVarTable(NetBoxTable):
@@ -572,7 +573,7 @@ class HostRoleAssignmentVarTable(NetBoxTable):
     class Meta(NetBoxTable.Meta):
         model: type[Model] = HostRoleAssignmentVar
         fields: Sequence[str] = ("pk", "id", "assignment", "param", "value", "tags", "created", "last_updated")
-        default_columns: Sequence[str] = ("assignment", "param", "value")
+        default_columns: Sequence[str] = ("id", "assignment", "param", "value")
 
 
 class CatalogMcpServerTable(NetBoxTable):
@@ -657,7 +658,7 @@ class McpServerTable(NetBoxTable):
             "created",
             "last_updated",
         )
-        default_columns: Sequence[str] = ("service_instance", "catalog_mcp", "capability", "status", "autostart")
+        default_columns: Sequence[str] = ("id", "service_instance", "catalog_mcp", "capability", "status", "autostart")
 
 
 class McpServerParamTable(NetBoxTable):
