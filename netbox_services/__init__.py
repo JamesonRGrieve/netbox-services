@@ -35,7 +35,7 @@ class NetBoxServicesConfig(PluginConfig):
     max_version = "4.7.99"
     default_settings: Mapping[str, str] = MappingProxyType({"notice_group": "Operations"})
     # What the "Waiting for me" tile (dashboard.py) counts for this plugin.
-    waiting: tuple[tuple[str, str, dict[str, str]], ...] = (
+    waiting: tuple[tuple[object, str, dict[str, str]], ...] = (
         (_("Secret rotations overdue"), "netbox_services.rotationpolicy", {"overdue": "true"}),
     )
 

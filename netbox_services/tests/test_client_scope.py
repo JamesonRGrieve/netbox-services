@@ -6,17 +6,16 @@ tenant shows a client only their own instances, and the records hung off an inst
 from __future__ import annotations
 
 from core.models import ObjectType
-from django.contrib.auth import get_user_model
 from django.test import TestCase
 from tenancy.models import Tenant
-from users.models import ObjectPermission
+from users.models import ObjectPermission, User
 
 from ..choices import IntegrationParamValueTypeChoices
 from ..models import CatalogConfigParam, ServiceInstance, ServiceInstanceConfigValue
 from .utils import make_catalog, make_instance
 
 
-def grant(user: object, model: type, constraints: dict[str, str]) -> None:
+def grant(user: User, model: type, constraints: dict[str, str]) -> None:
     perm = ObjectPermission.objects.create(name=f"client {model.__name__}", actions=["view"], constraints=constraints)
     perm.object_types.add(ObjectType.objects.get_for_model(model))
     perm.users.add(user)
@@ -35,10 +34,8 @@ class ClientScopeTest(TestCase):
         unowned = make_instance(cat, hostname="ours")
         for inst in (mine, other, unowned):
             ServiceInstanceConfigValue.objects.create(instance=inst, param=param, value=inst.hostname)
-        user = get_user_model().objects.create_user(username="client-a")
+        user = User.objects.create_user(username="client-a")
         grant(user, ServiceInstance, {"tenant__slug": "client-a"})
         grant(user, ServiceInstanceConfigValue, {"instance__tenant__slug": "client-a"})
         self.assertEqual(list(ServiceInstance.objects.restrict(user, "view")), [mine])
-        self.assertEqual(
-            [v.value for v in ServiceInstanceConfigValue.objects.restrict(user, "view")], ["a-site"]
-        )
+        self.assertEqual([v.value for v in ServiceInstanceConfigValue.objects.restrict(user, "view")], ["a-site"])

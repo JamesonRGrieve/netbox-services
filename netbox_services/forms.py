@@ -816,9 +816,7 @@ class CatalogTestIntegrationFilterForm(NetBoxModelFilterSetForm):
     tag: TagFilterField = TagFilterField(CatalogTestIntegration)
 
 
-class ServiceInstanceFilterForm(
-    TenancyFilterForm, ContactModelFilterForm, OwnerFilterMixin, NetBoxModelFilterSetForm
-):
+class ServiceInstanceFilterForm(TenancyFilterForm, ContactModelFilterForm, OwnerFilterMixin, NetBoxModelFilterSetForm):
     model = ServiceInstance
     fieldsets: Any = (
         FieldSet("q", "filter_id", "tag"),
