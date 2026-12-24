@@ -18,6 +18,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from types import MappingProxyType
 
+from django.utils.translation import gettext_lazy as _
 from netbox.plugins import PluginConfig
 
 __version__ = "0.0.2"
@@ -33,11 +34,16 @@ class NetBoxServicesConfig(PluginConfig):
     min_version = "4.6.0"
     max_version = "4.7.99"
     default_settings: Mapping[str, str] = MappingProxyType({"notice_group": "Operations"})
+    # What the "Waiting for me" tile (dashboard.py) counts for this plugin.
+    waiting: tuple[tuple[str, str, dict[str, str]], ...] = (
+        (_("Secret rotations overdue"), "netbox_services.rotationpolicy", {"overdue": "true"}),
+    )
 
     def ready(self) -> None:
         super().ready()
-        from . import jobs, signals  # jobs registers the daily rotation notice; signals the cardinality and HA hooks
+        from . import dashboard, jobs, signals  # the tile; the daily rotation notice; the cardinality and HA hooks
 
+        dashboard.register()
         jobs.register_event_types()
         signals.connect_guest_profile()
 
