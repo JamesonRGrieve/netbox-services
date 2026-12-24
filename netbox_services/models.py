@@ -38,6 +38,7 @@ from django.urls import reverse
 from ipam.choices import ServiceProtocolChoices
 from netaddr import IPAddress
 from netbox.models import NetBoxModel
+from netbox.models.features import ContactsMixin
 
 from .choices import (
     DatabaseTypeChoices,
@@ -63,6 +64,8 @@ if TYPE_CHECKING:
 
     from django.db.models import QuerySet
     from django.db.models.manager import RelatedManager
+    from tenancy.models import Tenant
+    from users.models import Owner
     from virtualization.models import VirtualMachine
 
 # The catalog name of an OpenBao vault instance (InstanceOpenBaoPath.vault / effective_vault).
@@ -506,7 +509,7 @@ class CatalogTestIntegration(NetBoxModel):
 # --------------------------------------------------------------------------- instance layer
 
 
-class ServiceInstance(NetBoxModel):
+class ServiceInstance(ContactsMixin, NetBoxModel):
     """A deployed app on a guest VM or raw-OS device — the row the ``tofu-services`` provider reads.
     ``parent`` is the install target (GFK → ``virtualization.virtualmachine`` | ``dcim.device``);
     ports are native ``ipam.Service`` rows linked via ``listeners`` (no port column here)."""
@@ -545,6 +548,23 @@ class ServiceInstance(NetBoxModel):
         related_name="service_instances",
         blank=True,
         help_text="The L4 listeners this instance exposes (ports live in IPAM).",
+    )
+    # Who it belongs to (G4, operator 2026-12-24 "Via tenancy"): an object permission constrained on
+    # ``tenant`` (or ``instance__tenant`` for the records hung off an instance) limits a client to theirs.
+    tenant_id: int | None
+    tenant: models.ForeignKey[Tenant | None] = models.ForeignKey(
+        "tenancy.Tenant",
+        on_delete=models.PROTECT,
+        related_name="service_instances",
+        blank=True,
+        null=True,
+        help_text="The client this service belongs to.",
+    )
+    # NetBox's own owner (users.Owner), declared as NetBox 4.7's OwnerMixin declares it, with no reverse
+    # accessor: 4.6's mixin adds one, which would give 4.6 and 4.7 different migration states (G3).
+    owner_id: int | None
+    owner: models.ForeignKey[Owner | None] = models.ForeignKey(
+        "users.Owner", on_delete=models.PROTECT, related_name="+", blank=True, null=True
     )
 
     class Meta:

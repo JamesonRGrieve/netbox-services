@@ -9,8 +9,11 @@ from typing import Any
 from dcim.models import Device
 from django import forms
 from django.core.exceptions import NON_FIELD_ERRORS
+from django.utils.translation import gettext_lazy as _
 from ipam.models import VLAN, Prefix, Service
 from netbox.forms import NetBoxModelFilterSetForm, NetBoxModelForm
+from netbox.forms.mixins import OwnerFilterMixin, OwnerMixin
+from tenancy.forms import ContactModelFilterForm, TenancyFilterForm, TenancyForm
 from utilities.forms import BOOLEAN_WITH_BLANK_CHOICES
 from utilities.forms.fields import (
     DynamicModelChoiceField,
@@ -331,7 +334,7 @@ class CatalogTestIntegrationForm(NetBoxModelForm):
         fields: tuple[str, ...] = ("test_state", "provider_service", "passed", "tags")
 
 
-class ServiceInstanceForm(NetBoxModelForm):
+class ServiceInstanceForm(TenancyForm, OwnerMixin, NetBoxModelForm):
     catalog: DynamicModelChoiceField = DynamicModelChoiceField(queryset=ServiceCatalog.objects.all())
     device: DynamicModelChoiceField = DynamicModelChoiceField(
         queryset=Device.objects.all(), required=False, label="Device"
@@ -348,6 +351,8 @@ class ServiceInstanceForm(NetBoxModelForm):
         FieldSet("device", "virtual_machine", name="Install target (exactly one; none for an external catalog)"),
         FieldSet("actual_memory", "actual_cores", "actual_disk", name="Resources"),
         FieldSet("listeners", name="Listeners"),
+        FieldSet("tenant_group", "tenant", name=_("Tenancy")),
+        FieldSet("owner_group", "owner", name=_("Ownership")),
     )
 
     class Meta:
@@ -360,6 +365,8 @@ class ServiceInstanceForm(NetBoxModelForm):
             "actual_cores",
             "actual_disk",
             "listeners",
+            "tenant",
+            "owner",
             "tags",
         )
 
@@ -809,8 +816,17 @@ class CatalogTestIntegrationFilterForm(NetBoxModelFilterSetForm):
     tag: TagFilterField = TagFilterField(CatalogTestIntegration)
 
 
-class ServiceInstanceFilterForm(NetBoxModelFilterSetForm):
+class ServiceInstanceFilterForm(
+    TenancyFilterForm, ContactModelFilterForm, OwnerFilterMixin, NetBoxModelFilterSetForm
+):
     model = ServiceInstance
+    fieldsets: Any = (
+        FieldSet("q", "filter_id", "tag"),
+        FieldSet("catalog_id", "status", name=_("Instance")),
+        FieldSet("tenant_group_id", "tenant_id", name=_("Tenancy")),
+        FieldSet("owner_group_id", "owner_id", name=_("Ownership")),
+        FieldSet("contact", "contact_role", "contact_group", name=_("Contacts")),
+    )
     catalog_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
         queryset=ServiceCatalog.objects.all(), required=False, label="Catalog"
     )

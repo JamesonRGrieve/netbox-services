@@ -17,6 +17,8 @@ from ipam.models import Service
 from netbox.api.fields import ContentTypeField, SerializedPKRelatedField
 from netbox.api.serializers import NetBoxModelSerializer
 from rest_framework import serializers
+from tenancy.api.serializers import TenantSerializer
+from users.api.serializers_.mixins import OwnerMixin
 from virtualization.api.serializers import ClusterSerializer
 
 from ..models import (
@@ -259,7 +261,7 @@ class CatalogTestIntegrationSerializer(NetBoxModelSerializer):
         brief_fields: tuple[str, ...] = ("id", "url", "display", "provider_service", "passed")
 
 
-class ServiceInstanceSerializer(NetBoxModelSerializer):
+class ServiceInstanceSerializer(OwnerMixin, NetBoxModelSerializer):
     url: Any = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_services-api:serviceinstance-detail")
     catalog: ServiceCatalogSerializer = ServiceCatalogSerializer(nested=True)
     # Catalog FK fields denormalized for the provider contract (the tofu-services
@@ -289,6 +291,7 @@ class ServiceInstanceSerializer(NetBoxModelSerializer):
     listeners: ManyRelatedField = SerializedPKRelatedField(
         queryset=Service.objects.all(), serializer=ServiceSerializer, nested=True, required=False, many=True
     )
+    tenant: TenantSerializer = TenantSerializer(nested=True, required=False, allow_null=True)
 
     class Meta:
         model = ServiceInstance
@@ -312,6 +315,8 @@ class ServiceInstanceSerializer(NetBoxModelSerializer):
             "actual_cores",
             "actual_disk",
             "listeners",
+            "tenant",
+            "owner",
             *_META,
         )
         brief_fields: tuple[str, ...] = ("id", "url", "display", "catalog", "hostname", "status")

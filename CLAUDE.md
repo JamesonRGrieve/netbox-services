@@ -94,6 +94,10 @@ repeating records (credentials, tokens, ports, openbao paths, test results), nev
 - **ServiceInstance**: FK catalog; `parent` GFK → `virtualization.virtualmachine | dcim.device`
   (limited via `parent_object_type.limit_choices_to`); `hostname`; `status`; actual resources;
   `listeners` M2M → `ipam.Service` (ports live in IPAM — no port column here).
+  `tenant` FK → `tenancy.Tenant` (G4: the client it belongs to; an object permission constrained on `tenant__slug`,
+  or `instance__tenant__slug` for rows hung off an instance, limits a client to theirs), NetBox's own `owner`
+  (`users.Owner`, declared as 4.7's `OwnerMixin` does, no reverse accessor) and contacts (`ContactsMixin`, the
+  Contacts tab) (G3). Filters `tenant`, `tenant_id`, `owner_id`, `contact`, `contact_role`, `contact_group`.
 - **SecretReference** (N8, card 593): where a credential for **any** NetBox object lives in OpenBao.
   GFK `assigned_object` (`assigned_object_type` + `assigned_object_id`, any content type; `clean()` rejects a
   missing object) + `key` + `path` (`validators.validate_openbao_ref`) + optional `field` (blank = `key`) +
