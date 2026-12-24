@@ -143,9 +143,9 @@ class CatalogTestIntegrationViewSet(NetBoxModelViewSet):
 
 
 class ServiceInstanceViewSet(NetBoxModelViewSet):
-    queryset: RestrictedQuerySet[ServiceInstance, ServiceInstance] = ServiceInstance.objects.prefetch_related(
-        "catalog", "parent_object_type", "listeners", "tags"
-    )
+    queryset: RestrictedQuerySet[ServiceInstance, ServiceInstance] = ServiceInstance.objects.select_related(
+        "tenant", "owner"
+    ).prefetch_related("catalog", "parent_object_type", "listeners", "tags")
     serializer_class: type[ServiceInstanceSerializer] = ServiceInstanceSerializer
     filterset_class = filtersets.ServiceInstanceFilterSet
 

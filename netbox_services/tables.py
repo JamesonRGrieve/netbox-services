@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Any
 
 import django_tables2 as tables
 from netbox.tables import NetBoxTable, columns
+from tenancy.tables import ContactsColumnMixin, TenancyColumnsMixin
 
 from .models import (
     CatalogConfigParam,
@@ -279,8 +280,9 @@ class CatalogTestIntegrationTable(NetBoxTable):
         default_columns: Sequence[str] = ("id", "test_state", "provider_service", "passed")
 
 
-class ServiceInstanceTable(NetBoxTable):
+class ServiceInstanceTable(TenancyColumnsMixin, ContactsColumnMixin, NetBoxTable):
     catalog: tables.Column = tables.Column(linkify=True)
+    owner: tables.Column = tables.Column(linkify=True)
     hostname: tables.Column = tables.Column(linkify=True)
     parent: tables.Column = tables.Column(linkify=False, verbose_name="Parent")
     status: columns.ChoiceFieldColumn = columns.ChoiceFieldColumn()
@@ -298,11 +300,15 @@ class ServiceInstanceTable(NetBoxTable):
             "actual_memory",
             "actual_cores",
             "actual_disk",
+            "tenant",
+            "tenant_group",
+            "owner",
+            "contacts",
             "tags",
             "created",
             "last_updated",
         )
-        default_columns: Sequence[str] = ("catalog", "hostname", "parent", "status")
+        default_columns: Sequence[str] = ("catalog", "hostname", "parent", "status", "tenant", "owner")
 
 
 class InstanceOpenBaoPathTable(NetBoxTable):

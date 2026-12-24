@@ -7,6 +7,8 @@ from importlib import import_module
 from typing import TYPE_CHECKING, Any
 
 from django.test import TestCase
+from tenancy.models import Contact, ContactAssignment, ContactRole, Tenant
+from users.models import Owner
 
 from ..choices import (
     ExtensionKindChoices,
@@ -379,6 +381,22 @@ class ServiceInstanceFilterTest(TestCase):
 
     def test_search_hostname(self) -> None:
         self.assertEqual(self.filterset({"q": "fj-1"}, self.queryset).qs.count(), 1)
+
+    def test_tenant_owner_and_contacts(self) -> None:
+        """G3 and G4: who a service belongs to, who owns it and whom to call are filters on the list."""
+        client = Tenant.objects.create(name="Client A", slug="client-a")
+        ops = Owner.objects.create(name="Operations")
+        role = ContactRole.objects.create(name="On call", slug="on-call")
+        person = Contact.objects.create(name="Pat")
+        first = ServiceInstance.objects.get(hostname="fj-1")
+        ServiceInstance.objects.filter(pk=first.pk).update(tenant=client, owner=ops)
+        ContactAssignment.objects.create(object=first, contact=person, role=role)
+        self.assertEqual(list(self.filterset({"tenant_id": [client.pk]}, self.queryset).qs), [first])
+        self.assertEqual(list(self.filterset({"tenant": ["client-a"]}, self.queryset).qs), [first])
+        self.assertEqual(list(self.filterset({"owner_id": [ops.pk]}, self.queryset).qs), [first])
+        self.assertEqual(list(self.filterset({"contact": [person.pk]}, self.queryset).qs), [first])
+        self.assertEqual(list(self.filterset({"contact_role": [role.pk]}, self.queryset).qs), [first])
+        self.assertEqual(list(first.get_contacts()), [ContactAssignment.objects.get(contact=person)])
 
 
 class IntegrationFilterTest(TestCase):

@@ -12,6 +12,8 @@ from dcim.models import Device
 from django.contrib.contenttypes.models import ContentType
 from django.db.models import Q, QuerySet
 from netbox.filtersets import NetBoxModelFilterSet
+from tenancy.filtersets import ContactModelFilterSet, TenancyFilterSet
+from users.filterset_mixins import OwnerFilterMixin
 from virtualization.models import Cluster, VirtualMachine
 
 from .choices import (
@@ -232,7 +234,7 @@ class CatalogTestIntegrationFilterSet(NetBoxModelFilterSet):
         return queryset.filter(Q(provider_service__icontains=value))
 
 
-class ServiceInstanceFilterSet(NetBoxModelFilterSet):
+class ServiceInstanceFilterSet(TenancyFilterSet, ContactModelFilterSet, OwnerFilterMixin, NetBoxModelFilterSet):
     catalog_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="catalog", queryset=all_of(ServiceCatalog), label="Catalog (ID)"
     )
