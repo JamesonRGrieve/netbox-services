@@ -29,7 +29,7 @@ if TYPE_CHECKING:
 WAITING_WIDGET = "netbox_services.WaitingWidget"
 
 
-def waiting_items() -> Iterator[tuple[str, str, dict[str, str]]]:
+def waiting_items() -> Iterator[tuple[object, str, dict[str, str]]]:
     """Every installed app's ``waiting`` entries, in INSTALLED_APPS (PLUGINS) order."""
     for config in apps.get_app_configs():
         yield from getattr(config, "waiting", ())
