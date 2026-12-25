@@ -4,7 +4,7 @@ from __future__ import annotations
 from django.db.models import Model
 from django.urls import URLPattern, path
 from django.views import View
-from netbox.views.generic import ObjectChangeLogView, ObjectJournalView
+from netbox.views.generic import ObjectChangeLogView, ObjectContactsView, ObjectJournalView
 
 from . import models, views
 from .bulk import bulk_for_lists
@@ -147,6 +147,12 @@ urlpatterns: list[URLPattern] = [
         views.ServiceInstanceView,
         views.ServiceInstanceDeleteView,
         views.ServiceInstanceBulkDeleteView,
+    ),
+    path(  # G3: the Contacts tab; NetBox registers the view, a plugin with its own URL list must route it
+        "service-instances/<int:pk>/contacts/",
+        ObjectContactsView.as_view(),
+        name="serviceinstance_contacts",
+        kwargs={"model": models.ServiceInstance},
     ),
     *_routes(
         "instance-openbao-paths",
