@@ -338,6 +338,13 @@ class ServiceInstanceExtensionFilterTest(TestCase):
         self.assertEqual(self.filterset({"install_tier": ["dependent"]}, self.queryset).qs.count(), 1)
         self.assertEqual(self.filterset({"install_tier": ["dependent", "framework"]}, self.queryset).qs.count(), 2)
 
+    def test_moves_together(self) -> None:
+        ServiceInstanceExtension.objects.create(
+            instance=self.instance, kind=ExtensionKindChoices.APP, name="crm", moves_together=True
+        )
+        self.assertEqual(self.filterset({"moves_together": True}, self.queryset).qs.count(), 1)
+        self.assertEqual(self.filterset({"moves_together": False}, self.queryset).qs.count(), 4)
+
     def test_position(self) -> None:
         self.assertEqual(self.filterset({"position": [10]}, self.queryset).qs.count(), 1)
 
@@ -383,6 +390,13 @@ class ServiceInstanceFilterTest(TestCase):
 
     def test_search_hostname(self) -> None:
         self.assertEqual(self.filterset({"q": "fj-1"}, self.queryset).qs.count(), 1)
+
+    def test_maintenance_window(self) -> None:
+        ServiceInstance.objects.filter(hostname="fj-1").update(maintenance_window=True)
+        self.assertEqual(
+            list(self.filterset({"maintenance_window": True}, self.queryset).qs.values_list("hostname", flat=True)),
+            ["fj-1"],
+        )
 
     def test_tenant_owner_and_contacts(self) -> None:
         """G3 and G4: who a service belongs to, who owns it and whom to call are filters on the list."""

@@ -99,6 +99,14 @@ repeating records (credentials, tokens, ports, openbao paths, test results), nev
   or `instance__tenant__slug` for rows hung off an instance, limits a client to theirs), NetBox's own `owner`
   (`users.Owner`, declared as 4.7's `OwnerMixin` does, no reverse accessor) and contacts (`ContactsMixin`, the
   Contacts tab) (G3). Filters `tenant`, `tenant_id`, `owner_id`, `contact`, `contact_role`, `contact_group`.
+  `maintenance_window` (bool, default no, migration 0023): the instance's maintenance window is open; for ERPNext the
+  Frappe stack (card 393) turns it into the site's `maintenance_mode` and `allow_reads_during_maintenance`. Filter and
+  column of the same name.
+- **ServiceInstanceExtension** (FK instance): one installed plugin / theme / app / module: `kind`, `name`, `version`,
+  `source_url`, `branch`, `module`, `position`, `install_tier`, `enabled`, `managed`, and for an `app` only
+  (`clean()`, migration 0023, card 393): `moves_together` (default no: the app's commit moves with the instance's other
+  such apps as one `frappe_app_set`, not by its own `frappe_app`) and `required_asset_keys` (list of text, default
+  empty, each once and none blank: the asset keys the build must produce). Filter `moves_together`.
 - **SecretReference** (N8, card 593): where a credential for **any** NetBox object lives in OpenBao.
   GFK `assigned_object` (`assigned_object_type` + `assigned_object_id`, any content type; `clean()` rejects a
   missing object) + `key` + `path` (`validators.validate_openbao_ref`) + optional `field` (blank = `key`) +
