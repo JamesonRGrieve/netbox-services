@@ -1083,6 +1083,14 @@ class FrappeAppSetFieldsTest(TestCase):
         self.instance.refresh_from_db()
         self.assertTrue(self.instance.maintenance_window)
 
+    def test_only_an_erpnext_instance_has_a_maintenance_window(self) -> None:
+        other = make_instance(make_catalog("forgejo"), hostname="git", maintenance_window=True)
+        with self.assertRaises(ValidationError) as cm:
+            other.full_clean()
+        self.assertEqual(
+            cm.exception.message_dict["maintenance_window"], ["Only an erpnext instance has a maintenance window."]
+        )
+
 
 class InstanceOpenBaoPathGeneratorTest(TestCase):
     """generator: blank (supplied) by default; pointers at one path + effective field may not name two

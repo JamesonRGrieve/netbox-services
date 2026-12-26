@@ -99,7 +99,8 @@ repeating records (credentials, tokens, ports, openbao paths, test results), nev
   or `instance__tenant__slug` for rows hung off an instance, limits a client to theirs), NetBox's own `owner`
   (`users.Owner`, declared as 4.7's `OwnerMixin` does, no reverse accessor) and contacts (`ContactsMixin`, the
   Contacts tab) (G3). Filters `tenant`, `tenant_id`, `owner_id`, `contact`, `contact_role`, `contact_group`.
-  `maintenance_window` (bool, default no, migration 0023): the instance's maintenance window is open; for ERPNext the
+  `maintenance_window` (bool, default no, migration 0023): the instance's maintenance window is open. Only an `erpnext`
+  instance may set it (`clean()`, a 400 over the API; every instance serves it, false by default); the
   Frappe stack (card 393) turns it into the site's `maintenance_mode` and `allow_reads_during_maintenance`. Filter and
   column of the same name.
 - **ServiceInstanceExtension** (FK instance): one installed plugin / theme / app / module: `kind`, `name`, `version`,

@@ -23,7 +23,7 @@ class Migration(migrations.Migration):
             name="maintenance_window",
             field=models.BooleanField(
                 default=False,
-                help_text="The instance's maintenance window is open (for ERPNext, the stack sets the site's "
+                help_text="The instance's maintenance window is open (ERPNext only: the stack sets the site's "
                 "maintenance mode and allows reads during it).",
             ),
         ),
