@@ -1053,7 +1053,12 @@ class FrappeAppSetFieldsTest(TestCase):
 
     def test_the_rules(self) -> None:
         cases: list[tuple[str, dict[str, Any], str, str]] = [
-            (ExtensionKindChoices.PLUGIN, {"moves_together": True}, "moves_together", "Only an app moves with the set."),
+            (
+                ExtensionKindChoices.PLUGIN,
+                {"moves_together": True},
+                "moves_together",
+                "Only an app moves with the set.",
+            ),
             (
                 ExtensionKindChoices.THEME,
                 {"required_asset_keys": ["a"]},
