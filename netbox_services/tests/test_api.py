@@ -283,7 +283,7 @@ class ServiceInstanceAPITest(CRUDTestBase):
     model: type[Model] = ServiceInstance
     create_data: ClassVar[Any]
     brief_fields: ClassVar[Any] = ["catalog", "display", "hostname", "id", "status", "url"]
-    bulk_update_data: ClassVar[Any] = {"status": "active", "maintenance_window": True}
+    bulk_update_data: ClassVar[Any] = {"status": "active"}
 
     @classmethod
     def setUpTestData(cls) -> None:
@@ -342,6 +342,24 @@ class ServiceInstanceAPITest(CRUDTestBase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["catalog_install_memory"], 12288)
         self.assertEqual(response.data["catalog_install_cores"], 4)
+
+    def test_a_maintenance_window_is_served_everywhere_and_set_on_erpnext_only(self) -> None:
+        """Every instance serves maintenance_window (false unless set); true is accepted on an erpnext
+        instance and refused with a 400 on any other catalog (Tofu, card 393)."""
+        self.add_permissions("netbox_services.view_serviceinstance", "netbox_services.change_serviceinstance")
+        erp = make_instance(make_catalog("erpnext"), parent=make_vm("vm-erp"), hostname="erp")
+        git = ServiceInstance.objects.get(hostname="existing-0")
+
+        def url(inst: ServiceInstance) -> str:
+            return reverse("plugins-api:netbox_services-api:serviceinstance-detail", kwargs={"pk": inst.pk})
+
+        self.assertIs(self.client.get(url(git), **self.header).data["maintenance_window"], False)
+        r = self.client.patch(url(erp), {"maintenance_window": True}, format="json", **self.header)
+        self.assertEqual(r.status_code, 200)
+        self.assertIs(r.data["maintenance_window"], True)
+        r = self.client.patch(url(git), {"maintenance_window": True}, format="json", **self.header)
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("maintenance_window", r.data)
 
 
 class ExternalServiceInstanceAPITest(CRUDTestBase):

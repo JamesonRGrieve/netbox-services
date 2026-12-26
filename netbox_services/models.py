@@ -71,6 +71,9 @@ if TYPE_CHECKING:
 # The catalog name of an OpenBao vault instance (InstanceOpenBaoPath.vault / effective_vault).
 OPENBAO_CATALOG = "openbao"
 
+# The catalog name of an ERPNext instance, the only one a maintenance window may be open on (Tofu, card 393).
+ERPNEXT_CATALOG = "erpnext"
+
 # Content types a ServiceInstance may be installed onto (a guest VM or a raw-OS device).
 PARENT_CT_LIMIT = models.Q(app_label="dcim", model="device") | models.Q(
     app_label="virtualization", model="virtualmachine"
@@ -568,7 +571,7 @@ class ServiceInstance(ContactsMixin, NetBoxModel):
     )
     maintenance_window: models.BooleanField[bool] = models.BooleanField(
         default=False,
-        help_text="The instance's maintenance window is open (for ERPNext, the stack sets the site's maintenance "
+        help_text="The instance's maintenance window is open (ERPNext only: the stack sets the site's maintenance "
         "mode and allows reads during it).",
     )
 
@@ -589,6 +592,10 @@ class ServiceInstance(ContactsMixin, NetBoxModel):
         has_parent = self.parent_object_type_id is not None or self.parent_object_id is not None
         if self.catalog_id is None:
             return
+        if self.maintenance_window and self.catalog.name != ERPNEXT_CATALOG:
+            raise ValidationError(
+                {"maintenance_window": f"Only an {ERPNEXT_CATALOG} instance has a maintenance window."}
+            )
         if self.catalog.external:
             if has_parent:
                 raise ValidationError(
