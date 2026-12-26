@@ -5,7 +5,7 @@ consumed by the **`tofu-services`** provider (renamed from `tofu-proxmox-service
 deploys/wires services through Semaphore — paired with a `netbox-guests` plugin (the
 PVE-guest intent layer that supersedes `netbox-proxbox`).
 
-**Status:** tested on NetBox 4.6.1 and 4.7.7 with PostgreSQL on a build runner: migrations, every model, form, API and page, with 100% line coverage. Not yet run on a production NetBox.
+**Status:** tested on NetBox 4.6.1 and 4.7.7 with PostgreSQL on a build runner: migrations, every model, form, API and page, with 100% line coverage. Running on a production NetBox 4.6.1 since 2026-12-26 at commit d6190f0. Later commits (tenant, owner and contacts on service instances, and the "Waiting for me" dashboard tile) are not yet deployed.
 See **[DESIGN.md](DESIGN.md)** (decisions of record, data model, critical path, risks) and
 **[CLAUDE.md](CLAUDE.md)** (architecture + test discipline).
 
