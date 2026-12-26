@@ -281,6 +281,7 @@ class ServiceInstanceExtensionForm(NetBoxModelForm):
         FieldSet("instance", "kind", "name", "version", "enabled", "managed", name="Installed extension"),
         FieldSet("source_url", "branch", name="Source"),
         FieldSet("module", "position", "install_tier", name="Loading"),
+        FieldSet("moves_together", "required_asset_keys", name="Build"),
     )
 
     class Meta:
@@ -295,6 +296,8 @@ class ServiceInstanceExtensionForm(NetBoxModelForm):
             "module",
             "position",
             "install_tier",
+            "moves_together",
+            "required_asset_keys",
             "enabled",
             "managed",
             "tags",
@@ -347,7 +350,7 @@ class ServiceInstanceForm(TenancyForm, OwnerMixin, NetBoxModelForm):
     )
 
     fieldsets: Any = (
-        FieldSet("catalog", "hostname", "status", name="Instance"),
+        FieldSet("catalog", "hostname", "status", "maintenance_window", name="Instance"),
         FieldSet("device", "virtual_machine", name="Install target (exactly one; none for an external catalog)"),
         FieldSet("actual_memory", "actual_cores", "actual_disk", name="Resources"),
         FieldSet("listeners", name="Listeners"),
@@ -365,6 +368,7 @@ class ServiceInstanceForm(TenancyForm, OwnerMixin, NetBoxModelForm):
             "actual_cores",
             "actual_disk",
             "listeners",
+            "maintenance_window",
             "tenant",
             "owner",
             "tags",
@@ -795,6 +799,7 @@ class ServiceInstanceExtensionFilterForm(NetBoxModelFilterSetForm):
     )
     enabled: forms.NullBooleanField = forms.NullBooleanField(required=False)
     managed: forms.NullBooleanField = forms.NullBooleanField(required=False)
+    moves_together: forms.NullBooleanField = forms.NullBooleanField(required=False)
     tag: TagFilterField = TagFilterField(ServiceInstanceExtension)
 
 
@@ -820,7 +825,7 @@ class ServiceInstanceFilterForm(TenancyFilterForm, ContactModelFilterForm, Owner
     model = ServiceInstance
     fieldsets: Any = (
         FieldSet("q", "filter_id", "tag"),
-        FieldSet("catalog_id", "status", name=_("Instance")),
+        FieldSet("catalog_id", "status", "maintenance_window", name=_("Instance")),
         FieldSet("tenant_group_id", "tenant_id", name=_("Tenancy")),
         FieldSet("owner_group_id", "owner_id", name=_("Ownership")),
         FieldSet("contact", "contact_role", "contact_group", name=_("Contacts")),
@@ -829,6 +834,7 @@ class ServiceInstanceFilterForm(TenancyFilterForm, ContactModelFilterForm, Owner
         queryset=ServiceCatalog.objects.all(), required=False, label="Catalog"
     )
     status: forms.MultipleChoiceField = forms.MultipleChoiceField(choices=ServiceInstanceStatusChoices, required=False)
+    maintenance_window: forms.NullBooleanField = forms.NullBooleanField(required=False)
     tag: TagFilterField = TagFilterField(ServiceInstance)
 
 

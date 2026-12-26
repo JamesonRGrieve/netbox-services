@@ -566,6 +566,11 @@ class ServiceInstance(ContactsMixin, NetBoxModel):
     owner: models.ForeignKey[Owner | None] = models.ForeignKey(
         "users.Owner", on_delete=models.PROTECT, related_name="+", blank=True, null=True
     )
+    maintenance_window: models.BooleanField[bool] = models.BooleanField(
+        default=False,
+        help_text="The instance's maintenance window is open (for ERPNext, the stack sets the site's maintenance "
+        "mode and allows reads during it).",
+    )
 
     class Meta:
         ordering: ClassVar[list[str]] = ["catalog", "hostname"]
@@ -1076,6 +1081,16 @@ class ServiceInstanceExtension(NetBoxModel):
         help_text="Where the extension installs in its service's dependency order (framework, site, dependent, "
         "last, after_last). Blank = no install order, or not installed yet.",
     )
+    moves_together: models.BooleanField[bool] = models.BooleanField(
+        default=False,
+        help_text="The app's commit moves with the instance's other such apps, as one set, not on its own.",
+    )
+    required_asset_keys: ArrayField[list[str]] = ArrayField(
+        models.CharField(max_length=100),
+        default=list,
+        blank=True,
+        help_text="Asset keys the build must produce for this app.",
+    )
 
     class Meta:
         ordering: ClassVar[list[str]] = ["instance", "kind", "name"]
@@ -1089,6 +1104,23 @@ class ServiceInstanceExtension(NetBoxModel):
 
     def __str__(self) -> str:
         return f"{self.instance}: {self.kind}/{self.name}"
+
+    def clean(self) -> None:
+        """Moving with the set and required asset keys describe an app's build: only an ``app`` has them."""
+        super().clean()
+        errors = {
+            field: f"Only an app {message}."
+            for field, set_, message in (
+                ("moves_together", self.moves_together, "moves with the set"),
+                ("required_asset_keys", bool(self.required_asset_keys), "has required asset keys"),
+            )
+            if set_ and self.kind != ExtensionKindChoices.APP
+        }
+        keys = list(self.required_asset_keys)
+        if "required_asset_keys" not in errors and (len(set(keys)) != len(keys) or not all(k.strip() for k in keys)):
+            errors["required_asset_keys"] = "List each asset key once, none blank."
+        if errors:
+            raise ValidationError(errors)
 
     def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_services:serviceinstanceextension", args=[self.pk])

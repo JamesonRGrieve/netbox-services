@@ -258,7 +258,7 @@ class ServiceInstanceFilterSet(TenancyFilterSet, ContactModelFilterSet, OwnerFil
 
     class Meta:
         model = ServiceInstance
-        fields: tuple[str, ...] = ("id", "hostname", "parent_object_id")
+        fields: tuple[str, ...] = ("id", "hostname", "parent_object_id", "maintenance_window")
 
     def _filter_host(self, queryset: QuerySet[Any], name: str, value: list[Any]) -> QuerySet[Any]:
         if not value:
@@ -346,6 +346,7 @@ class ServiceInstanceExtensionFilterSet(_InstanceChildFilterMixin):
             "module",
             "position",
             "install_tier",
+            "moves_together",
             "enabled",
             "managed",
         )

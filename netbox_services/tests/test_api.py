@@ -283,7 +283,7 @@ class ServiceInstanceAPITest(CRUDTestBase):
     model: type[Model] = ServiceInstance
     create_data: ClassVar[Any]
     brief_fields: ClassVar[Any] = ["catalog", "display", "hostname", "id", "status", "url"]
-    bulk_update_data: ClassVar[Any] = {"status": "active"}
+    bulk_update_data: ClassVar[Any] = {"status": "active", "maintenance_window": True}
 
     @classmethod
     def setUpTestData(cls) -> None:
@@ -593,6 +593,13 @@ class ServiceInstanceExtensionAPITest(CRUDTestBase):
                 "position": 10,
             },
             {"instance": inst.pk, "kind": "app", "name": "payment_square", "install_tier": "dependent"},
+            {
+                "instance": inst.pk,
+                "kind": "app",
+                "name": "crm",
+                "moves_together": True,
+                "required_asset_keys": ["crm.bundle.js"],
+            },
         ]
 
 

@@ -42,6 +42,9 @@ if TYPE_CHECKING:
 
     from django.db.models import Model
 
+# What a list column treats as empty: an empty list shows the "—" placeholder, not a blank cell.
+NO_ITEMS = (None, "", list[str]())
+
 
 class ServiceCatalogTable(NetBoxTable):
     name: Any = tables.Column(linkify=True)
@@ -286,6 +289,7 @@ class ServiceInstanceTable(TenancyColumnsMixin, ContactsColumnMixin, NetBoxTable
     hostname: tables.Column = tables.Column(linkify=True)
     parent: tables.Column = tables.Column(linkify=False, verbose_name="Parent")
     status: columns.ChoiceFieldColumn = columns.ChoiceFieldColumn()
+    maintenance_window: columns.BooleanColumn = columns.BooleanColumn()
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_services:serviceinstance_list")
 
     class Meta(NetBoxTable.Meta):
@@ -300,6 +304,7 @@ class ServiceInstanceTable(TenancyColumnsMixin, ContactsColumnMixin, NetBoxTable
             "actual_memory",
             "actual_cores",
             "actual_disk",
+            "maintenance_window",
             "tenant",
             "tenant_group",
             "owner",
@@ -354,6 +359,8 @@ class ServiceInstanceExtensionTable(NetBoxTable):
     name: Any = tables.Column(linkify=True)
     kind: columns.ChoiceFieldColumn = columns.ChoiceFieldColumn()
     install_tier: columns.ChoiceFieldColumn = columns.ChoiceFieldColumn()
+    moves_together: columns.BooleanColumn = columns.BooleanColumn()
+    required_asset_keys: columns.ArrayColumn = columns.ArrayColumn(empty_values=NO_ITEMS)
     enabled: columns.BooleanColumn = columns.BooleanColumn()
     managed: columns.BooleanColumn = columns.BooleanColumn()
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_services:serviceinstanceextension_list")
@@ -372,6 +379,8 @@ class ServiceInstanceExtensionTable(NetBoxTable):
             "module",
             "position",
             "install_tier",
+            "moves_together",
+            "required_asset_keys",
             "enabled",
             "managed",
             "tags",

@@ -1025,6 +1025,60 @@ class ExtensionInstallTierModelTest(TestCase):
         self.assertIn("install_tier", cm.exception.message_dict)
 
 
+class FrappeAppSetFieldsTest(TestCase):
+    """The Frappe app set (card 393): an app's moves_together and required_asset_keys, an instance's
+    maintenance_window. All default off or empty; the extension fields belong to apps only."""
+
+    instance: ServiceInstance
+
+    @classmethod
+    def setUpTestData(cls) -> None:
+        cls.instance = make_instance(make_catalog("erpnext"), hostname="erp")
+
+    def extension(self, kind: str = ExtensionKindChoices.APP, **fields: Any) -> ServiceInstanceExtension:
+        return ServiceInstanceExtension(instance=self.instance, kind=kind, name="crm", **fields)
+
+    def test_defaults(self) -> None:
+        ext = ServiceInstanceExtension.objects.create(instance=self.instance, kind=ExtensionKindChoices.APP, name="crm")
+        ext.refresh_from_db()
+        self.assertEqual((ext.moves_together, ext.required_asset_keys), (False, []))
+        self.assertFalse(self.instance.maintenance_window)
+
+    def test_an_app_moves_with_the_set_and_lists_its_asset_keys(self) -> None:
+        ext = self.extension(moves_together=True, required_asset_keys=["crm.bundle.js", "crm.bundle.css"])
+        ext.full_clean()
+        ext.save()
+        ext.refresh_from_db()
+        self.assertEqual((ext.moves_together, ext.required_asset_keys), (True, ["crm.bundle.js", "crm.bundle.css"]))
+
+    def test_the_rules(self) -> None:
+        cases: list[tuple[str, dict[str, Any], str, str]] = [
+            (ExtensionKindChoices.PLUGIN, {"moves_together": True}, "moves_together", "Only an app moves with the set."),
+            (
+                ExtensionKindChoices.THEME,
+                {"required_asset_keys": ["a"]},
+                "required_asset_keys",
+                "Only an app has required asset keys.",
+            ),
+            (ExtensionKindChoices.APP, {"required_asset_keys": ["a", "a"]}, "required_asset_keys", "List each"),
+            (ExtensionKindChoices.APP, {"required_asset_keys": ["a", " "]}, "required_asset_keys", "none blank"),
+        ]
+        for kind, fields, field, message in cases:
+            with self.subTest(kind=kind, fields=fields), self.assertRaises(ValidationError) as cm:
+                self.extension(kind, **fields).full_clean()
+            self.assertIn(message, " ".join(cm.exception.message_dict[field]))
+
+    def test_other_kinds_without_the_fields_are_valid(self) -> None:
+        self.extension(ExtensionKindChoices.PLUGIN).full_clean()
+
+    def test_the_maintenance_window_round_trips(self) -> None:
+        self.instance.maintenance_window = True
+        self.instance.full_clean()
+        self.instance.save()
+        self.instance.refresh_from_db()
+        self.assertTrue(self.instance.maintenance_window)
+
+
 class InstanceOpenBaoPathGeneratorTest(TestCase):
     """generator: blank (supplied) by default; pointers at one path + effective field may not name two
     different generators, while blank beside a generator is allowed (the consumer checks whole-leaf marking)."""
