@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 # Hand-authored migration (NetBox disables makemigrations in production). Verify with:
 #   python manage.py makemigrations netbox_services --check --dry-run   (on a dev/ephemeral NetBox)
 # ServiceInstanceConfigValue.value: CharField(255) -> TextField, so a whole config file (an adopted
-# site's live Apache vhost, 284-1305 chars on the Hub fleet) can be recorded as intent. Widening only;
+# site's live Apache vhost, 284-1305 chars on a production fleet) can be recorded as intent. Widening only;
 # every existing row fits unchanged.
 from django.db import migrations, models
 

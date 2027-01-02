@@ -148,7 +148,7 @@ repeating records (credentials, tokens, ports, openbao paths, test results), nev
   values never live here); the edge's `clean()` rejects a missing required param without a default.
 - **HAMirror** (edge): `mirror`/`primary` FK → ServiceInstance; `unique(mirror, primary)`; both
   must be the same catalog type; the reconciler reads `mirror.catalog.ha_strategy`. `active_node`,
-  `cloudflare_lb`, and `seeded` (the mirror holds the primary's data; the hub root starts
+  `cloudflare_lb`, and `seeded` (the mirror holds the primary's data; the pipeline starts
   replication both ways only then).
 - **HAMirrorPolicy** (rule, card 404): a guest in `source_cluster` named `source_name_prefix…` gets
   a mirror `mirror_name_prefix…` in `target_cluster` (host `target_device`): VMID + `vmid_offset`,

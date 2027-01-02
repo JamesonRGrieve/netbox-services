@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 # Hand-authored migration (NetBox disables makemigrations in production). Verify with:
 #   python manage.py makemigrations netbox_services --check --dry-run   (on a dev/ephemeral NetBox)
 # InstanceOpenBaoPath.generator gains fernet32, ed25519, ed25519_public and config (operator 2026-11-25 via
-# Tofu: "Yes, move them", fixed fields "marked 'config'"; the secret-marker spec 57ed26df). Choices only:
+# Tofu: "Yes, move them", fixed fields "marked 'config'"). Choices only:
 # every existing row keeps its value.
 from django.db import migrations, models
 

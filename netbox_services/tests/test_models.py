@@ -851,7 +851,9 @@ class InstanceOpenBaoPathVaultTest(TestCase):
 
     @classmethod
     def setUpTestData(cls) -> None:
-        cls.hub, cls.bravos, cls.charlies = (Tenant.objects.create(name=n, slug=n) for n in ("hub", "bravos", "charlies"))
+        cls.hub, cls.bravos, cls.charlies = (
+            Tenant.objects.create(name=n, slug=n) for n in ("hub", "bravos", "charlies")
+        )
         cls.ob = make_catalog("openbao")
         cls.app = make_catalog("wordpress")
         cls.home = make_instance(

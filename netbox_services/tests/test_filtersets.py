@@ -612,7 +612,7 @@ class InstanceOpenBaoPathFilterTest(TestCase):
 
     @classmethod
     def setUpTestData(cls) -> None:
-        cls.vault = make_instance(make_catalog("openbao"), hostname="bravos-openbao")
+        cls.vault = make_instance(make_catalog("openbao"), hostname="alphas-openbao")
         inst = make_instance(make_catalog("authentik"), hostname="prod-authentik")
         InstanceOpenBaoPath.objects.create(instance=inst, key="alphas_oauth", path="prod/alphas/x", vault=cls.vault)
         InstanceOpenBaoPath.objects.create(instance=inst, key="db", path="prod/example/x")

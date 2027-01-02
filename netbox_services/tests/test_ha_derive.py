@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """HA mirror derivation (``ha_derive``) and its signal hooks, against a real DB (no mocks).
 
-Builds a primary the way the Hub WordPress fleet models one: a guest in the source cluster with a
+Builds a primary the way a WordPress fleet models one: a guest in the source cluster with a
 netbox-guests profile, one interface with its primary IPv4, wordpress / mariadb / valkey instances
 with config values, and a netbox-database server on the mariadb instance. Needs netbox-guests and
 netbox-database installed (the gate's configuration lists both)."""
@@ -94,7 +94,7 @@ class _Fleet(TestCase):
     def setUpTestData(cls) -> None:
         GuestProfile = get_model("netbox_guests", "GuestProfile")
         DatabaseServer = get_model("netbox_database", "DatabaseServer")
-        hub = Site.objects.create(name="Hub", slug="hub")
+        hub = Site.objects.create(name="HUB", slug="hub")
         house = Site.objects.create(name="House", slug="house")
         cls.source = _cluster("hub-proxmox", hub)
         cls.target = _cluster("backup", house)

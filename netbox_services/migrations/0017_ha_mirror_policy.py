@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Hand-authored migration (NetBox disables makemigrations in production). Verify with:
 #   python manage.py makemigrations netbox_services --check --dry-run   (on a dev/ephemeral NetBox)
-# HA mirrors derived in NetBox (operator 2026-11-27, Zephyrex Software card 404): HAMirrorPolicy (the
+# HA mirrors derived in NetBox (operator 2026-11-27): HAMirrorPolicy (the
 # derivation rule), CatalogConfigParam.mirror_mode/mirror_value (what a mirror instance takes from its
 # primary) and HAMirror.seeded (the mirror holds the primary's data). Additive with defaults: every
 # param copies, every pair reads unseeded until set.
