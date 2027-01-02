@@ -5,9 +5,8 @@ from typing import TYPE_CHECKING
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Hand-authored migration (NetBox disables makemigrations in production). Verify with:
 #   python manage.py makemigrations netbox_services --check --dry-run   (on a dev/ephemeral NetBox)
-# InstanceOpenBaoPath.generator gains fernet32, ed25519, ed25519_public and config (operator 2026-11-25 via
-# Tofu: "Yes, move them", fixed fields "marked 'config'"). Choices only:
-# every existing row keeps its value.
+# InstanceOpenBaoPath.generator gains fernet32, ed25519, ed25519_public and config (operator 2026-11-25:
+# "Yes, move them", fixed fields "marked 'config'"). Choices only: every existing row keeps its value.
 from django.db import migrations, models
 
 if TYPE_CHECKING:

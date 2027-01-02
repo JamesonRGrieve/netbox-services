@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 #   python manage.py makemigrations netbox_services --check --dry-run   (on a dev/ephemeral NetBox)
 # InstanceOpenBaoPath gains `generator`: whether the pipeline generates the value at path + effective field,
 # and to which shape. Blank (supplied) on every existing row, so nothing changes until a row is marked
-# (operator 2026-11-25 via Tofu: "A plugin field").
+# (operator 2026-11-25: "A plugin field").
 from django.db import migrations, models
 
 if TYPE_CHECKING:
